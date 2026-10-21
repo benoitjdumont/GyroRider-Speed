@@ -1,0 +1,6 @@
+{
+  "name": "GyroRider 3D",
+  "description": "Child-friendly 3D Electric Unicycle adventure simulator, custom safety horn sound studio, and interactive 3D flyovers for young riders.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
