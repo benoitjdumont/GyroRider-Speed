@@ -1,6 +1,6 @@
 {
-  "name": "GyroRider 3D",
-  "description": "Child-friendly 3D Electric Unicycle adventure simulator, custom safety horn sound studio, and interactive 3D flyovers for young riders.",
+  "name": "WheelLog",
+  "description": "Fun, free, and loud RideHorn companion app for children, bikes, scooters, and electric wheels. Features cartoon horns, bicycle bells, truck air horns, and custom voice shouts. Created by AI with the help of EUC Rider.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

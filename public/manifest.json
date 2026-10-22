@@ -1,0 +1,59 @@
+{
+  "id": "com.ridehorn.free",
+  "name": "RideHorn - Free Kids & Rider Horn",
+  "short_name": "RideHorn",
+  "description": "Fun, free, and loud horn companion app for children, bikes, scooters, and electric wheels. Features cartoon horns, bicycle bells, truck air horns, and custom voice shouts. Created by AI with the help of EUC Rider.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0f172a",
+  "theme_color": "#7c3aed",
+  "categories": ["utilities", "entertainment", "sports"],
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/screenshot-1.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "RideHorn Free Horn Button for Kids & Bikes"
+    },
+    {
+      "src": "/screenshot-2.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Personalized Horn Sounds and Voice Shouts"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Blast Horn",
+      "short_name": "Honk",
+      "description": "Instant horn blast",
+      "url": "/",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+    }
+  ],
+  "prefer_related_applications": false
+}

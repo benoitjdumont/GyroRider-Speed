@@ -1,0 +1,37 @@
+{
+  "packageId": "com.wheellog.euc",
+  "host": "ais-pre-xkfcw6m7dax6d3fitby4aa-333101672508.us-east1.run.app",
+  "name": "WheelLog - EUC Companion & Horn",
+  "launcherName": "WheelLog",
+  "themeColor": "#020617",
+  "navigationColor": "#020617",
+  "backgroundColor": "#020617",
+  "enableNotifications": true,
+  "startUrl": "/",
+  "iconUrl": "https://ais-pre-xkfcw6m7dax6d3fitby4aa-333101672508.us-east1.run.app/icon-512.png",
+  "maskableIconUrl": "https://ais-pre-xkfcw6m7dax6d3fitby4aa-333101672508.us-east1.run.app/icon-maskable-512.png",
+  "appVersionName": "1.0.0",
+  "appVersionCode": 1,
+  "shortcuts": [
+    {
+      "name": "Sound Safety Horn",
+      "shortName": "Horn",
+      "url": "https://ais-pre-xkfcw6m7dax6d3fitby4aa-333101672508.us-east1.run.app/?action=horn",
+      "chosenIconUrl": "https://ais-pre-xkfcw6m7dax6d3fitby4aa-333101672508.us-east1.run.app/icon-192.png"
+    }
+  ],
+  "generatorApp": "bubblewrap-cli",
+  "webManifestUrl": "https://ais-pre-xkfcw6m7dax6d3fitby4aa-333101672508.us-east1.run.app/manifest.json",
+  "fallbackType": "customtabs",
+  "features": {
+    "locationDelegation": {
+      "enabled": true
+    },
+    "playBilling": {
+      "enabled": false
+    }
+  },
+  "alphaDependencies": {
+    "enabled": false
+  }
+}
