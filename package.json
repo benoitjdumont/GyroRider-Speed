@@ -1,13 +1,15 @@
 {
-  "name": "react-example",
+  "name": "ridehorn-free",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
+  "description": "100% free electric horn app for Electric Unicycles (EUC), bikes, scooters, and kids.",
   "type": "module",
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",
     "build": "vite build",
     "preview": "vite preview",
-    "clean": "rm -rf dist server.js",
+    "package:release": "npm run build && node scripts/create-release-package.cjs",
+    "clean": "rm -rf dist server.js release-packages",
     "lint": "tsc --noEmit"
   },
   "dependencies": {

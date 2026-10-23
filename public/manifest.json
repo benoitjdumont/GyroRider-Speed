@@ -1,15 +1,27 @@
 {
   "id": "com.ridehorn.free",
-  "name": "RideHorn - Free Kids & Rider Horn",
+  "name": "RideHorn - Free Electric Horn for EUC, Bikes & Scooters",
   "short_name": "RideHorn",
-  "description": "Fun, free, and loud horn companion app for children, bikes, scooters, and electric wheels. Features cartoon horns, bicycle bells, truck air horns, and custom voice shouts. Created by AI with the help of EUC Rider.",
+  "description": "100% free electric horn companion for Electric Unicycles (EUC), bikes, scooters, and kids. Connect Bluetooth handlebar remotes, upload custom audio files, visualize live audio frequencies, and blast through external speakers. Created by AI with the help of EUC Rider.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "orientation": "portrait-primary",
-  "background_color": "#0f172a",
-  "theme_color": "#7c3aed",
-  "categories": ["utilities", "entertainment", "sports"],
+  "display_override": [
+    "window-controls-overlay",
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "portrait",
+  "background_color": "#131622",
+  "theme_color": "#131622",
+  "lang": "en",
+  "dir": "ltr",
+  "categories": [
+    "utilities",
+    "sports",
+    "entertainment",
+    "music"
+  ],
   "icons": [
     {
       "src": "/icon-192.png",
@@ -36,24 +48,57 @@
       "sizes": "1080x1920",
       "type": "image/png",
       "form_factor": "narrow",
-      "label": "RideHorn Free Horn Button for Kids & Bikes"
+      "label": "RideHorn Electric Horn Activation & Live Frequency Visualizer"
     },
     {
       "src": "/screenshot-2.png",
       "sizes": "1080x1920",
       "type": "image/png",
       "form_factor": "narrow",
-      "label": "Personalized Horn Sounds and Voice Shouts"
+      "label": "Bluetooth Handlebar Remote Pairing & Sound Collection Manager"
     }
   ],
   "shortcuts": [
     {
       "name": "Blast Horn",
       "short_name": "Honk",
-      "description": "Instant horn blast",
+      "description": "Instant horn blast on launch",
       "url": "/",
-      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Bluetooth Remote",
+      "short_name": "Remote",
+      "description": "Connect handlebar wireless trigger",
+      "url": "/?modal=remote",
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Upload Sound",
+      "short_name": "Upload",
+      "description": "Add custom audio file",
+      "url": "/?modal=upload",
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     }
   ],
-  "prefer_related_applications": false
+  "prefer_related_applications": false,
+  "related_applications": []
 }

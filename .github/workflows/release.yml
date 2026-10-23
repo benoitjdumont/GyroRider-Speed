@@ -1,0 +1,51 @@
+name: Build & GitHub Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Type Check & Lint
+        run: npm run lint
+
+      - name: Build Application
+        run: npm run build
+
+      - name: Package Release Assets
+        run: node scripts/create-release-package.cjs
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        if: startsWith(github.ref, 'refs/tags/')
+        with:
+          body_path: RELEASE.md
+          draft: false
+          prerelease: false
+          files: |
+            release-packages/ridehorn-free-v1.0.0-dist.zip
+            release-packages/ridehorn-free-v1.0.0-dist.tar.gz
+            release-packages/manifest-validation-report.json
+            public/manifest.json
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
