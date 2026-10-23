@@ -16,7 +16,6 @@ import {
   Vibrate,
   Globe,
   Download,
-  Package,
 } from 'lucide-react';
 import { AppThemeConfig } from '../types';
 import { LanguageCode, SUPPORTED_LANGUAGES, translate } from '../utils/i18n';

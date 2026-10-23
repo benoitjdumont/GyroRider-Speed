@@ -54,9 +54,9 @@ export const AboutModal: React.FC<AboutModalProps> = ({ isOpen, onClose, lang })
           <div className="text-center bg-white/5 border border-white/10 rounded-3xl p-4 shadow-sm space-y-2">
             <div className="relative inline-block">
               <img
-                src="/src/assets/images/gyrorider_euc_logo_1792591558714.jpg"
-                alt="RideHorn EUC Rider"
-                className="w-20 h-20 mx-auto rounded-full object-cover ring-4 ring-purple-300/40 shadow-md bg-white"
+                src="/src/assets/images/euc_cartoon_rider_1792785164861.jpg"
+                alt="RideHorn Cartoon EUC Rider"
+                className="w-20 h-20 mx-auto rounded-full object-cover ring-4 ring-purple-300/40 shadow-md bg-slate-900"
               />
               <span className="absolute -bottom-1 -right-1 bg-gradient-to-r from-amber-200 to-rose-200 text-slate-900 text-[10px] font-bold px-2 py-0.5 rounded-full shadow-sm">
                 EUC Rider

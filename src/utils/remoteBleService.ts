@@ -6,19 +6,45 @@
 export interface RemoteDeviceState {
   connected: boolean;
   deviceName: string;
-  deviceType: 'ble' | 'gamepad' | 'keyboard';
+  deviceType: 'ble' | 'gamepad' | 'keyboard' | 'native_adapter';
   batteryPercent?: number;
   lastButtonPressedTime?: number;
+  lastDetectedKey?: string;
+  isNativeListening?: boolean;
 }
 
 type ButtonCallback = () => void;
 type ConnectionCallback = (state: RemoteDeviceState) => void;
 
+const DEFAULT_REMOTE_KEYS = new Set([
+  'Space',
+  'Enter',
+  'NumpadEnter',
+  'AudioVolumeUp',
+  'AudioVolumeDown',
+  'VolumeUp',
+  'VolumeDown',
+  'MediaTrackNext',
+  'MediaTrackPrevious',
+  'MediaPlayPause',
+  'MediaPlay',
+  'MediaStop',
+  'ArrowUp',
+  'ArrowDown',
+  'PageUp',
+  'PageDown',
+  'Select',
+  'MediaSelect',
+  'Camera',
+  'Shutter',
+]);
+
 class RemoteBleManager {
   private state: RemoteDeviceState = {
-    connected: false,
-    deviceName: 'No Remote Connected',
-    deviceType: 'keyboard',
+    connected: true, // Native adapter input is always ready on any phone
+    deviceName: 'Phone Native Bluetooth Adapter',
+    deviceType: 'native_adapter',
+    isNativeListening: true,
   };
 
   private pressListeners: ButtonCallback[] = [];
@@ -27,14 +53,47 @@ class RemoteBleManager {
   private bleDevice: any = null;
   private gattServer: any = null;
   private isPressed: boolean = false;
+  private learnKeyCallback: ((key: string) => void) | null = null;
+  private customTriggerKey: string | null = null;
 
   constructor() {
+    try {
+      this.customTriggerKey = localStorage.getItem('ridehorn_custom_remote_key');
+    } catch {
+      // ignore
+    }
     this.initKeyboardAndMediaKeys();
     this.initGamepadPolling();
   }
 
   public getState(): RemoteDeviceState {
     return this.state;
+  }
+
+  public isWebBluetoothAvailable(): boolean {
+    return typeof navigator !== 'undefined' && 'bluetooth' in navigator;
+  }
+
+  public getCustomTriggerKey(): string | null {
+    return this.customTriggerKey;
+  }
+
+  public setCustomTriggerKey(key: string | null) {
+    this.customTriggerKey = key;
+    try {
+      if (key) {
+        localStorage.setItem('ridehorn_custom_remote_key', key);
+      } else {
+        localStorage.removeItem('ridehorn_custom_remote_key');
+      }
+    } catch {
+      // ignore
+    }
+    this.notifyConnection();
+  }
+
+  public setListeningForLearnKey(cb: ((key: string) => void) | null) {
+    this.learnKeyCallback = cb;
   }
 
   public onPress(cb: ButtonCallback): () => void {
@@ -59,9 +118,14 @@ class RemoteBleManager {
     };
   }
 
-  private notifyPress() {
+  private notifyPress(keyName?: string) {
     this.state.lastButtonPressedTime = Date.now();
+    if (keyName) {
+      this.state.lastDetectedKey = keyName;
+    }
+    this.state.connected = true;
     this.pressListeners.forEach((cb) => cb());
+    this.notifyConnection();
   }
 
   private notifyRelease() {
@@ -72,10 +136,18 @@ class RemoteBleManager {
     this.connectionListeners.forEach((cb) => cb(this.state));
   }
 
-  // Connect standard Bluetooth LE Remote (HID, Media Button, Selfie Remote)
+  // Connect standard Bluetooth LE Remote (Direct Web BLE pairing if supported)
   public async connectBleRemote(): Promise<string> {
-    if (typeof navigator === 'undefined' || !('bluetooth' in navigator)) {
-      throw new Error('Web Bluetooth is not supported in this browser. Please use Google Chrome on Android or connect a Bluetooth Gamepad.');
+    if (!this.isWebBluetoothAvailable()) {
+      // Instead of failing, guide the user to native phone Bluetooth pairing
+      this.state = {
+        connected: true,
+        deviceName: 'Phone Native Bluetooth Adapter',
+        deviceType: 'native_adapter',
+        isNativeListening: true,
+      };
+      this.notifyConnection();
+      return 'Phone Native Bluetooth Adapter (Listening)';
     }
 
     try {
@@ -90,7 +162,7 @@ class RemoteBleManager {
       });
 
       this.bleDevice = device;
-      const deviceName = device.name || 'Bluetooth Remote Button';
+      const deviceName = device.name || 'Direct BLE Remote';
 
       device.addEventListener('gattserverdisconnected', () => {
         this.disconnect();
@@ -104,6 +176,7 @@ class RemoteBleManager {
         deviceName,
         deviceType: 'ble',
         batteryPercent: 95,
+        isNativeListening: true,
       };
       this.notifyConnection();
 
@@ -117,7 +190,7 @@ class RemoteBleManager {
               if (char.properties.notify || char.properties.indicate) {
                 await char.startNotifications();
                 char.addEventListener('characteristicvaluechanged', () => {
-                  this.notifyPress();
+                  this.notifyPress('BLE Remote Button');
                   setTimeout(() => this.notifyRelease(), 250);
                 });
               }
@@ -146,8 +219,12 @@ class RemoteBleManager {
       deviceName: name,
       deviceType: 'gamepad',
       batteryPercent: 92,
+      lastDetectedKey: 'Test Trigger',
+      isNativeListening: true,
     };
     this.notifyConnection();
+    this.notifyPress('Simulator Click');
+    setTimeout(() => this.notifyRelease(), 300);
   }
 
   public disconnect() {
@@ -160,47 +237,75 @@ class RemoteBleManager {
     }
     this.bleDevice = null;
     this.gattServer = null;
+    // Revert back to active Native Phone Adapter listening
     this.state = {
-      connected: false,
-      deviceName: 'No Remote Connected',
-      deviceType: 'keyboard',
+      connected: true,
+      deviceName: 'Phone Native Bluetooth Adapter',
+      deviceType: 'native_adapter',
+      isNativeListening: true,
     };
     this.notifyConnection();
   }
 
-  // Keyboard & Media Button Support (Bluetooth media buttons, volume clickers)
+  // Keyboard & Media Button Support (Bluetooth media buttons, selfie shutter, volume clickers)
   private initKeyboardAndMediaKeys() {
     if (typeof window === 'undefined') return;
 
-    window.addEventListener('keydown', (e: KeyboardEvent) => {
-      if (e.repeat) return;
-      // Triggers on Space, Enter, MediaTrackNext, MediaPlayPause, ArrowUp
-      if (
-        (e.code === 'Space' ||
-          e.code === 'Enter' ||
-          e.key === 'MediaTrackNext' ||
-          e.key === 'MediaPlayPause' ||
-          e.key === 'AudioVolumeUp') &&
-        !(e.target as HTMLElement).matches('input, textarea, select')
-      ) {
-        e.preventDefault();
-        this.notifyPress();
-      }
-    });
+    window.addEventListener(
+      'keydown',
+      (e: KeyboardEvent) => {
+        // If learning mode is active, capture this key
+        if (this.learnKeyCallback) {
+          const capturedKey = e.code || e.key;
+          this.learnKeyCallback(capturedKey);
+          this.learnKeyCallback = null;
+          this.setCustomTriggerKey(capturedKey);
+          e.preventDefault();
+          e.stopPropagation();
+          return;
+        }
 
-    window.addEventListener('keyup', (e: KeyboardEvent) => {
-      if (
-        (e.code === 'Space' ||
-          e.code === 'Enter' ||
-          e.key === 'MediaTrackNext' ||
-          e.key === 'MediaPlayPause' ||
-          e.key === 'AudioVolumeUp') &&
-        !(e.target as HTMLElement).matches('input, textarea, select')
-      ) {
-        e.preventDefault();
-        this.notifyRelease();
-      }
-    });
+        // Avoid triggering when user is typing in form inputs
+        if ((e.target as HTMLElement)?.matches('input, textarea, select')) {
+          return;
+        }
+
+        const isKnownRemoteKey =
+          DEFAULT_REMOTE_KEYS.has(e.code) ||
+          DEFAULT_REMOTE_KEYS.has(e.key) ||
+          (this.customTriggerKey && (e.code === this.customTriggerKey || e.key === this.customTriggerKey));
+
+        if (isKnownRemoteKey) {
+          e.preventDefault();
+          if (!e.repeat) {
+            const keyDisplayName = e.key || e.code;
+            this.state.deviceName = 'Native Bluetooth Clicker';
+            this.notifyPress(keyDisplayName);
+          }
+        }
+      },
+      { capture: true }
+    );
+
+    window.addEventListener(
+      'keyup',
+      (e: KeyboardEvent) => {
+        if ((e.target as HTMLElement)?.matches('input, textarea, select')) {
+          return;
+        }
+
+        const isKnownRemoteKey =
+          DEFAULT_REMOTE_KEYS.has(e.code) ||
+          DEFAULT_REMOTE_KEYS.has(e.key) ||
+          (this.customTriggerKey && (e.code === this.customTriggerKey || e.key === this.customTriggerKey));
+
+        if (isKnownRemoteKey) {
+          e.preventDefault();
+          this.notifyRelease();
+        }
+      },
+      { capture: true }
+    );
   }
 
   // Bluetooth Gamepad polling (standard mini VR clickers, 8BitDo, handlebars remotes)
@@ -216,8 +321,8 @@ class RemoteBleManager {
         for (const gp of gamepads) {
           if (gp && gp.connected) {
             connectedName = gp.id;
-            for (const btn of gp.buttons) {
-              if (btn.pressed) {
+            for (let i = 0; i < gp.buttons.length; i++) {
+              if (gp.buttons[i].pressed) {
                 pressedAny = true;
                 break;
               }
@@ -225,18 +330,19 @@ class RemoteBleManager {
           }
         }
 
-        if (connectedName && !this.state.connected) {
+        if (connectedName && this.state.deviceType !== 'gamepad') {
           this.state = {
             connected: true,
             deviceName: connectedName.split('(')[0].trim() || 'Bluetooth Gamepad Remote',
             deviceType: 'gamepad',
+            isNativeListening: true,
           };
           this.notifyConnection();
         }
 
         if (pressedAny && !this.isPressed) {
           this.isPressed = true;
-          this.notifyPress();
+          this.notifyPress('Gamepad Button');
         } else if (!pressedAny && this.isPressed) {
           this.isPressed = false;
           this.notifyRelease();
