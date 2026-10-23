@@ -6,7 +6,8 @@
 class UserAudioEngine {
   private ctx: AudioContext | null = null;
   private masterGain: GainNode | null = null;
-  private currentVolume: number = 1.2;
+  private analyserNode: AnalyserNode | null = null;
+  private currentVolume: number = 1.4;
   private bufferCache: Map<string, AudioBuffer> = new Map();
   private activeSource: AudioBufferSourceNode | null = null;
   private activeGain: GainNode | null = null;
@@ -19,10 +20,34 @@ class UserAudioEngine {
       this.ctx = new AudioCtx();
       this.masterGain = this.ctx.createGain();
       this.masterGain.gain.setValueAtTime(this.currentVolume, this.ctx.currentTime);
-      this.masterGain.connect(this.ctx.destination);
+
+      this.analyserNode = this.ctx.createAnalyser();
+      this.analyserNode.fftSize = 128;
+      this.analyserNode.smoothingTimeConstant = 0.75;
+
+      this.masterGain.connect(this.analyserNode);
+      this.analyserNode.connect(this.ctx.destination);
     }
     if (this.ctx.state === 'suspended') {
       this.ctx.resume();
+    }
+  }
+
+  public getAnalyser(): AnalyserNode | null {
+    this.initContext();
+    return this.analyserNode;
+  }
+
+  public getFrequencyData(array: Uint8Array): void {
+    if (this.analyserNode) {
+      // Cast for compatibility with TypeScript DOM Uint8Array ArrayBufferLike vs ArrayBuffer definitions
+      (this.analyserNode as unknown as { getByteFrequencyData: (arr: Uint8Array) => void }).getByteFrequencyData(array);
+    }
+  }
+
+  public getTimeDomainData(array: Uint8Array): void {
+    if (this.analyserNode) {
+      (this.analyserNode as unknown as { getByteTimeDomainData: (arr: Uint8Array) => void }).getByteTimeDomainData(array);
     }
   }
 
@@ -58,12 +83,12 @@ class UserAudioEngine {
     this.stopSound();
 
     let buffer = this.bufferCache.get(dataUrl);
-    if (!buffer) {
+    if (!buffer && dataUrl) {
       buffer = (await this.preloadAudio(dataUrl, dataUrl)) || undefined;
     }
 
     if (!buffer) {
-      // If audio decode failed or no file, play a friendly default beep so user gets feedback
+      // If audio decode failed or no file, play a friendly default synth horn so user gets feedback
       this.playFallbackBeep();
       return false;
     }
@@ -111,17 +136,26 @@ class UserAudioEngine {
   private playFallbackBeep() {
     if (!this.ctx || !this.masterGain) return;
     const now = this.ctx.currentTime;
-    const osc = this.ctx.createOscillator();
+    const osc1 = this.ctx.createOscillator();
+    const osc2 = this.ctx.createOscillator();
     const gain = this.ctx.createGain();
-    osc.type = 'sawtooth';
-    osc.frequency.setValueAtTime(520, now);
-    osc.frequency.linearRampToValueAtTime(780, now + 0.15);
-    gain.gain.setValueAtTime(0.35, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
-    osc.connect(gain);
+
+    osc1.type = 'sawtooth';
+    osc2.type = 'sawtooth';
+    osc1.frequency.setValueAtTime(440, now);
+    osc2.frequency.setValueAtTime(554.37, now); // Major third car horn chord
+
+    gain.gain.setValueAtTime(0.4, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+
+    osc1.connect(gain);
+    osc2.connect(gain);
     gain.connect(this.masterGain);
-    osc.start(now);
-    osc.stop(now + 0.26);
+
+    osc1.start(now);
+    osc2.start(now);
+    osc1.stop(now + 0.38);
+    osc2.stop(now + 0.38);
   }
 }
 

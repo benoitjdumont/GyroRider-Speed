@@ -10,32 +10,22 @@ import {
   Plus,
   Volume2,
   VolumeX,
-  Volume1,
   Share2,
   Info,
   Radio,
-  Bluetooth,
-  Gamepad2,
-  Sun,
-  Lock,
-  Unlock,
-  ChevronDown,
-  ChevronUp,
   FileAudio,
   Repeat,
   Trash2,
-  Sparkles,
-  Zap,
 } from 'lucide-react';
 import { UploadedSound, AppThemeConfig, LanguageCode } from '../types';
 import { audioEngine } from '../utils/audioEngine';
 import { getInitialLanguage, translate } from '../utils/i18n';
 import { remoteBle, RemoteDeviceState } from '../utils/remoteBleService';
+import { SoundVisualizer } from './SoundVisualizer';
 import { HornSettingsModal } from './HornSettingsModal';
 import { AboutModal } from './AboutModal';
 import { ShareModal } from './ShareModal';
 import { BluetoothRemoteModal } from './BluetoothRemoteModal';
-import { RemoteSpeakerDiagram } from './RemoteSpeakerDiagram';
 
 export const RideHornDashboard: React.FC = () => {
   // Multilingual state
@@ -47,13 +37,7 @@ export const RideHornDashboard: React.FC = () => {
   const [isShareOpen, setIsShareOpen] = useState(false);
   const [isRemoteModalOpen, setIsRemoteModalOpen] = useState(false);
 
-  // Diagram card collapsible state
-  const [showDiagram, setShowDiagram] = useState(false);
-
-  // Waking Screen Handlebar Lock Mode (Interact with app on waking phone screen)
-  const [isRideLockMode, setIsRideLockMode] = useState(false);
-
-  // Background Theme configuration
+  // Background Theme configuration (Soft pastel midnight default)
   const [theme, setTheme] = useState<AppThemeConfig>(() => {
     try {
       const saved = localStorage.getItem('ridehorn_theme');
@@ -62,13 +46,13 @@ export const RideHornDashboard: React.FC = () => {
       // fallback
     }
     return {
-      bgColor: '#090d16',
+      bgColor: '#131622',
       bgImageUrl: undefined,
       bgDim: 0.35,
     };
   });
 
-  // User-Uploaded Custom Sounds list (custom sounds of user choice only)
+  // User-Uploaded Custom Sounds list
   const [uploadedSounds, setUploadedSounds] = useState<UploadedSound[]>(() => {
     try {
       const saved = localStorage.getItem('ridehorn_user_sounds');
@@ -120,6 +104,7 @@ export const RideHornDashboard: React.FC = () => {
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const isHoldingRef = useRef(false);
+  const hapticIntervalRef = useRef<number | null>(null);
 
   const t = (key: string) => translate(lang, key);
 
@@ -143,23 +128,34 @@ export const RideHornDashboard: React.FC = () => {
   // Remote connection & press listener
   useEffect(() => {
     const unsubConn = remoteBle.onConnectionChange((s) => setRemoteState({ ...s }));
-    const unsubPress = remoteBle.onPress(() => triggerHonkStart());
-    const unsubRelease = remoteBle.onRelease(() => triggerHonkEnd());
+    const unsubPress = () => triggerHonkStart();
+    const unsubRelease = () => triggerHonkEnd();
+    const unsubP = remoteBle.onPress(unsubPress);
+    const unsubR = remoteBle.onRelease(unsubRelease);
     return () => {
       unsubConn();
-      unsubPress();
-      unsubRelease();
+      unsubP();
+      unsubR();
     };
   }, [activeSound, volume, hapticsEnabled]);
 
-  // Setup Media Session API for Waking Screen / Lock Screen Interaction
+  // Cleanup haptic interval on unmount
+  useEffect(() => {
+    return () => {
+      if (hapticIntervalRef.current) {
+        window.clearInterval(hapticIntervalRef.current);
+      }
+    };
+  }, []);
+
+  // Setup Media Session API
   useEffect(() => {
     if ('mediaSession' in navigator) {
       try {
         navigator.mediaSession.metadata = new MediaMetadata({
-          title: 'RideHorn Active',
-          artist: activeSound ? activeSound.name : 'Electric Horn',
-          album: 'RideHorn - Handlebar Horn',
+          title: t('app_title'),
+          artist: activeSound ? activeSound.name : t('no_sound_loaded'),
+          album: t('app_subtitle'),
           artwork: [{ src: '/src/assets/images/gyrorider_euc_logo_1792591558714.jpg', sizes: '512x512', type: 'image/jpeg' }],
         });
 
@@ -176,12 +172,12 @@ export const RideHornDashboard: React.FC = () => {
         // media session fallback
       }
     }
-  }, [activeSound, volume]);
+  }, [activeSound, volume, lang]);
 
-  // Screen WakeLock: Keep screen awake while riding
+  // Screen WakeLock
   useEffect(() => {
     const handleWakeLock = async () => {
-      if ('wakeLock' in navigator && (keepScreenAwake || isRideLockMode)) {
+      if ('wakeLock' in navigator && keepScreenAwake) {
         try {
           wakeLockRef.current = await (navigator as any).wakeLock.request('screen');
         } catch {
@@ -198,7 +194,7 @@ export const RideHornDashboard: React.FC = () => {
         wakeLockRef.current.release().catch(() => {});
       }
     };
-  }, [keepScreenAwake, isRideLockMode]);
+  }, [keepScreenAwake]);
 
   // Save theme
   const handleUpdateTheme = (partial: Partial<AppThemeConfig>) => {
@@ -215,7 +211,7 @@ export const RideHornDashboard: React.FC = () => {
 
   const handleResetTheme = () => {
     const defaultTheme: AppThemeConfig = {
-      bgColor: '#090d16',
+      bgColor: '#131622',
       bgImageUrl: undefined,
       bgDim: 0.35,
     };
@@ -259,7 +255,7 @@ export const RideHornDashboard: React.FC = () => {
       const cleanName = file.name.replace(/\.[^/.]+$/, '');
       const newSound: UploadedSound = {
         id: `sound_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
-        name: cleanName || 'My Custom Horn',
+        name: cleanName || 'Custom Horn',
         dataUrl,
         sizeBytes: file.size,
         loopOnHold: true,
@@ -274,7 +270,7 @@ export const RideHornDashboard: React.FC = () => {
         localStorage.setItem('ridehorn_user_sounds', JSON.stringify(updated));
         localStorage.setItem('ridehorn_active_sound_id', newSound.id);
       } catch {
-        // storage overflow fallback
+        // storage fallback
       }
     };
     reader.readAsDataURL(file);
@@ -311,8 +307,9 @@ export const RideHornDashboard: React.FC = () => {
     }
   };
 
-  // Trigger Horn Start
+  // Trigger Horn Start with Vibration Haptic Pulse Feedback
   const triggerHonkStart = () => {
+    if (isHoldingRef.current) return;
     isHoldingRef.current = true;
     setIsHonking(true);
     setSparkleKey((k) => k + 1);
@@ -323,8 +320,24 @@ export const RideHornDashboard: React.FC = () => {
       audioEngine.startSound('', false, volume);
     }
 
-    if (hapticsEnabled && navigator.vibrate) {
-      navigator.vibrate([110, 40, 110]);
+    // Physical Vibration Haptic Feedback Pulse
+    if (hapticsEnabled && 'vibrate' in navigator) {
+      try {
+        // Initial distinct pulse pattern
+        navigator.vibrate([60, 30, 80]);
+
+        // Continuous pulse while holding down
+        if (hapticIntervalRef.current) {
+          window.clearInterval(hapticIntervalRef.current);
+        }
+        hapticIntervalRef.current = window.setInterval(() => {
+          if (isHoldingRef.current && 'vibrate' in navigator) {
+            navigator.vibrate(40);
+          }
+        }, 180);
+      } catch {
+        // ignore
+      }
     }
   };
 
@@ -332,6 +345,21 @@ export const RideHornDashboard: React.FC = () => {
   const triggerHonkEnd = () => {
     if (!isHoldingRef.current) return;
     isHoldingRef.current = false;
+
+    if (hapticIntervalRef.current) {
+      window.clearInterval(hapticIntervalRef.current);
+      hapticIntervalRef.current = null;
+    }
+
+    // Release haptic pulse
+    if (hapticsEnabled && 'vibrate' in navigator) {
+      try {
+        navigator.vibrate(25);
+      } catch {
+        // ignore
+      }
+    }
+
     audioEngine.stopSound();
     setTimeout(() => {
       setIsHonking(false);
@@ -365,11 +393,11 @@ export const RideHornDashboard: React.FC = () => {
           setTimeout(triggerHonkEnd, 380);
         }
       }}
-      className={`relative w-full h-full flex flex-col justify-between overflow-hidden text-white select-none transition-colors duration-300 ${
+      className={`relative w-full h-[100dvh] max-h-[100dvh] flex flex-col justify-between overflow-hidden text-white select-none transition-colors duration-300 ${
         tapScreenMode ? 'cursor-pointer' : ''
       }`}
       style={{
-        backgroundColor: theme.bgColor || '#090d16',
+        backgroundColor: theme.bgColor || '#131622',
       }}
     >
       {/* Optional Custom User Background Image */}
@@ -380,15 +408,12 @@ export const RideHornDashboard: React.FC = () => {
         />
       )}
 
-      {/* Dimming overlay if image is set, or subtle ambient glow */}
+      {/* Background Dimmer Overlay */}
       <div
         className="absolute inset-0 pointer-events-none transition-opacity duration-300"
         style={{
-          backgroundColor: theme.bgImageUrl ? '#000000' : 'transparent',
-          opacity: theme.bgImageUrl ? theme.bgDim : 1,
-          backgroundImage: theme.bgImageUrl
-            ? 'none'
-            : 'radial-gradient(ellipse at top, rgba(147, 51, 234, 0.22), transparent 70%)',
+          backgroundColor: '#000000',
+          opacity: theme.bgImageUrl ? theme.bgDim : 0.0,
         }}
       />
 
@@ -402,111 +427,65 @@ export const RideHornDashboard: React.FC = () => {
       />
 
       {/* =========================================================================
-          WAKING PHONE SCREEN INTERACTION MODE (Full-Screen Ride Surface)
+          ROUND & PASTEL HEADER
           ========================================================================= */}
-      {isRideLockMode && (
-        <div
-          onPointerDown={(e) => {
-            e.preventDefault();
-            triggerHonkStart();
-          }}
-          onPointerUp={(e) => {
-            e.preventDefault();
-            triggerHonkEnd();
-          }}
-          className="absolute inset-0 z-50 bg-black/90 backdrop-blur-md flex flex-col items-center justify-between p-6 cursor-pointer select-none"
-        >
-          {/* Top Lock Header */}
-          <div className="w-full flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <span className="w-3 h-3 rounded-full bg-emerald-400 animate-pulse" />
-              <span className="font-mono text-xs text-emerald-300 font-bold tracking-wider uppercase">
-                WAKING RIDE SCREEN ACTIVE
-              </span>
-            </div>
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                setIsRideLockMode(false);
-              }}
-              className="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-md"
-            >
-              <Unlock className="w-4 h-4 text-purple-400" />
-              <span>Exit Mode</span>
-            </button>
-          </div>
-
-          {/* Huge Touch Surface Indicator */}
-          <div className="text-center my-auto space-y-3 pointer-events-none">
-            <div className="text-8xl animate-bounce">
-              {isHonking ? '💥' : '📣'}
-            </div>
-            <div className="text-3xl sm:text-4xl font-black uppercase tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-pink-400 to-purple-400">
-              {isHonking ? t('blasting') : 'TOUCH ANYWHERE TO HONK'}
-            </div>
-            <p className="text-xs text-slate-300 max-w-xs mx-auto">
-              Screen is kept awake for handlebar riding. Tap or hold anywhere on screen to blast horn!
-            </p>
-          </div>
-
-          <div className="text-[10px] text-slate-500 font-mono">
-            RideHorn · Connected Speaker Link Active
-          </div>
-        </div>
-      )}
-
-      {/* --- TOP HEADER BAR WITH EUC RIDER LOGO --- */}
-      <header className="relative z-10 shrink-0 px-3 py-2 bg-slate-900/85 border-b border-purple-500/25 backdrop-blur-md flex items-center justify-between">
-        {/* User on Electric Unicycle Logo (/src/assets/images/gyrorider_euc_logo_1792591558714.jpg) */}
+      <header className="relative z-10 shrink-0 px-3.5 py-2.5 bg-slate-900/60 backdrop-blur-md border-b border-white/10 flex items-center justify-between text-white">
+        {/* Rider Logo with Rounded Border */}
         <div
           onClick={() => setIsAboutOpen(true)}
-          className="flex items-center gap-2.5 min-w-0 cursor-pointer group"
-          title="About RideHorn"
+          className="flex items-center gap-2.5 cursor-pointer group min-w-0"
+          title={t('about_title')}
         >
-          <img
-            src="/src/assets/images/gyrorider_euc_logo_1792591558714.jpg"
-            alt="RideHorn EUC Rider Logo"
-            className="w-9 h-9 rounded-2xl object-cover ring-2 ring-purple-400 shadow-md shrink-0 group-hover:scale-105 transition-transform"
-          />
+          <div className="relative shrink-0">
+            <img
+              src="/src/assets/images/gyrorider_euc_logo_1792591558714.jpg"
+              alt="RideHorn EUC Rider Logo"
+              className="w-10 h-10 rounded-full object-cover ring-2 ring-purple-300/40 shadow-sm group-hover:scale-105 transition-transform bg-white"
+            />
+            <span className="absolute -bottom-0.5 -right-0.5 bg-gradient-to-r from-amber-200 to-rose-200 text-slate-900 text-[8px] font-black px-1.5 py-0.2 rounded-full shadow-sm">
+              EUC
+            </span>
+          </div>
+
           <div className="min-w-0">
-            <div className="flex items-center gap-1.5 leading-none">
-              <h1 className="text-base font-black tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-pink-400 to-purple-400 truncate">
+            <div className="flex items-center gap-1.5 leading-tight">
+              <h1 className="text-base sm:text-lg font-bold tracking-tight text-white truncate">
                 {t('app_title')}
               </h1>
-              <span className="text-[9px] font-black uppercase tracking-wider bg-purple-500/20 text-purple-300 border border-purple-500/40 px-1.5 py-0.2 rounded-full shrink-0">
-                EUC
+              <span className="text-[9px] font-bold bg-purple-200/25 text-purple-200 border border-purple-300/30 px-2 py-0.5 rounded-full shrink-0">
+                FREE
               </span>
             </div>
-            <p className="text-[10px] text-slate-400 truncate mt-0.5">
-              {activeSound ? activeSound.name : t('app_subtitle')}
+            <p className="text-[11px] text-slate-300 truncate mt-0.5 font-medium">
+              {activeSound ? activeSound.name : t('no_sound_loaded')}
             </p>
           </div>
         </div>
 
-        {/* Right Header Controls: Remote Pill, Share, About & GEAR ICON */}
-        <div className="flex items-center gap-1.5 shrink-0">
-          {/* Bluetooth Remote Connection Pill */}
+        {/* Right Header Controls: Remote Pill, Share, About & Settings Gear */}
+        <div className="flex items-center gap-2 shrink-0">
+          {/* Bluetooth Remote Pill */}
           <button
             onClick={() => setIsRemoteModalOpen(true)}
-            className={`px-2 py-1 rounded-xl text-xs font-bold flex items-center gap-1 cursor-pointer transition-all ${
+            className={`px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-all shadow-sm ${
               remoteState.connected
-                ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 shadow-sm'
-                : 'bg-slate-900 border border-slate-800 text-slate-400 hover:text-white'
+                ? 'bg-emerald-300 text-emerald-950 hover:bg-emerald-200'
+                : 'bg-white/10 text-slate-200 hover:bg-white/15'
             }`}
-            title="Bluetooth Remote Setup"
+            title={t('remote_title')}
           >
-            <Radio className={`w-3.5 h-3.5 ${remoteState.connected ? 'text-emerald-400 animate-pulse' : 'text-slate-400'}`} />
-            <span className="text-[10px] font-mono hidden sm:inline">
-              {remoteState.connected ? 'Remote ON' : 'Remote'}
+            <Radio className={`w-3.5 h-3.5 ${remoteState.connected ? 'text-emerald-950 animate-pulse' : 'text-sky-300'}`} />
+            <span className="text-[10px] hidden sm:inline font-semibold">
+              {remoteState.connected ? t('remote_connected') : t('remote_btn')}
             </span>
           </button>
 
           {/* Share App Button */}
           <button
             onClick={() => setIsShareOpen(true)}
-            className="p-2 rounded-xl bg-slate-900 border border-slate-800 hover:border-purple-400/50 text-purple-300 hover:text-white transition-colors cursor-pointer"
-            title="Share RideHorn"
-            aria-label="Share RideHorn"
+            className="w-9 h-9 rounded-full bg-sky-200 hover:bg-sky-100 text-sky-950 flex items-center justify-center shadow-sm active:scale-95 transition-transform cursor-pointer"
+            title={t('share_title')}
+            aria-label={t('share_title')}
           >
             <Share2 className="w-4 h-4" />
           </button>
@@ -514,55 +493,60 @@ export const RideHornDashboard: React.FC = () => {
           {/* About Modal Button */}
           <button
             onClick={() => setIsAboutOpen(true)}
-            className="p-2 rounded-xl bg-slate-900 border border-slate-800 hover:border-purple-400/50 text-cyan-300 hover:text-white transition-colors cursor-pointer"
-            title="About RideHorn"
-            aria-label="About RideHorn"
+            className="w-9 h-9 rounded-full bg-amber-200 hover:bg-amber-100 text-amber-950 flex items-center justify-center shadow-sm active:scale-95 transition-transform cursor-pointer"
+            title={t('about_title')}
+            aria-label={t('about_title')}
           >
             <Info className="w-4 h-4" />
           </button>
 
-          {/* THE GEAR ICON BUTTON */}
+          {/* Settings Gear Button */}
           <button
             onClick={() => setIsSettingsOpen(true)}
-            className="w-9 h-9 rounded-2xl bg-gradient-to-b from-purple-500 to-indigo-600 hover:from-purple-400 hover:to-indigo-500 text-white flex items-center justify-center shadow-md shadow-purple-500/30 transition-transform active:scale-90 cursor-pointer"
+            className="w-9 h-9 rounded-full bg-purple-200 hover:bg-purple-100 text-purple-950 flex items-center justify-center shadow-sm active:scale-95 transition-transform cursor-pointer"
             title={t('settings_title')}
             aria-label={t('settings_title')}
           >
-            <Settings className="w-5 h-5 text-white animate-[spin_16s_linear_infinite]" />
+            <Settings className="w-4 h-4" />
           </button>
         </div>
       </header>
 
       {/* --- MAIN CENTER STAGE --- */}
-      <main className="relative z-10 flex-1 flex flex-col items-center justify-between px-3 py-2 overflow-y-auto overscroll-contain space-y-2">
+      <main className="relative z-10 flex-1 flex flex-col items-center justify-between px-3 py-2 overflow-hidden space-y-2">
         {/* =========================================================================
-            FEATURE: MAIN PAGE VOLUME SLIDER WITH QUICK BOOST
+            FEATURE: CANVAS-BASED SOUND VISUALIZER (ROUND & PASTEL)
             ========================================================================= */}
-        <div className="w-full shrink-0 bg-slate-900/85 border border-purple-500/25 backdrop-blur-md rounded-2xl px-3 py-2 shadow-sm space-y-1">
+        <div className="w-full shrink-0">
+          <SoundVisualizer isHonking={isHonking} lang={lang} />
+        </div>
+
+        {/* =========================================================================
+            FEATURE: MAIN PAGE VOLUME SLIDER (ROUND & PASTEL)
+            ========================================================================= */}
+        <div className="w-full shrink-0 bg-slate-900/60 backdrop-blur-md border border-white/15 rounded-3xl p-3 shadow-sm space-y-1.5">
           <div className="flex items-center justify-between text-xs">
-            <div className="flex items-center gap-1.5 font-bold text-white text-[11px]">
+            <div className="flex items-center gap-1.5 font-bold text-slate-200 text-xs">
               {volume === 0 ? (
-                <VolumeX className="w-3.5 h-3.5 text-red-400" />
-              ) : volume < 1 ? (
-                <Volume1 className="w-3.5 h-3.5 text-amber-400" />
+                <VolumeX className="w-4 h-4 text-rose-300" />
               ) : (
-                <Volume2 className="w-3.5 h-3.5 text-amber-400" />
+                <Volume2 className="w-4 h-4 text-amber-300" />
               )}
-              <span>Volume & Outdoor Boost</span>
+              <span>{t('volume_gain')}</span>
             </div>
             <div className="flex items-center gap-1.5">
-              <span className="font-mono font-bold text-amber-400 text-xs">
+              <span className="font-mono font-bold text-amber-200 text-xs bg-white/10 px-2 py-0.5 rounded-full border border-white/15">
                 {Math.round(volume * 100)}%
               </span>
               {volume > 1.2 && (
-                <span className="text-[8px] bg-red-500/20 text-red-300 border border-red-500/30 px-1 rounded font-mono font-bold">
-                  BOOST
+                <span className="text-[9px] bg-rose-400/80 text-white px-2 py-0.5 rounded-full font-bold">
+                  {t('max_boost')}
                 </span>
               )}
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 pt-0.5">
             <input
               type="range"
               min="0.2"
@@ -570,68 +554,43 @@ export const RideHornDashboard: React.FC = () => {
               step="0.05"
               value={volume}
               onChange={(e) => handleVolumeChange(parseFloat(e.target.value))}
-              className="flex-1 accent-amber-400 cursor-pointer h-2 bg-slate-950 rounded-lg"
+              className="flex-1 accent-amber-300 cursor-pointer h-2 bg-white/10 rounded-full"
             />
-            {/* Quick 100% / 200% Loudness Preset Buttons */}
+            {/* Quick 100% / MAX Presets */}
             <button
               onClick={() => handleVolumeChange(1.0)}
-              className="px-2 py-0.5 rounded-lg bg-slate-950 border border-slate-800 hover:border-amber-400/50 text-[10px] font-mono font-bold text-slate-300"
+              className="px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/15 text-[10px] font-bold text-slate-200 active:scale-95 cursor-pointer"
             >
               100%
             </button>
             <button
               onClick={() => handleVolumeChange(2.2)}
-              className="px-2 py-0.5 rounded-lg bg-gradient-to-r from-amber-500 to-red-500 text-[10px] font-mono font-black text-slate-950"
+              className="px-2.5 py-1 rounded-full bg-gradient-to-r from-amber-200 to-rose-200 text-[10px] font-bold text-slate-900 active:scale-95 cursor-pointer"
             >
               MAX
             </button>
           </div>
         </div>
 
-        {/* Quick Toggles: Waking Ride Screen & Remote Setup Drawing Toggle */}
-        <div className="w-full shrink-0 grid grid-cols-2 gap-2 text-[10px]">
-          <button
-            onClick={() => setIsRideLockMode(true)}
-            className="py-1.5 px-2 bg-gradient-to-r from-emerald-950/80 to-slate-900 border border-emerald-500/40 text-emerald-300 font-bold rounded-xl flex items-center justify-center gap-1.5 shadow-sm cursor-pointer hover:border-emerald-300 transition-colors"
-          >
-            <Sun className="w-3.5 h-3.5 text-emerald-400" />
-            <span>Waking Ride Screen</span>
-          </button>
-
-          <button
-            onClick={() => setShowDiagram(!showDiagram)}
-            className="py-1.5 px-2 bg-slate-900/90 border border-purple-500/30 hover:border-purple-400 text-purple-300 font-bold rounded-xl flex items-center justify-center gap-1.5 shadow-sm cursor-pointer transition-colors"
-          >
-            <span>Setup Diagram</span>
-            {showDiagram ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
-          </button>
-        </div>
-
         {/* =========================================================================
-            FEATURE: ILLUSTRATED SETUP DRAWING CARD (Remote -> Phone -> Speaker)
+            CENTER HORN BLAST BUTTON (ADAPTIVELY SIZED FOR ANY PHONE SCREEN)
             ========================================================================= */}
-        {showDiagram && (
-          <div className="w-full shrink-0">
-            <RemoteSpeakerDiagram lang={lang} />
-          </div>
-        )}
-
-        {/* GIANT PLAYFUL HORN BLAST BUTTON */}
-        <div className="relative my-auto flex items-center justify-center py-2 select-none">
-          {/* Animated Energy Waves when Blasting */}
+        <div className="relative my-auto flex items-center justify-center py-2 select-none w-full flex-1 min-h-[170px] max-h-[46vh]">
+          {/* Animated Soft Pastel Waves when Blasting */}
           {isHonking && (
             <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-              <div className="w-56 h-56 sm:w-64 sm:h-64 rounded-full border-4 border-amber-300/80 animate-ping" />
-              <div className="w-72 h-72 sm:w-80 sm:h-80 rounded-full border-2 border-purple-400/50 animate-ping delay-75" />
+              <div className="w-[min(70vw,40vh,260px)] h-[min(70vw,40vh,260px)] rounded-full border-4 border-amber-300/60 animate-ping" />
+              <div className="w-[min(82vw,48vh,300px)] h-[min(82vw,48vh,300px)] rounded-full border-2 border-rose-300/50 animate-ping delay-75" />
             </div>
           )}
 
+          {/* Action Sparkle */}
           {isHonking && (
             <div
               key={sparkleKey}
-              className="absolute -top-3 right-6 text-3xl animate-bounce pointer-events-none"
+              className="absolute -top-3 right-4 bg-gradient-to-r from-amber-200 to-rose-200 text-slate-900 font-black text-xs px-3 py-1 rounded-full shadow-md animate-bounce pointer-events-none"
             >
-              ✨
+              ✨ {t('blasting')}
             </div>
           )}
 
@@ -656,51 +615,53 @@ export const RideHornDashboard: React.FC = () => {
               triggerHonkEnd();
             }}
             onTouchCancel={triggerHonkEnd}
-            className={`relative w-48 h-48 sm:w-56 sm:h-56 rounded-full flex flex-col items-center justify-center transition-all transform cursor-pointer border-6 shadow-2xl select-none ${
+            className={`relative w-[min(58vw,35vh,220px)] h-[min(58vw,35vh,220px)] aspect-square rounded-full flex flex-col items-center justify-center transition-all cursor-pointer select-none border-4 border-white/60 shadow-[0_12px_40px_rgba(253,186,116,0.3)] active:scale-92 ${
               isHonking
-                ? 'scale-90 border-yellow-200 bg-gradient-to-b from-yellow-300 via-amber-400 to-orange-500 shadow-[0_0_75px_rgba(250,204,21,0.95)] brightness-110'
-                : 'border-purple-300 bg-gradient-to-b from-purple-500 via-indigo-600 to-fuchsia-600 shadow-[0_12px_35px_rgba(0,0,0,0.6)] hover:scale-105 active:scale-90'
+                ? 'scale-95 bg-gradient-to-tr from-rose-300 via-amber-200 to-pink-200 ring-8 ring-amber-300/40 text-rose-950 shadow-2xl'
+                : 'bg-gradient-to-tr from-amber-200 via-rose-200 to-indigo-200 text-slate-800 hover:brightness-105'
             }`}
           >
-            {/* 3D Highlight Bevel */}
-            <div className="absolute inset-2 rounded-full border-t-2 border-white/40 pointer-events-none" />
+            {/* Inner Glow Rings */}
+            <div className="absolute inset-3 rounded-full border-2 border-white/40 pointer-events-none" />
 
             {/* Icon */}
-            <div className="text-5xl sm:text-6xl drop-shadow-md mb-1 transform transition-transform group-active:scale-95">
-              {isHonking ? '💥' : '📣'}
+            <div className="text-5xl sm:text-6xl mb-1 drop-shadow-sm transform transition-transform group-active:scale-95">
+              {isHonking ? '✨' : '📣'}
             </div>
 
             {/* Giant Action Text */}
-            <span className="text-2xl sm:text-3xl font-black tracking-wider uppercase text-white drop-shadow-md text-center px-2 leading-tight">
+            <span className="text-xl sm:text-2xl font-black tracking-wide uppercase text-slate-900 text-center px-2 leading-tight">
               {isHonking ? t('blasting') : t('sound_horn')}
             </span>
 
-            <span className="text-[10px] font-bold uppercase tracking-wide bg-black/25 text-white px-2.5 py-0.5 rounded-full mt-1">
+            <span className="text-[10px] font-bold bg-white/70 backdrop-blur-sm text-slate-800 px-3 py-0.5 rounded-full mt-1 border border-white/50 shadow-sm">
               {t('hold_to_honk')}
             </span>
           </button>
         </div>
 
-        {/* --- USER UPLOADED SOUNDS LIST / MANAGER --- */}
+        {/* =========================================================================
+            USER UPLOADED SOUNDS LIST (ROUND & PASTEL CARDS)
+            ========================================================================= */}
         <div className="w-full shrink-0 pt-1">
           {uploadedSounds.length === 0 ? (
-            /* Empty State: Invitation to upload custom sound file */
+            /* Empty State */
             <div
               onClick={() => fileInputRef.current?.click()}
-              className="w-full p-3.5 bg-slate-900/90 border-2 border-dashed border-purple-500/50 hover:border-purple-400 rounded-3xl text-center cursor-pointer transition-all hover:bg-slate-800/80 shadow-lg group"
+              className="w-full p-3 bg-slate-900/60 backdrop-blur-md border-2 border-dashed border-purple-300/40 hover:border-purple-300 rounded-3xl text-center cursor-pointer transition-all hover:bg-slate-800/80 shadow-sm group"
             >
-              <div className="w-10 h-10 rounded-2xl bg-purple-500/20 text-purple-300 mx-auto flex items-center justify-center text-xl mb-1.5 group-hover:scale-110 transition-transform">
+              <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-purple-200 to-amber-200 text-slate-900 mx-auto flex items-center justify-center text-xl mb-1 shadow-sm group-hover:scale-105 transition-transform">
                 🎵
               </div>
-              <h3 className="text-xs font-black text-white mb-0.5">
+              <h3 className="text-xs font-bold text-purple-200 mb-0.5">
                 {t('upload_prompt_title')}
               </h3>
-              <p className="text-[10px] text-slate-300 mb-2 max-w-xs mx-auto">
+              <p className="text-[11px] text-slate-300 mb-2 max-w-xs mx-auto font-medium">
                 {t('upload_prompt_desc')}
               </p>
               <button
                 type="button"
-                className="px-3.5 py-1.5 bg-gradient-to-r from-purple-500 to-pink-500 text-white font-black rounded-xl text-xs shadow-md inline-flex items-center gap-1.5"
+                className="px-4 py-1.5 bg-gradient-to-r from-purple-200 via-rose-200 to-amber-200 text-slate-900 font-bold rounded-full text-xs shadow-sm inline-flex items-center gap-1.5 cursor-pointer"
               >
                 <Upload className="w-3.5 h-3.5" />
                 <span>{t('upload_sound_btn')}</span>
@@ -708,19 +669,19 @@ export const RideHornDashboard: React.FC = () => {
             </div>
           ) : (
             /* Uploaded Sound Files Carousel */
-            <div className="space-y-1">
-              <div className="flex items-center justify-between text-[11px] font-bold text-slate-400 px-1">
-                <span>My Sound Files ({uploadedSounds.length}):</span>
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between text-xs font-bold text-slate-200 px-1">
+                <span>{t('sound_arsenal')} ({uploadedSounds.length}):</span>
                 <button
                   onClick={() => fileInputRef.current?.click()}
-                  className="text-purple-400 hover:text-purple-300 text-[10px] font-bold flex items-center gap-1 cursor-pointer"
+                  className="bg-purple-200 hover:bg-purple-100 text-purple-950 font-bold px-3 py-1 rounded-full text-[11px] flex items-center gap-1 cursor-pointer shadow-sm active:scale-95 transition-transform"
                 >
-                  <Plus className="w-3 h-3" />
+                  <Plus className="w-3.5 h-3.5" />
                   <span>{t('add_another_sound')}</span>
                 </button>
               </div>
 
-              <div className="flex gap-2 overflow-x-auto pb-2 pt-0.5 px-0.5 scrollbar-thin scrollbar-thumb-purple-500/40">
+              <div className="flex gap-2.5 overflow-x-auto pb-1 pt-0.5 px-0.5 scrollbar-none">
                 {uploadedSounds.map((sound) => {
                   const isSelected = sound.id === (activeSound?.id || '');
                   return (
@@ -730,21 +691,21 @@ export const RideHornDashboard: React.FC = () => {
                         setActiveSoundId(sound.id);
                         localStorage.setItem('ridehorn_active_sound_id', sound.id);
                       }}
-                      className={`relative flex flex-col justify-between w-32 sm:w-36 p-2 rounded-2xl border-2 transition-all cursor-pointer shrink-0 ${
+                      className={`relative flex flex-col justify-between w-32 sm:w-36 p-2.5 rounded-2xl border transition-all cursor-pointer shrink-0 ${
                         isSelected
-                          ? 'bg-purple-600/30 border-amber-300 text-white shadow-lg shadow-purple-500/30 scale-102'
-                          : 'bg-slate-900/90 border-slate-800 text-slate-300 hover:bg-slate-800 hover:border-slate-700'
+                          ? 'bg-purple-100 text-purple-950 border-purple-300 shadow-md font-bold'
+                          : 'bg-slate-900/70 text-slate-200 border-white/10 hover:bg-slate-800'
                       }`}
                     >
-                      <div className="flex items-start justify-between mb-1">
-                        <FileAudio className={`w-3.5 h-3.5 ${isSelected ? 'text-amber-300' : 'text-purple-400'}`} />
+                      <div className="flex items-start justify-between mb-1.5">
+                        <FileAudio className={`w-4 h-4 ${isSelected ? 'text-purple-900' : 'text-purple-300'}`} />
                         <div className="flex items-center gap-1">
                           <button
                             onClick={(e) => handleToggleLoop(sound.id, e)}
-                            className={`p-1 rounded-md text-[8px] cursor-pointer transition-colors ${
+                            className={`p-1 rounded-full text-[9px] cursor-pointer transition-colors ${
                               sound.loopOnHold
-                                ? 'bg-purple-500/30 text-purple-300 border border-purple-500/40'
-                                : 'bg-slate-950 text-slate-500'
+                                ? 'bg-purple-300 text-purple-950'
+                                : 'bg-white/10 text-slate-300'
                             }`}
                             title={t('loop_on_hold')}
                           >
@@ -752,7 +713,7 @@ export const RideHornDashboard: React.FC = () => {
                           </button>
                           <button
                             onClick={(e) => handleDeleteSound(sound.id, e)}
-                            className="p-1 rounded-md bg-slate-950 hover:bg-red-500/30 text-slate-400 hover:text-red-400 text-[8px] cursor-pointer"
+                            className="p-1 rounded-full bg-rose-400/80 hover:bg-rose-400 text-white text-[9px] cursor-pointer"
                             title={t('delete_sound')}
                           >
                             <Trash2 className="w-3 h-3" />
@@ -760,14 +721,18 @@ export const RideHornDashboard: React.FC = () => {
                         </div>
                       </div>
 
-                      <div className="font-black text-xs truncate leading-snug">
+                      <div className="font-bold text-xs truncate leading-snug">
                         {sound.name}
                       </div>
 
-                      <div className="flex items-center justify-between text-[8px] text-slate-400 mt-0.5 font-mono">
-                        <span>{sound.loopOnHold ? 'Loop' : 'One-shot'}</span>
+                      <div className="flex items-center justify-between text-[9px] mt-1">
+                        <span className={isSelected ? 'text-purple-900/80 font-medium' : 'text-slate-400'}>
+                          {sound.loopOnHold ? t('loop') : t('one_shot')}
+                        </span>
                         {isSelected && (
-                          <span className="text-amber-300 font-bold">Active</span>
+                          <span className="bg-purple-950 text-purple-200 px-2 py-0.2 rounded-full font-bold text-[8px]">
+                            {t('active')}
+                          </span>
                         )}
                       </div>
                     </div>
@@ -779,35 +744,8 @@ export const RideHornDashboard: React.FC = () => {
         </div>
       </main>
 
-      {/* =========================================================================
-          FEATURE: FLOATING ACTION BUTTON (Quick Bouncy Horn FAB)
-          ========================================================================= */}
-      <button
-        type="button"
-        onPointerDown={(e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          triggerHonkStart();
-        }}
-        onPointerUp={(e) => {
-          e.preventDefault();
-          triggerHonkEnd();
-        }}
-        onPointerLeave={triggerHonkEnd}
-        className={`fixed bottom-4 right-4 z-40 w-14 h-14 rounded-full bg-gradient-to-tr from-amber-400 to-pink-500 border-2 border-white shadow-2xl flex flex-col items-center justify-center transition-transform active:scale-80 cursor-pointer ${
-          isHonking ? 'scale-90 ring-4 ring-yellow-300' : 'animate-bounce'
-        }`}
-        title="Quick Floating Horn"
-        aria-label="Quick Floating Horn"
-      >
-        <span className="text-xl leading-none">📢</span>
-        <span className="text-[8px] font-black uppercase text-slate-950 mt-0.5 tracking-tighter">
-          HONK
-        </span>
-      </button>
-
       {/* --- FOOTER: AI & EUC RIDER CREDIT --- */}
-      <footer className="relative z-10 shrink-0 px-3 py-1 bg-slate-950/80 backdrop-blur-md border-t border-slate-900 text-center text-[10px] text-slate-400 font-medium tracking-tight">
+      <footer className="relative z-10 shrink-0 px-3 py-1.5 bg-slate-950/70 backdrop-blur-md border-t border-white/10 text-center text-[10px] text-slate-300 font-medium">
         {t('credits')}
       </footer>
 
