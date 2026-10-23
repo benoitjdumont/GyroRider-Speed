@@ -21,6 +21,16 @@ if (!fs.existsSync(distDir)) {
   execSync('npm run build', { stdio: 'inherit', cwd: rootDir });
 }
 
+// Sync native Android assets
+if (fs.existsSync(path.join(rootDir, 'android'))) {
+  console.log('🤖 Syncing web bundle to native Android Capacitor project...');
+  try {
+    execSync('npx cap sync android', { stdio: 'inherit', cwd: rootDir });
+  } catch (err) {
+    console.warn('Capacitor sync warning:', err.message);
+  }
+}
+
 // Ensure release-packages directory exists
 if (!fs.existsSync(releaseDir)) {
   fs.mkdirSync(releaseDir, { recursive: true });

@@ -3,7 +3,7 @@
     "relation": ["delegate_permission/common.handle_all_urls"],
     "target": {
       "namespace": "android_app",
-      "package_name": "com.wheellog.euc",
+      "package_name": "com.ridehorn.free",
       "sha256_cert_fingerprints": [
         "14:6D:E9:7D:0F:52:AB:FC:C5:EC:B2:6E:9B:F7:5A:A1:C9:2E:EB:30:EA:B3:37:0F:1B:0F:50:80:7E:88:E2:6B"
       ]

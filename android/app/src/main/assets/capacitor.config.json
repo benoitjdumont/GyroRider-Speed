@@ -1,0 +1,9 @@
+{
+	"appId": "com.ridehorn.free",
+	"appName": "RideHorn",
+	"webDir": "dist",
+	"bundledWebRuntime": false,
+	"server": {
+		"androidScheme": "https"
+	}
+}

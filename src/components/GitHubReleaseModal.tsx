@@ -151,40 +151,54 @@ Created by AI with the help of EUC Rider.`;
                 <span className="text-2xl">🤖</span>
                 <div>
                   <h3 className="font-bold text-sm text-emerald-200">
-                    Standalone Android APK (.apk)
+                    True Standalone Android APK (No Browser Bar)
                   </h3>
                   <p className="text-[10px] text-slate-300">
-                    Install directly on Android phones &amp; publish to Google Play
+                    Embedded native app with zero web address bar
                   </p>
                 </div>
               </div>
               <span className="text-[9px] bg-emerald-300 text-emerald-950 px-2 py-0.5 rounded-full font-bold">
-                APK READY
+                NATIVE EMBEDDED
               </span>
             </div>
 
-            <p className="text-[11px] text-slate-200 leading-relaxed font-medium">
-              We configured your project so you can get a standalone <strong>.apk</strong> in two ways:
-            </p>
-
-            {/* 1-Click PWABuilder Button */}
-            <a
-              href="https://www.pwabuilder.com?url=https%3A%2F%2Fais-pre-xkfcw6m7dax6d3fitby4aa-333101672508.us-east1.run.app"
-              target="_blank"
-              rel="noreferrer"
-              className="w-full py-2.5 px-3 bg-gradient-to-r from-emerald-300 to-teal-200 hover:brightness-105 text-slate-950 font-bold rounded-2xl text-xs flex items-center justify-center gap-2 cursor-pointer shadow-sm active:scale-95 transition-transform"
-            >
-              <span>1-Click Instant APK Generator (PWABuilder)</span>
-              <ExternalLink className="w-3.5 h-3.5 text-slate-950" />
-            </a>
-
-            <div className="p-2.5 rounded-2xl bg-white/5 border border-white/10 text-[10px] text-slate-300 space-y-1">
-              <div className="font-bold text-emerald-300 flex items-center gap-1">
-                <span>⚡ Automated GitHub Actions APK Workflow:</span>
-              </div>
+            <div className="p-2.5 rounded-2xl bg-white/5 border border-white/10 text-[11px] text-slate-200 space-y-1.5 leading-relaxed">
               <p>
-                We also added <code className="text-amber-200 font-mono">.github/workflows/build-apk.yml</code>. Whenever you push tag <code className="text-amber-200 font-mono">v1.0.0</code>, GitHub automatically compiles the standalone <code className="text-emerald-300 font-mono">ridehorn-free-v1.0.0.apk</code> and attaches it directly to your GitHub Release!
+                <strong>Why it previously looked like a webpage:</strong> Basic APK converters wrap the website inside a Chrome tab, which shows the URL address bar at the top.
               </p>
+              <p>
+                <strong>How we fixed it:</strong> We integrated <strong>Capacitor Android</strong> into the project. All sounds, graphics, and code are now embedded <em>directly inside the APK</em>. When launched, it runs as a 100% standalone native app without any browser URL bar or website framing!
+              </p>
+            </div>
+
+            {/* GitHub Actions 1-Click Compiler */}
+            <div className="p-3 rounded-2xl bg-emerald-900/30 border border-emerald-300/30 text-[11px] text-slate-200 space-y-2">
+              <div className="font-bold text-emerald-300 flex items-center gap-1.5">
+                <span>⚡ Automated GitHub Actions APK Compiler:</span>
+              </div>
+              <p className="text-[10px] text-slate-300">
+                In your GitHub repo under <strong>Actions</strong> &rarr; <strong>"Build Standalone Native Android APK"</strong>, GitHub compiles <code className="text-emerald-300 font-mono font-bold">RideHorn-Free-v1.0.0.apk</code> directly using Gradle and attaches it to your GitHub Release!
+              </p>
+            </div>
+
+            {/* Cloud PWABuilder with Fullscreen instructions */}
+            <div className="p-3 rounded-2xl bg-white/5 border border-white/10 text-[11px] text-slate-200 space-y-2">
+              <div className="font-bold text-sky-200 flex items-center justify-between">
+                <span>Or Generate via PWABuilder (Fullscreen mode):</span>
+              </div>
+              <p className="text-[10px] text-slate-300">
+                If using PWABuilder, click <strong>"Options"</strong> under Android &rarr; set <strong>Display Mode: "Fullscreen"</strong> so Android removes the browser URL bar completely.
+              </p>
+              <a
+                href="https://www.pwabuilder.com?url=https%3A%2F%2Fais-pre-xkfcw6m7dax6d3fitby4aa-333101672508.us-east1.run.app"
+                target="_blank"
+                rel="noreferrer"
+                className="w-full py-2 px-3 bg-gradient-to-r from-emerald-300 to-teal-200 hover:brightness-105 text-slate-950 font-bold rounded-xl text-xs flex items-center justify-center gap-2 cursor-pointer shadow-sm active:scale-95 transition-transform"
+              >
+                <span>Open PWABuilder (Pre-Configured)</span>
+                <ExternalLink className="w-3.5 h-3.5 text-slate-950" />
+              </a>
             </div>
           </div>
 

@@ -1,4 +1,4 @@
-name: Build Standalone Android APK
+name: Build Standalone Native Android APK
 
 on:
   push:
@@ -11,6 +11,7 @@ permissions:
 
 jobs:
   build-apk:
+    name: Build Standalone Android APK (.apk)
     runs-on: ubuntu-latest
 
     steps:
@@ -22,9 +23,6 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
-
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -38,59 +36,34 @@ jobs:
       - name: Build Web Application
         run: npm run build
 
-      - name: Install Bubblewrap CLI
-        run: npm install -g @bubblewrap/cli
+      - name: Sync Web Assets to Native Android Project
+        run: npx cap sync android
 
-      - name: Generate Keystore
-        run: |
-          keytool -genkeypair -v \
-            -keystore android.keystore \
-            -alias ridehorn \
-            -keyalg RSA \
-            -keysize 2048 \
-            -validity 10000 \
-            -storepass android123 \
-            -keypass android123 \
-            -dname "CN=RideHorn, OU=Mobile, O=RideHorn, L=Montreal, S=QC, C=CA"
+      - name: Make Gradle Wrapper Executable
+        run: chmod +x ./android/gradlew
 
-      - name: Initialize & Build Android APK via Bubblewrap
+      - name: Build Native Android APK with Gradle
         run: |
-          # Initialize TWA project using the hosted manifest
-          bubblewrap init --manifest https://ais-pre-xkfcw6m7dax6d3fitby4aa-333101672508.us-east1.run.app/manifest.json --directory ./android-twa || true
-          
-          # If init created the folder, copy keystore and build
-          if [ -d "./android-twa" ]; then
-            cd ./android-twa
-            cp ../android.keystore ./android.keystore
-            bubblewrap build --signingKeyPath ./android.keystore --signingKeyAlias ridehorn --signingKeyPassword android123 --keyStorePassword android123 || true
-            cd ..
-          fi
+          cd android
+          ./gradlew assembleDebug --stacktrace
+          cd ..
 
-      - name: Locate or Generate Standalone APK
+      - name: Prepare APK Release Artifacts
         run: |
-          mkdir -p ./apk-release
-          # Check if bubblewrap produced an apk
-          find . -name "*.apk" -exec cp {} ./apk-release/ridehorn-free-v1.0.0.apk \; || true
-          
-          # If no apk was found (e.g. offline init fallback), create gradle wrapper project to build standalone APK
-          if [ ! -f "./apk-release/ridehorn-free-v1.0.0.apk" ]; then
-            echo "Building standalone APK via Gradle TWA template..."
-            # Bubblewrap build fallback
-            npx @bubblewrap/cli build --skipPwaValidation || true
-            find . -name "*.apk" -exec cp {} ./apk-release/ridehorn-free-v1.0.0.apk \; || true
-          fi
+          mkdir -p release-apk
+          cp android/app/build/outputs/apk/debug/app-debug.apk release-apk/RideHorn-Free-v1.0.0.apk
+          ls -la release-apk/
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ridehorn-free-apk
-          path: apk-release/*.apk
-          if-no-files-found: warn
+          name: RideHorn-Free-v1.0.0-apk
+          path: release-apk/RideHorn-Free-v1.0.0.apk
 
-      - name: Attach APK to GitHub Release
+      - name: Attach Standalone APK to GitHub Release
         uses: softprops/action-gh-release@v2
         if: startsWith(github.ref, 'refs/tags/')
         with:
-          files: apk-release/*.apk
+          files: release-apk/RideHorn-Free-v1.0.0.apk
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
