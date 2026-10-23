@@ -135,10 +135,17 @@ npm run preview
 **Created by AI with the help of EUC Rider**
 `;
 
-fs.writeFileSync(path.join(releaseDir, `RELEASE_NOTES_v${version}.md`), releaseNotes, 'utf8');
-fs.writeFileSync(path.join(rootDir, 'RELEASE.md'), releaseNotes, 'utf8');
+// Also copy release packages to public/releases and dist/releases so they can be downloaded from the UI
+const publicReleasesDir = path.join(rootDir, 'public', 'releases');
+const distReleasesDir = path.join(distDir, 'releases');
+[publicReleasesDir, distReleasesDir].forEach((dir) => {
+  if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+  fs.copyFileSync(distZipPath, path.join(dir, `${packageName}-v${version}-dist.zip`));
+  fs.copyFileSync(distTarPath, path.join(dir, `${packageName}-v${version}-dist.tar.gz`));
+  fs.copyFileSync(path.join(releaseDir, `RELEASE_NOTES_v${version}.md`), path.join(dir, `RELEASE_NOTES_v${version}.md`));
+});
 
-console.log(`\n🎉 Release package successfully created in:\n   📁 ${releaseDir}`);
+console.log(`\n🎉 Release package successfully created in:\n   📁 ${releaseDir}\n   📁 ${publicReleasesDir}`);
 console.log(`   - ${packageName}-v${version}-dist.zip (${(fs.statSync(distZipPath).size / 1024).toFixed(1)} KB)`);
 console.log(`   - ${packageName}-v${version}-dist.tar.gz (${(fs.statSync(distTarPath).size / 1024).toFixed(1)} KB)`);
 console.log(`   - RELEASE_NOTES_v${version}.md`);

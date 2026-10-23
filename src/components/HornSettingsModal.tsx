@@ -16,6 +16,7 @@ import {
   Vibrate,
   Globe,
   Download,
+  Package,
 } from 'lucide-react';
 import { AppThemeConfig } from '../types';
 import { LanguageCode, SUPPORTED_LANGUAGES, translate } from '../utils/i18n';
@@ -151,6 +152,44 @@ export const HornSettingsModal: React.FC<HornSettingsModalProps> = ({
                   {t('standby')}
                 </span>
               )}
+            </div>
+          </div>
+
+          {/* GitHub Release Package */}
+          <div className="bg-white/5 border border-white/10 rounded-3xl p-3.5 space-y-2 shadow-sm">
+            <div className="flex items-center justify-between">
+              <div>
+                <div className="font-bold text-amber-200 text-xs flex items-center gap-1.5">
+                  <Package className="w-4 h-4 text-purple-300" />
+                  <span>GitHub Release Package (v1.0.0)</span>
+                </div>
+                <div className="text-[11px] text-slate-300 mt-0.5 font-medium">
+                  Download production bundle (.ZIP) &amp; PWA manifest for GitHub
+                </div>
+              </div>
+              <span className="text-[9px] bg-purple-200 text-purple-950 px-2 py-0.5 rounded-full font-bold">
+                READY
+              </span>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2 pt-1">
+              <a
+                href="/releases/ridehorn-free-v1.0.0-dist.zip"
+                download="ridehorn-free-v1.0.0-dist.zip"
+                className="py-2 px-3 bg-gradient-to-r from-purple-200 via-rose-200 to-amber-200 hover:brightness-105 text-slate-900 font-bold rounded-2xl text-xs flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition-transform"
+              >
+                <Download className="w-3.5 h-3.5 text-slate-900" />
+                <span>Download .ZIP</span>
+              </a>
+
+              <a
+                href="/manifest.json"
+                download="manifest.json"
+                className="py-2 px-3 bg-white/10 hover:bg-white/15 text-slate-200 rounded-2xl font-semibold text-xs flex items-center justify-center gap-1.5 border border-white/10"
+              >
+                <Download className="w-3.5 h-3.5 text-sky-300" />
+                <span>Manifest.json</span>
+              </a>
             </div>
           </div>
 

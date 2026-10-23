@@ -1,12 +1,12 @@
 {
-  "packageId": "com.wheellog.euc",
+  "packageId": "com.ridehorn.free",
   "host": "ais-pre-xkfcw6m7dax6d3fitby4aa-333101672508.us-east1.run.app",
-  "name": "WheelLog - EUC Companion & Horn",
-  "launcherName": "WheelLog",
-  "themeColor": "#020617",
-  "navigationColor": "#020617",
-  "backgroundColor": "#020617",
-  "enableNotifications": true,
+  "name": "RideHorn - Free Electric Horn",
+  "launcherName": "RideHorn",
+  "themeColor": "#131622",
+  "navigationColor": "#131622",
+  "backgroundColor": "#131622",
+  "enableNotifications": false,
   "startUrl": "/",
   "iconUrl": "https://ais-pre-xkfcw6m7dax6d3fitby4aa-333101672508.us-east1.run.app/icon-512.png",
   "maskableIconUrl": "https://ais-pre-xkfcw6m7dax6d3fitby4aa-333101672508.us-east1.run.app/icon-maskable-512.png",
@@ -14,8 +14,8 @@
   "appVersionCode": 1,
   "shortcuts": [
     {
-      "name": "Sound Safety Horn",
-      "shortName": "Horn",
+      "name": "Blast Horn",
+      "shortName": "Honk",
       "url": "https://ais-pre-xkfcw6m7dax6d3fitby4aa-333101672508.us-east1.run.app/?action=horn",
       "chosenIconUrl": "https://ais-pre-xkfcw6m7dax6d3fitby4aa-333101672508.us-east1.run.app/icon-192.png"
     }
@@ -25,7 +25,7 @@
   "fallbackType": "customtabs",
   "features": {
     "locationDelegation": {
-      "enabled": true
+      "enabled": false
     },
     "playBilling": {
       "enabled": false

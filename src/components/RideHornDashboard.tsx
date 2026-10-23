@@ -16,6 +16,7 @@ import {
   FileAudio,
   Repeat,
   Trash2,
+  Package,
 } from 'lucide-react';
 import { UploadedSound, AppThemeConfig, LanguageCode } from '../types';
 import { audioEngine } from '../utils/audioEngine';
@@ -26,6 +27,7 @@ import { HornSettingsModal } from './HornSettingsModal';
 import { AboutModal } from './AboutModal';
 import { ShareModal } from './ShareModal';
 import { BluetoothRemoteModal } from './BluetoothRemoteModal';
+import { GitHubReleaseModal } from './GitHubReleaseModal';
 
 export const RideHornDashboard: React.FC = () => {
   // Multilingual state
@@ -36,6 +38,7 @@ export const RideHornDashboard: React.FC = () => {
   const [isAboutOpen, setIsAboutOpen] = useState(false);
   const [isShareOpen, setIsShareOpen] = useState(false);
   const [isRemoteModalOpen, setIsRemoteModalOpen] = useState(false);
+  const [isReleaseModalOpen, setIsReleaseModalOpen] = useState(false);
 
   // Background Theme configuration (Soft pastel midnight default)
   const [theme, setTheme] = useState<AppThemeConfig>(() => {
@@ -500,6 +503,17 @@ export const RideHornDashboard: React.FC = () => {
             <Info className="w-4 h-4" />
           </button>
 
+          {/* GitHub Release Package Button */}
+          <button
+            onClick={() => setIsReleaseModalOpen(true)}
+            className="px-2.5 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5 bg-gradient-to-r from-purple-200 via-rose-200 to-amber-200 hover:brightness-105 text-slate-900 shadow-sm active:scale-95 transition-transform cursor-pointer"
+            title="GitHub Release Package (v1.0.0)"
+            aria-label="GitHub Release Package"
+          >
+            <Package className="w-3.5 h-3.5 text-slate-900" />
+            <span className="text-[10px] font-bold">PACKAGE</span>
+          </button>
+
           {/* Settings Gear Button */}
           <button
             onClick={() => setIsSettingsOpen(true)}
@@ -785,6 +799,12 @@ export const RideHornDashboard: React.FC = () => {
       <BluetoothRemoteModal
         isOpen={isRemoteModalOpen}
         onClose={() => setIsRemoteModalOpen(false)}
+        lang={lang}
+      />
+
+      <GitHubReleaseModal
+        isOpen={isReleaseModalOpen}
+        onClose={() => setIsReleaseModalOpen(false)}
         lang={lang}
       />
     </div>
