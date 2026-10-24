@@ -729,16 +729,16 @@ export const HornSettingsModal: React.FC<HornSettingsModalProps> = ({
               </div>
 
               <div className="min-w-0">
-                <div className="flex items-center gap-2">
-                  <h3 className="font-black text-sm text-white tracking-wide truncate">
-                    Pilote EUC Benoît Dumont
+                <div className="flex items-center gap-2 flex-nowrap">
+                  <h3 className="font-black text-sm text-white tracking-wide whitespace-nowrap">
+                    Pilote EUC : <span className="text-amber-300 whitespace-nowrap">Benoît Dumont</span>
                   </h3>
-                  <span className="text-[9px] bg-amber-300 text-slate-950 font-black px-1.5 py-0.2 rounded-full shadow-sm shrink-0">
+                  <span className="text-[9px] bg-amber-300 text-slate-950 font-black px-1.5 py-0.5 rounded-full shadow-sm shrink-0 whitespace-nowrap">
                     ⚜️ QC
                   </span>
                 </div>
-                <p className="text-[10.5px] text-purple-200 font-semibold mt-0.5">
-                  Conçu et développé avec le pilote québécois Benoît Dumont
+                <p className="text-[10.5px] text-purple-200 font-semibold mt-0.5 whitespace-nowrap">
+                  Conçu et développé avec le pilote québécois <span className="text-white font-bold whitespace-nowrap">Benoît Dumont</span>
                 </p>
               </div>
             </div>
@@ -748,21 +748,21 @@ export const HornSettingsModal: React.FC<HornSettingsModalProps> = ({
                 <strong>GyroRyder</strong> est une application sonore 100% libre et gratuite, spécialement optimisée pour gyroroues (EUC), vélos électriques et trottinettes.
               </p>
               <p className="mt-1 text-slate-300 text-[10px]">
-                Créé par l'IA avec la vision et les tests terrains d'<strong>EUC Rider Benoît Dumont</strong> pour assurer une sécurité auditive maximale lors des sorties en ville et sur sentiers.
+                Créé par l'IA avec la vision et les tests terrains d'<strong className="text-white whitespace-nowrap">EUC Rider Benoît Dumont</strong> pour assurer une sécurité auditive maximale lors des sorties en ville et sur sentiers.
               </p>
             </div>
 
             <div className="flex flex-wrap items-center gap-1.5 text-[9px] font-bold text-slate-300 pt-0.5">
-              <span className="bg-white/10 border border-white/10 px-2 py-0.5 rounded-full">
+              <span className="bg-white/10 border border-white/10 px-2 py-0.5 rounded-full whitespace-nowrap">
                 SANS PUBLICITÉ
               </span>
-              <span className="bg-white/10 border border-white/10 px-2 py-0.5 rounded-full">
+              <span className="bg-white/10 border border-white/10 px-2 py-0.5 rounded-full whitespace-nowrap">
                 SANS COMPTE REQUIS
               </span>
-              <span className="bg-white/10 border border-white/10 px-2 py-0.5 rounded-full">
+              <span className="bg-white/10 border border-white/10 px-2 py-0.5 rounded-full whitespace-nowrap">
                 100% GRATUIT
               </span>
-              <span className="bg-white/10 border border-white/10 px-2 py-0.5 rounded-full text-purple-200">
+              <span className="bg-white/10 border border-white/10 px-2 py-0.5 rounded-full text-purple-200 whitespace-nowrap">
                 AVEC L'AIDE DE L'IA
               </span>
             </div>
@@ -771,8 +771,8 @@ export const HornSettingsModal: React.FC<HornSettingsModalProps> = ({
 
         {/* Modal Footer */}
         <div className="relative z-10 px-5 py-3 bg-white/5 border-t border-white/10 flex items-center justify-between shrink-0">
-          <span className="text-[10px] text-slate-400 font-medium">
-            GyroRyder v1.0 • Benoît Dumont
+          <span className="text-[10px] text-slate-400 font-medium whitespace-nowrap">
+            GyroRyder v1.0 • <span className="text-slate-300 font-semibold whitespace-nowrap">Benoît Dumont</span>
           </span>
           <button
             onClick={onClose}

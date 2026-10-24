@@ -673,12 +673,12 @@ export const RideHornDashboard: React.FC = () => {
           BOTTOM FOOTER: ELEGANT & REFINED
           ========================================================================= */}
       <footer className="relative z-10 shrink-0 mx-3 sm:mx-6 mb-1 text-center">
-        <div className="inline-flex items-center justify-center gap-2 px-4 py-1.5 rounded-full bg-slate-900/80 backdrop-blur-md border border-white/15 text-[10px] font-bold text-slate-200 shadow-md">
-          <span className="text-sky-300">💙 Fait au Québec pour EUC Rider Benoît Dumont</span>
+        <div className="inline-flex items-center justify-center gap-2 px-4 py-1.5 rounded-full bg-slate-900/80 backdrop-blur-md border border-white/15 text-[10px] font-bold text-slate-200 shadow-md flex-wrap sm:flex-nowrap">
+          <span className="text-sky-300 whitespace-nowrap">💙 Fait au Québec pour EUC Rider Benoît Dumont</span>
           <span className="text-slate-500">•</span>
-          <span className="text-amber-200">SANS PUB</span>
+          <span className="text-amber-200 whitespace-nowrap">SANS PUB</span>
           <span className="text-slate-500">•</span>
-          <span className="text-emerald-300">100% GRATUIT</span>
+          <span className="text-emerald-300 whitespace-nowrap">100% GRATUIT</span>
         </div>
       </footer>
 
