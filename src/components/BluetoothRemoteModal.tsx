@@ -145,7 +145,7 @@ export const BluetoothRemoteModal: React.FC<BluetoothRemoteModalProps> = ({ isOp
               <ol className="list-decimal list-inside pl-1 space-y-0.5 text-slate-300 text-[10px]">
                 <li>Open your phone's <strong>Settings &rarr; Bluetooth</strong>.</li>
                 <li>Pair your handlebar clicker, selfie button, or headset.</li>
-                <li>Press its button! RideHorn triggers the horn instantly.</li>
+                <li>Press its button! GyroRyder triggers the horn instantly.</li>
               </ol>
             </div>
 

@@ -18,4 +18,5 @@ export interface AppThemeConfig {
   bgColor: string;
   bgImageUrl?: string;
   bgDim: number; // 0.0 to 0.8
+  accentColor?: string; // e.g. 'amber' | 'cyan' | 'rose' | 'emerald' | 'violet'
 }

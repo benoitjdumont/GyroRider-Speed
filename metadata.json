@@ -1,6 +1,6 @@
 {
   "name": "WheelLog",
-  "description": "Fun, free, and loud RideHorn companion app for children, bikes, scooters, and electric wheels. Features cartoon horns, bicycle bells, truck air horns, and custom voice shouts. Created by AI with the help of EUC Rider.",
+  "description": "Fun, free, and loud RideHorn companion app for children, bikes, scooters, and electric unicycles. Features Bluetooth handlebar remotes, real-time audio visualizer, outdoor boost, and custom sounds. Created by AI with the help of EUC Rider Benoît Dumont.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

@@ -55,10 +55,15 @@ class RemoteBleManager {
   private isPressed: boolean = false;
   private learnKeyCallback: ((key: string) => void) | null = null;
   private customTriggerKey: string | null = null;
+  private allKeysMode: boolean = true;
 
   constructor() {
     try {
       this.customTriggerKey = localStorage.getItem('ridehorn_custom_remote_key');
+      const savedAllKeys = localStorage.getItem('gyroryder_all_keys_mode');
+      if (savedAllKeys !== null) {
+        this.allKeysMode = savedAllKeys === 'true';
+      }
     } catch {
       // ignore
     }
@@ -86,6 +91,20 @@ class RemoteBleManager {
       } else {
         localStorage.removeItem('ridehorn_custom_remote_key');
       }
+    } catch {
+      // ignore
+    }
+    this.notifyConnection();
+  }
+
+  public getAllKeysMode(): boolean {
+    return this.allKeysMode;
+  }
+
+  public setAllKeysMode(enabled: boolean) {
+    this.allKeysMode = enabled;
+    try {
+      localStorage.setItem('gyroryder_all_keys_mode', String(enabled));
     } catch {
       // ignore
     }
@@ -271,6 +290,7 @@ class RemoteBleManager {
         }
 
         const isKnownRemoteKey =
+          this.allKeysMode ||
           DEFAULT_REMOTE_KEYS.has(e.code) ||
           DEFAULT_REMOTE_KEYS.has(e.key) ||
           (this.customTriggerKey && (e.code === this.customTriggerKey || e.key === this.customTriggerKey));
@@ -295,6 +315,7 @@ class RemoteBleManager {
         }
 
         const isKnownRemoteKey =
+          this.allKeysMode ||
           DEFAULT_REMOTE_KEYS.has(e.code) ||
           DEFAULT_REMOTE_KEYS.has(e.key) ||
           (this.customTriggerKey && (e.code === this.customTriggerKey || e.key === this.customTriggerKey));
