@@ -6,6 +6,7 @@
 import React, { useEffect, useRef } from 'react';
 import { audioEngine } from '../utils/audioEngine';
 import { LanguageCode, translate } from '../utils/i18n';
+import { Activity, Zap } from 'lucide-react';
 
 interface SoundVisualizerProps {
   isHonking: boolean;
@@ -25,12 +26,14 @@ export const SoundVisualizer: React.FC<SoundVisualizerProps> = ({ isHonking, lan
 
     let animId = 0;
     const analyser = audioEngine.getAnalyser();
-    const bufferLength = analyser ? analyser.frequencyBinCount : 64;
+    const bufferLength = analyser ? analyser.frequencyBinCount : 128;
     const dataArray = new Uint8Array(bufferLength);
     const timeArray = new Uint8Array(bufferLength);
 
-    // Peak holding for soft rounded needles
-    const peakBars = new Array(22).fill(0);
+    // Peak holding for spectrum peaks
+    const barCount = 32;
+    const peakBars = new Array(barCount).fill(0);
+    const peakHold = new Array(barCount).fill(0);
 
     const render = () => {
       const width = canvas.width;
@@ -41,82 +44,128 @@ export const SoundVisualizer: React.FC<SoundVisualizerProps> = ({ isHonking, lan
       audioEngine.getFrequencyData(dataArray);
       audioEngine.getTimeDomainData(timeArray);
 
-      // Compute general amplitude
+      // Compute general amplitude & peak level
       let sum = 0;
+      let maxVal = 0;
       for (let i = 0; i < bufferLength; i++) {
         sum += dataArray[i];
+        if (dataArray[i] > maxVal) maxVal = dataArray[i];
       }
       const avgAmp = sum / bufferLength;
-      const normalizedAmp = isHonking ? Math.max(0.25, avgAmp / 255) : avgAmp / 255;
+      const normalizedAmp = isHonking ? Math.max(0.35, avgAmp / 255) : avgAmp / 255;
 
-      const barCount = 18;
-      const barWidth = (width - 24) / barCount;
-      const barSpacing = 4;
-      const actualBarWidth = Math.max(4, barWidth - barSpacing);
+      // 1. Subtle Background Studio Grid
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+      ctx.lineWidth = 1;
+      const gridRows = 4;
+      for (let r = 1; r < gridRows; r++) {
+        const y = (height / gridRows) * r;
+        ctx.beginPath();
+        ctx.moveTo(10, y);
+        ctx.lineTo(width - 10, y);
+        ctx.stroke();
+      }
 
-      // 1. Draw Soft Pastel Rounded Equalizer Bars
+      // 2. High-Tech Multi-Band Neon Spectrum Analyzer Bars (32 Bars with Mirrored Reflections)
+      const paddingX = 14;
+      const usableWidth = width - paddingX * 2;
+      const barSpacing = 3.5;
+      const totalSpacing = (barCount - 1) * barSpacing;
+      const barWidth = Math.max(3.5, (usableWidth - totalSpacing) / barCount);
+      const baselineY = height * 0.76; // Main baseline
+
       for (let i = 0; i < barCount; i++) {
-        const dataIdx = Math.floor((i / barCount) * (bufferLength * 0.75));
+        const dataIdx = Math.floor((i / barCount) * (bufferLength * 0.85));
         let val = dataArray[dataIdx] || 0;
 
-        if (isHonking && val < 50) {
-          val = 65 + Math.sin(Date.now() * 0.018 + i * 0.5) * 40;
+        if (isHonking && val < 60) {
+          // Dynamic cyber pulse when blasting horn
+          const phase = Date.now() * 0.015 + i * 0.45;
+          val = 80 + Math.sin(phase) * 55 + Math.cos(phase * 1.6) * 35;
         }
 
-        const barHeight = Math.max(4, (val / 255) * (height - 14));
-        const x = 12 + i * barWidth;
-        const y = height - barHeight - 3;
+        const maxBarH = baselineY - 14;
+        const barHeight = Math.max(3, (val / 255) * maxBarH);
+        const x = paddingX + i * (barWidth + barSpacing);
+        const y = baselineY - barHeight;
 
-        // Peak drop logic
+        // Peak drop calculation
         if (barHeight > peakBars[i]) {
           peakBars[i] = barHeight;
+          peakHold[i] = 12; // hold for 12 frames
+        } else if (peakHold[i] > 0) {
+          peakHold[i]--;
         } else {
-          peakBars[i] = Math.max(4, peakBars[i] - 1.0);
+          peakBars[i] = Math.max(3, peakBars[i] - 1.2);
         }
 
-        // Soft pastel gradient (Pastel Sky -> Mint -> Soft Lavender -> Pastel Coral/Peach)
-        const gradient = ctx.createLinearGradient(0, height, 0, y);
-        gradient.addColorStop(0, '#99f6e4'); // pastel mint
-        gradient.addColorStop(0.5, '#bae6fd'); // pastel powder blue
-        gradient.addColorStop(0.85, '#ddd6fe'); // soft lavender
-        gradient.addColorStop(1, '#fbcfe8'); // pastel pink/peach
+        // Vibrant Multi-Stage Neon Gradient
+        const gradient = ctx.createLinearGradient(0, baselineY, 0, y);
+        gradient.addColorStop(0, '#06b6d4'); // Electric cyan
+        gradient.addColorStop(0.35, '#3b82f6'); // Sky blue
+        gradient.addColorStop(0.7, '#a855f7'); // Neon purple
+        gradient.addColorStop(1, isHonking ? '#f43f5e' : '#f59e0b'); // Hot rose or amber
 
-        // Rounded pill bar
+        // Top Rounded Main Bar
         ctx.fillStyle = gradient;
-        const radius = Math.min(actualBarWidth / 2, barHeight / 2);
         ctx.beginPath();
-        ctx.roundRect(x, y, actualBarWidth, barHeight, [radius, radius, 2, 2]);
+        ctx.roundRect(x, y, barWidth, barHeight, [3, 3, 0, 0]);
         ctx.fill();
 
-        // Soft floating peak pill
-        const peakY = height - peakBars[i] - 6;
-        ctx.fillStyle = isHonking ? '#fed7aa' : 'rgba(255, 255, 255, 0.7)';
+        // Subtle Glow on High Amplitude
+        if (isHonking || val > 160) {
+          ctx.shadowColor = isHonking ? '#f43f5e' : '#a855f7';
+          ctx.shadowBlur = 8;
+          ctx.fill();
+          ctx.shadowBlur = 0; // reset
+        }
+
+        // Mirrored Reflection (Floor Reflection)
+        const reflectionHeight = barHeight * 0.32;
+        const refGradient = ctx.createLinearGradient(0, baselineY, 0, baselineY + reflectionHeight);
+        refGradient.addColorStop(0, 'rgba(6, 182, 212, 0.45)');
+        refGradient.addColorStop(1, 'rgba(6, 182, 212, 0.0)');
+        ctx.fillStyle = refGradient;
         ctx.beginPath();
-        ctx.roundRect(x, peakY, actualBarWidth, 2.5, 2);
+        ctx.roundRect(x, baselineY + 2, barWidth, reflectionHeight, [0, 0, 2, 2]);
+        ctx.fill();
+
+        // Floating Neon Peak Cap
+        const peakY = baselineY - peakBars[i] - 3.5;
+        ctx.fillStyle = isHonking ? '#fef08a' : '#ffffff';
+        ctx.beginPath();
+        ctx.roundRect(x, Math.max(3, peakY), barWidth, 2, 1);
         ctx.fill();
       }
 
-      // 2. Soft Pastel Waveform Line
-      if (normalizedAmp > 0.04) {
+      // 3. Glowing Center Oscilloscope Waveform Line
+      if (normalizedAmp > 0.02) {
         ctx.beginPath();
-        ctx.lineWidth = 2.5;
-        ctx.strokeStyle = isHonking ? 'rgba(254, 215, 170, 0.85)' : 'rgba(186, 230, 253, 0.6)';
+        ctx.lineWidth = 2.2;
+        ctx.strokeStyle = isHonking ? 'rgba(254, 240, 138, 0.95)' : 'rgba(56, 189, 248, 0.75)';
+        ctx.shadowColor = isHonking ? '#fde047' : '#38bdf8';
+        ctx.shadowBlur = isHonking ? 10 : 4;
         ctx.lineCap = 'round';
 
-        const sliceWidth = width / bufferLength;
-        let x = 0;
+        const sliceWidth = (width - paddingX * 2) / bufferLength;
+        let wx = paddingX;
 
         for (let i = 0; i < bufferLength; i++) {
           const v = timeArray[i] / 128.0;
-          const y = (v * (height * 0.28)) + 3;
+          const wy = (baselineY * 0.48) + ((v - 1.0) * (height * 0.38));
 
-          if (i === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
+          if (i === 0) ctx.moveTo(wx, wy);
+          else ctx.lineTo(wx, wy);
 
-          x += sliceWidth;
+          wx += sliceWidth;
         }
         ctx.stroke();
+        ctx.shadowBlur = 0; // reset
       }
+
+      // 4. Baseline Neon Glow Strip
+      ctx.fillStyle = isHonking ? 'rgba(253, 224, 71, 0.7)' : 'rgba(56, 189, 248, 0.35)';
+      ctx.fillRect(paddingX, baselineY, usableWidth, 1.5);
 
       animId = requestAnimationFrame(render);
     };
@@ -129,25 +178,41 @@ export const SoundVisualizer: React.FC<SoundVisualizerProps> = ({ isHonking, lan
   }, [isHonking]);
 
   return (
-    <div className={`relative w-full rounded-3xl bg-slate-900/60 backdrop-blur-md border border-white/20 p-2 shadow-sm overflow-hidden ${className}`}>
-      {/* Header Label */}
-      <div className="flex items-center justify-between px-2.5 py-1 rounded-2xl bg-white/10 text-[10px] font-semibold tracking-wide text-slate-200">
-        <span className="flex items-center gap-1.5">
-          <span className={`w-2 h-2 rounded-full transition-colors ${isHonking ? 'bg-amber-300 animate-ping' : 'bg-teal-300'}`} />
-          <span className="font-medium text-slate-100">{t('audio_visualizer')}</span>
-        </span>
-        <span className={`px-2 py-0.5 rounded-full text-[9px] font-bold ${isHonking ? 'bg-amber-300/30 text-amber-200 border border-amber-300/40' : 'bg-white/10 text-slate-300'}`}>
-          {isHonking ? t('amplitude_max') : t('standby')}
-        </span>
+    <div className={`relative w-full rounded-3xl bg-slate-950/70 backdrop-blur-xl border border-white/20 p-3 shadow-xl overflow-hidden transition-all ${className}`}>
+      {/* Top Header Row with Status */}
+      <div className="flex items-center justify-between px-2 pb-2 border-b border-white/10 text-xs font-bold text-slate-200">
+        <div className="flex items-center gap-2">
+          <div className={`w-6 h-6 rounded-lg flex items-center justify-center transition-colors ${
+            isHonking ? 'bg-amber-300 text-slate-950 shadow-md animate-pulse' : 'bg-white/10 text-sky-300'
+          }`}>
+            <Activity className="w-3.5 h-3.5" />
+          </div>
+          <span className="tracking-wide text-xs font-black uppercase text-white font-sans">
+            {t('audio_visualizer')}
+          </span>
+        </div>
+
+        <div className="flex items-center gap-1.5">
+          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
+          <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider ${
+            isHonking
+              ? 'bg-rose-500/30 text-rose-300 border border-rose-400/50 shadow-sm animate-pulse'
+              : 'bg-white/10 text-sky-200 border border-white/15'
+          }`}>
+            {isHonking ? t('amplitude_max') : '60 FPS LIVE'}
+          </span>
+        </div>
       </div>
 
-      {/* Canvas */}
-      <canvas
-        ref={canvasRef}
-        width={360}
-        height={48}
-        className="w-full h-12 block rounded-2xl mt-1"
-      />
+      {/* Expanded Big Canvas */}
+      <div className="relative mt-2 rounded-2xl bg-black/40 border border-white/10 overflow-hidden shadow-inner">
+        <canvas
+          ref={canvasRef}
+          width={560}
+          height={110}
+          className="w-full h-24 sm:h-28 block"
+        />
+      </div>
     </div>
   );
 };

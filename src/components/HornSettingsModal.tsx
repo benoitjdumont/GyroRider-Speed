@@ -6,23 +6,23 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
   X,
-  Palette,
-  Image as ImageIcon,
+  SlidersHorizontal,
+  Volume2,
+  VolumeX,
+  Music,
+  Plus,
+  Repeat,
   Trash2,
-  Check,
-  Smartphone,
-  Sparkles,
-  Vibrate,
-  Globe,
+  FileAudio,
   Radio,
-  Share2,
-  Info,
-  Sliders,
-  Zap,
+  Palette,
+  Globe,
+  KeyRound,
+  Sparkles,
 } from 'lucide-react';
-import { AppThemeConfig } from '../types';
+import { AppThemeConfig, UploadedSound } from '../types';
 import { LanguageCode, SUPPORTED_LANGUAGES, translate } from '../utils/i18n';
-import { remoteBle } from '../utils/remoteBleService';
+import { remoteBle, RemoteDeviceState } from '../utils/remoteBleService';
 
 interface HornSettingsModalProps {
   isOpen: boolean;
@@ -31,54 +31,44 @@ interface HornSettingsModalProps {
   onSelectLang: (lang: LanguageCode) => void;
   volume: number;
   onVolumeChange: (vol: number) => void;
-  shakeToHonk: boolean;
-  onToggleShake: () => void;
-  tapScreenMode: boolean;
-  onToggleTapScreen: () => void;
   hapticsEnabled: boolean;
   onToggleHaptics: () => void;
+  nightFlash: boolean;
+  onToggleNightFlash: () => void;
+  allKeysMode: boolean;
+  onToggleAllKeys: () => void;
+  pocketLock: boolean;
+  onTogglePocketLock: () => void;
   keepScreenAwake: boolean;
   onToggleWakeLock: () => void;
+  shakeToHonk: boolean;
+  onToggleShake: () => void;
+  activeSound: UploadedSound | null;
+  onUploadSound: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  onDeleteActiveSound: () => void;
+  onToggleLoop: () => void;
   theme: AppThemeConfig;
   onUpdateTheme: (partial: Partial<AppThemeConfig>) => void;
   onResetTheme: () => void;
-  onOpenRemote: () => void;
-  onOpenShare: () => void;
-  onOpenAbout: () => void;
+  onTestClicker: () => void;
 }
 
-interface ThemePreset {
-  id: string;
-  nameKey: string;
-  bgColor: string;
-  accent: string;
-}
-
-const THEME_PRESETS: ThemePreset[] = [
-  { id: 'midnight', nameKey: 'theme_midnight', bgColor: '#131622', accent: 'amber' },
-  { id: 'cyber', nameKey: 'theme_cyber', bgColor: '#0b1329', accent: 'cyan' },
-  { id: 'sunset', nameKey: 'theme_sunset', bgColor: '#251322', accent: 'rose' },
-  { id: 'forest', nameKey: 'theme_forest', bgColor: '#0f231c', accent: 'emerald' },
-  { id: 'stealth', nameKey: 'theme_stealth', bgColor: '#090a0f', accent: 'violet' },
+const CONDENSED_PRESETS = [
+  { id: 'midnight', name: 'Minuit', bg: '#131622', accent: 'amber' },
+  { id: 'cyber', name: 'Cyber', bg: '#0b1329', accent: 'cyan' },
+  { id: 'sunset', name: 'Sunset', bg: '#251322', accent: 'rose' },
+  { id: 'forest', name: 'Forêt', bg: '#0f231c', accent: 'emerald' },
+  { id: 'stealth', name: 'Furtif', bg: '#090a0f', accent: 'violet' },
 ];
 
-const PASTEL_SWATCHES = [
-  '#131622', // Deep Midnight Navy
-  '#0b1329', // Cyber Navy
-  '#251322', // Sunset Plum
-  '#0f231c', // Forest Trail
-  '#1e1b4b', // Deep Lilac
-  '#1c1917', // Dark Charcoal
-  '#18181b', // Onyx Slate
-  '#090a0f', // Pure Stealth Night
-];
-
-const ACCENT_COLORS = [
-  { id: 'amber', label: 'Gold Amber', class: 'from-amber-200 to-rose-200' },
-  { id: 'cyan', label: 'Electric Cyan', class: 'from-cyan-200 to-sky-300' },
-  { id: 'rose', label: 'Coral Rose', class: 'from-rose-300 to-pink-200' },
-  { id: 'emerald', label: 'Neon Mint', class: 'from-emerald-300 to-teal-200' },
-  { id: 'violet', label: 'Pastel Lilac', class: 'from-purple-300 to-indigo-200' },
+const CONDENSED_SWATCHES = [
+  '#131622',
+  '#0b1329',
+  '#251322',
+  '#0f231c',
+  '#1e1b4b',
+  '#1c1917',
+  '#090a0f',
 ];
 
 export const HornSettingsModal: React.FC<HornSettingsModalProps> = ({
@@ -88,78 +78,80 @@ export const HornSettingsModal: React.FC<HornSettingsModalProps> = ({
   onSelectLang,
   volume,
   onVolumeChange,
-  shakeToHonk,
-  onToggleShake,
-  tapScreenMode,
-  onToggleTapScreen,
   hapticsEnabled,
   onToggleHaptics,
+  nightFlash,
+  onToggleNightFlash,
+  allKeysMode,
+  onToggleAllKeys,
+  pocketLock,
+  onTogglePocketLock,
   keepScreenAwake,
   onToggleWakeLock,
+  shakeToHonk,
+  onToggleShake,
+  activeSound,
+  onUploadSound,
+  onDeleteActiveSound,
+  onToggleLoop,
   theme,
   onUpdateTheme,
   onResetTheme,
-  onOpenRemote,
-  onOpenShare,
-  onOpenAbout,
+  onTestClicker,
 }) => {
-  const [activeTab, setActiveTab] = useState<'controls' | 'theme' | 'remote' | 'language'>('controls');
+  const [remoteState, setRemoteState] = useState<RemoteDeviceState>(() => remoteBle.getState());
+  const [isLearningKey, setIsLearningKey] = useState(false);
+  const [learnedKey, setLearnedKey] = useState<string | null>(() => remoteBle.getCustomTriggerKey());
   const [shakeDetectedLive, setShakeDetectedLive] = useState(false);
-  const [currentMotionForce, setCurrentMotionForce] = useState(0);
-  const bgImageInputRef = useRef<HTMLInputElement | null>(null);
 
-  // Live shake tester inside settings
+  const soundInputRef = useRef<HTMLInputElement | null>(null);
+  const wallpaperInputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    const unsubConn = remoteBle.onConnectionChange((s) => setRemoteState({ ...s }));
+    return () => unsubConn();
+  }, []);
+
+  // Motion sensor tester
   useEffect(() => {
     let lastX = 0, lastY = 0, lastZ = 0;
-    const handleMotionTest = (e: DeviceMotionEvent) => {
+    const handleMotion = (e: DeviceMotionEvent) => {
       const acc = e.accelerationIncludingGravity || e.acceleration;
       if (!acc) return;
-      const x = acc.x || 0;
-      const y = acc.y || 0;
-      const z = acc.z || 0;
+      const x = acc.x || 0, y = acc.y || 0, z = acc.z || 0;
       const delta = Math.abs(x - lastX) + Math.abs(y - lastY) + Math.abs(z - lastZ);
-      lastX = x;
-      lastY = y;
-      lastZ = z;
-      setCurrentMotionForce(Math.min(Math.round(delta * 2), 100));
-
+      lastX = x; lastY = y; lastZ = z;
       if (delta > 14) {
         setShakeDetectedLive(true);
         setTimeout(() => setShakeDetectedLive(false), 500);
       }
     };
-
-    window.addEventListener('devicemotion', handleMotionTest, { passive: true });
-    return () => {
-      window.removeEventListener('devicemotion', handleMotionTest);
-    };
+    window.addEventListener('devicemotion', handleMotion, { passive: true });
+    return () => window.removeEventListener('devicemotion', handleMotion);
   }, []);
 
   if (!isOpen) return null;
   const t = (key: string) => translate(lang, key);
 
-  const handleRequestShakePermission = async () => {
-    if (typeof (DeviceMotionEvent as any)?.requestPermission === 'function') {
-      try {
-        const response = await (DeviceMotionEvent as any).requestPermission();
-        if (response !== 'granted') {
-          alert('Device motion permission is needed to shake to honk.');
-          return;
-        }
-      } catch {
-        // ignore
-      }
-    }
-    onToggleShake();
+  const handleStartLearnKey = () => {
+    setIsLearningKey(true);
+    remoteBle.setListeningForLearnKey((key) => {
+      setLearnedKey(key);
+      setIsLearningKey(false);
+    });
   };
 
-  const handleBgImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleResetKey = () => {
+    remoteBle.setCustomTriggerKey(null);
+    setLearnedKey(null);
+  };
+
+  const handleWallpaperUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-
     const reader = new FileReader();
-    reader.onload = (event) => {
-      const dataUrl = event.target?.result as string;
+    reader.onload = (ev) => {
+      const dataUrl = ev.target?.result as string;
       onUpdateTheme({ bgImageUrl: dataUrl });
     };
     reader.readAsDataURL(file);
@@ -167,471 +159,624 @@ export const HornSettingsModal: React.FC<HornSettingsModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/75 backdrop-blur-md animate-in fade-in duration-150">
-      <div className="relative w-full max-w-md bg-slate-900/95 backdrop-blur-xl border border-white/20 rounded-3xl text-white shadow-2xl max-h-[92dvh] flex flex-col overflow-hidden">
-        {/* Pastel Header */}
-        <div className="flex items-center justify-between px-4 py-3 bg-white/5 border-b border-white/10 shrink-0">
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-2xl bg-gradient-to-tr from-purple-200 to-amber-200 text-slate-900 flex items-center justify-center shadow-sm">
-              <Sliders className="w-4 h-4 text-slate-900" />
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-black/75 backdrop-blur-md animate-in fade-in duration-150">
+      {/* Modal Dialog with global theme background support */}
+      <div
+        className="relative w-full max-w-xl backdrop-blur-2xl border border-white/20 rounded-3xl text-white shadow-2xl max-h-[92dvh] flex flex-col overflow-hidden transition-colors duration-300"
+        style={{
+          backgroundColor: theme.bgColor ? `${theme.bgColor}f0` : 'rgba(19, 22, 34, 0.95)',
+        }}
+      >
+        {/* Optional Custom User Background Image inside Modal */}
+        {theme.bgImageUrl && (
+          <div
+            className="absolute inset-0 bg-cover bg-center transition-all duration-300 opacity-20 pointer-events-none"
+            style={{ backgroundImage: `url(${theme.bgImageUrl})` }}
+          />
+        )}
+
+        {/* Hidden inputs */}
+        <input
+          ref={soundInputRef}
+          type="file"
+          accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac,.webm,.flac"
+          onChange={onUploadSound}
+          className="hidden"
+        />
+        <input
+          ref={wallpaperInputRef}
+          type="file"
+          accept="image/*"
+          onChange={handleWallpaperUpload}
+          className="hidden"
+        />
+
+        {/* Clean Professional Header */}
+        <div className="relative z-10 flex items-center justify-between px-5 py-3.5 bg-white/5 border-b border-white/10 shrink-0">
+          <div className="flex items-center gap-3">
+            {/* Standard Android APK Application Icon (Squircle shape) */}
+            <div className="relative w-9 h-9 rounded-[22%] overflow-hidden bg-slate-950 shadow-md border border-white/25 shrink-0 ring-1 ring-black/40">
+              <img
+                src="/src/assets/images/euc_cartoon_rider_1792785164861.jpg"
+                alt="GyroRyder App Icon"
+                className="w-full h-full object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-tr from-black/20 via-transparent to-white/20 pointer-events-none" />
             </div>
+
             <div>
-              <h2 className="text-base font-bold text-white flex items-center gap-1.5 leading-none">
-                <span>{t('settings_title')}</span>
+              <h2 className="text-base font-black text-white tracking-tight leading-tight font-sans">
+                GyroRyder Studio
               </h2>
-              <p className="text-[11px] text-slate-300 mt-0.5">
-                {t('settings_subtitle')}
+              <p className="text-[10.5px] text-slate-300 font-medium">
+                Paramètres, Audio, Télécommande & Crédits
               </p>
             </div>
           </div>
 
           <button
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-slate-200 flex items-center justify-center transition-transform active:scale-90 cursor-pointer"
+            className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-slate-200 flex items-center justify-center transition-transform active:scale-90 cursor-pointer shadow-sm"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Quick Action Hubs (Remote, Share, About now grouped under Gear) */}
-        <div className="grid grid-cols-3 gap-2 p-3 bg-slate-950/40 border-b border-white/10 shrink-0">
-          <button
-            onClick={() => {
-              onClose();
-              onOpenRemote();
-            }}
-            className="p-2 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 flex flex-col items-center text-center gap-1 transition-all active:scale-95 cursor-pointer group"
-          >
-            <div className="w-7 h-7 rounded-full bg-sky-200/20 text-sky-300 flex items-center justify-center group-hover:scale-110 transition-transform">
-              <Radio className="w-3.5 h-3.5" />
+        {/* Continuous Professional Vertical Flow (All sections one after the other, NO share option) */}
+        <div className="relative z-10 flex-1 overflow-y-auto space-y-4 p-4 text-xs overscroll-contain">
+          {/* =========================================================================
+              SECTION 1: TON SON (SHOWS ONLY CHOSEN SOUND, NO HISTORY LIST)
+              ========================================================================= */}
+          <div className="p-4 bg-white/5 border border-white/10 rounded-3xl space-y-3 shadow-sm">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <div className="w-7 h-7 rounded-xl bg-purple-300/20 text-purple-300 flex items-center justify-center">
+                  <Music className="w-3.5 h-3.5" />
+                </div>
+                <div>
+                  <h3 className="font-bold text-xs text-white">
+                    {t('your_sound')}
+                  </h3>
+                  <p className="text-[10px] text-slate-300">
+                    Son actif pour le klaxon
+                  </p>
+                </div>
+              </div>
+
+              <button
+                onClick={() => soundInputRef.current?.click()}
+                className="px-3.5 py-1.5 rounded-full bg-gradient-to-r from-purple-200 via-rose-200 to-amber-200 text-slate-950 text-[10.5px] font-bold flex items-center gap-1.5 shadow-sm active:scale-95 transition-transform cursor-pointer"
+              >
+                <Plus className="w-3.5 h-3.5 text-slate-950" />
+                <span>{activeSound ? 'Changer de son' : t('choose_sound_file')}</span>
+              </button>
             </div>
-            <span className="text-[10px] font-bold text-sky-200 leading-tight">
-              {t('section_remote')}
-            </span>
-          </button>
 
-          <button
-            onClick={() => {
-              onClose();
-              onOpenShare();
-            }}
-            className="p-2 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 flex flex-col items-center text-center gap-1 transition-all active:scale-95 cursor-pointer group"
-          >
-            <div className="w-7 h-7 rounded-full bg-emerald-200/20 text-emerald-300 flex items-center justify-center group-hover:scale-110 transition-transform">
-              <Share2 className="w-3.5 h-3.5" />
-            </div>
-            <span className="text-[10px] font-bold text-emerald-200 leading-tight">
-              {t('section_share')}
-            </span>
-          </button>
-
-          <button
-            onClick={() => {
-              onClose();
-              onOpenAbout();
-            }}
-            className="p-2 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 flex flex-col items-center text-center gap-1 transition-all active:scale-95 cursor-pointer group"
-          >
-            <div className="w-7 h-7 rounded-full bg-amber-200/20 text-amber-300 flex items-center justify-center group-hover:scale-110 transition-transform">
-              <Info className="w-3.5 h-3.5" />
-            </div>
-            <span className="text-[10px] font-bold text-amber-200 leading-tight">
-              {t('section_about')}
-            </span>
-          </button>
-        </div>
-
-        {/* Tab Switcher */}
-        <div className="flex border-b border-white/10 px-3 pt-2 gap-1.5 shrink-0 bg-white/5">
-          <button
-            onClick={() => setActiveTab('controls')}
-            className={`flex-1 pb-2 font-bold text-xs border-b-2 transition-all cursor-pointer ${
-              activeTab === 'controls'
-                ? 'border-amber-300 text-amber-200'
-                : 'border-transparent text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            {t('section_controls')}
-          </button>
-
-          <button
-            onClick={() => setActiveTab('theme')}
-            className={`flex-1 pb-2 font-bold text-xs border-b-2 transition-all cursor-pointer ${
-              activeTab === 'theme'
-                ? 'border-purple-300 text-purple-200'
-                : 'border-transparent text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            {t('section_theme')}
-          </button>
-
-          <button
-            onClick={() => setActiveTab('language')}
-            className={`flex-1 pb-2 font-bold text-xs border-b-2 transition-all cursor-pointer ${
-              activeTab === 'language'
-                ? 'border-sky-300 text-sky-200'
-                : 'border-transparent text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            {t('section_language')}
-          </button>
-        </div>
-
-        {/* Scrollable Body */}
-        <div className="flex-1 overflow-y-auto space-y-3.5 p-4 text-xs overscroll-contain">
-          {/* TAB 1: RIDING CONTROLS */}
-          {activeTab === 'controls' && (
-            <div className="space-y-3 animate-in fade-in">
-              {/* Shake to Honk Card (Upgraded & Tested) */}
-              <div className="p-3.5 bg-white/5 border border-white/10 rounded-3xl space-y-2.5 shadow-sm">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <div className="w-8 h-8 rounded-2xl bg-amber-200/20 text-amber-300 flex items-center justify-center">
-                      <Smartphone className="w-4 h-4" />
+            {/* Single Chosen Sound Card (No History Grid) */}
+            {activeSound ? (
+              <div className="p-3 rounded-2xl bg-gradient-to-r from-purple-950/50 to-slate-900 border border-purple-300/40 flex items-center justify-between gap-3 shadow-sm">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="w-8 h-8 rounded-xl bg-purple-300/20 text-purple-300 flex items-center justify-center shrink-0">
+                    <FileAudio className="w-4 h-4 text-purple-300" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="font-bold text-xs text-white truncate">
+                      {activeSound.name}
                     </div>
-                    <div>
-                      <h4 className="font-bold text-amber-200 text-xs">
-                        {t('settings_shake')}
-                      </h4>
-                      <p className="text-[10px] text-slate-300">
-                        {t('settings_shake_desc')}
-                      </p>
+                    <div className="text-[10px] text-purple-200/80 font-medium flex items-center gap-2">
+                      <span>{activeSound.loopOnHold ? 'Mode Boucle continu' : '1 Seule fois'}</span>
+                      <span>•</span>
+                      <span className="text-emerald-300 font-bold">ACTIF</span>
                     </div>
                   </div>
+                </div>
+
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <button
+                    onClick={onToggleLoop}
+                    className={`px-2.5 py-1 rounded-xl text-[10px] font-bold flex items-center gap-1 transition-all cursor-pointer ${
+                      activeSound.loopOnHold
+                        ? 'bg-purple-300 text-purple-950 font-black'
+                        : 'bg-white/10 text-slate-300 hover:bg-white/15'
+                    }`}
+                    title="Activer ou désactiver la boucle"
+                  >
+                    <Repeat className="w-3 h-3" />
+                    <span>{activeSound.loopOnHold ? 'BOUCLE' : '1 FOIS'}</span>
+                  </button>
 
                   <button
-                    onClick={handleRequestShakePermission}
-                    className={`w-12 h-6.5 rounded-full transition-colors relative cursor-pointer ${
-                      shakeToHonk ? 'bg-amber-300' : 'bg-white/20'
-                    }`}
+                    onClick={onDeleteActiveSound}
+                    className="p-1.5 rounded-xl bg-rose-500/80 hover:bg-rose-500 text-white transition-all cursor-pointer"
+                    title="Supprimer et réinitialiser au son par défaut"
                   >
-                    <div
-                      className={`w-5 h-5 rounded-full bg-slate-900 absolute top-0.5 transition-transform ${
-                        shakeToHonk ? 'right-1' : 'left-1'
-                      }`}
-                    />
+                    <Trash2 className="w-3.5 h-3.5" />
                   </button>
                 </div>
-
-                {/* Live Shake Sensor Meter */}
-                <div
-                  className={`p-2.5 rounded-2xl border transition-all text-center ${
-                    shakeDetectedLive
-                      ? 'bg-amber-300/30 border-amber-300 text-amber-200 font-black scale-102 shadow-md'
-                      : 'bg-white/5 border-white/10 text-slate-300'
-                  }`}
-                >
-                  <div className="flex items-center justify-between text-[10px] mb-1">
-                    <span className="font-semibold">{t('shake_test_badge')}</span>
-                    <span className="font-mono text-amber-200">{currentMotionForce}%</span>
-                  </div>
-                  <div className="w-full bg-white/10 h-1.5 rounded-full overflow-hidden">
-                    <div
-                      className="bg-gradient-to-r from-emerald-400 via-amber-300 to-rose-400 h-full transition-all duration-75"
-                      style={{ width: `${currentMotionForce}%` }}
-                    />
-                  </div>
-                  <div className="text-[10px] mt-1.5 font-bold">
-                    {shakeDetectedLive ? t('shake_detected') : t('shake_idle')}
-                  </div>
-                </div>
               </div>
-
-              {/* Haptic Vibration */}
-              <div className="p-3.5 bg-white/5 border border-white/10 rounded-3xl flex items-center justify-between shadow-sm">
-                <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-2xl bg-purple-200/20 text-purple-300 flex items-center justify-center">
-                    <Vibrate className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <h4 className="font-bold text-white text-xs">
-                      {t('settings_haptics')}
-                    </h4>
-                    <p className="text-[10px] text-slate-300">
-                      Physical pulse on button trigger
-                    </p>
-                  </div>
-                </div>
-
-                <button
-                  onClick={onToggleHaptics}
-                  className={`w-12 h-6.5 rounded-full transition-colors relative cursor-pointer ${
-                    hapticsEnabled ? 'bg-purple-300' : 'bg-white/20'
-                  }`}
-                >
-                  <div
-                    className={`w-5 h-5 rounded-full bg-slate-900 absolute top-0.5 transition-transform ${
-                      hapticsEnabled ? 'right-1' : 'left-1'
-                    }`}
-                  />
-                </button>
-              </div>
-
-              {/* Screen Awake (WakeLock) */}
-              <div className="p-3.5 bg-white/5 border border-white/10 rounded-3xl flex items-center justify-between shadow-sm">
-                <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-2xl bg-sky-200/20 text-sky-300 flex items-center justify-center">
-                    <Zap className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <h4 className="font-bold text-white text-xs">
-                      {t('keep_awake')}
-                    </h4>
-                    <p className="text-[10px] text-slate-300">
-                      Prevents screen from dimming while riding
-                    </p>
-                  </div>
-                </div>
-
-                <button
-                  onClick={onToggleWakeLock}
-                  className={`w-12 h-6.5 rounded-full transition-colors relative cursor-pointer ${
-                    keepScreenAwake ? 'bg-sky-300' : 'bg-white/20'
-                  }`}
-                >
-                  <div
-                    className={`w-5 h-5 rounded-full bg-slate-900 absolute top-0.5 transition-transform ${
-                      keepScreenAwake ? 'right-1' : 'left-1'
-                    }`}
-                  />
-                </button>
-              </div>
-
-              {/* Tap Screen Mode */}
-              <div className="p-3.5 bg-white/5 border border-white/10 rounded-3xl flex items-center justify-between shadow-sm">
-                <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-2xl bg-rose-200/20 text-rose-300 flex items-center justify-center">
-                    <Sparkles className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <h4 className="font-bold text-white text-xs">
-                      {t('settings_tap_screen')}
-                    </h4>
-                    <p className="text-[10px] text-slate-300">
-                      Touch any blank area on screen to sound horn
-                    </p>
-                  </div>
-                </div>
-
-                <button
-                  onClick={onToggleTapScreen}
-                  className={`w-12 h-6.5 rounded-full transition-colors relative cursor-pointer ${
-                    tapScreenMode ? 'bg-rose-300' : 'bg-white/20'
-                  }`}
-                >
-                  <div
-                    className={`w-5 h-5 rounded-full bg-slate-900 absolute top-0.5 transition-transform ${
-                      tapScreenMode ? 'right-1' : 'left-1'
-                    }`}
-                  />
-                </button>
-              </div>
-            </div>
-          )}
-
-          {/* TAB 2: THEMES & COLORS (REWORKED & 100% FUNCTIONAL) */}
-          {activeTab === 'theme' && (
-            <div className="space-y-3.5 animate-in fade-in">
-              {/* Presets Grid */}
-              <div className="p-3.5 bg-white/5 border border-white/10 rounded-3xl space-y-2.5 shadow-sm">
-                <div className="flex items-center justify-between">
-                  <span className="font-bold text-amber-200 text-xs flex items-center gap-1.5">
-                    <Palette className="w-4 h-4 text-amber-300" />
-                    <span>{t('theme_presets')}</span>
-                  </span>
-                  <button
-                    onClick={onResetTheme}
-                    className="text-[10px] font-bold text-rose-300 hover:text-rose-200 cursor-pointer"
-                  >
-                    Reset
-                  </button>
-                </div>
-
-                <div className="grid grid-cols-2 gap-2">
-                  {THEME_PRESETS.map((preset) => {
-                    const isSelected = theme.bgColor === preset.bgColor;
-                    return (
-                      <button
-                        key={preset.id}
-                        onClick={() =>
-                          onUpdateTheme({
-                            bgColor: preset.bgColor,
-                            accentColor: preset.accent,
-                          })
-                        }
-                        className={`p-2.5 rounded-2xl border text-left flex items-center gap-2 transition-all cursor-pointer ${
-                          isSelected
-                            ? 'bg-purple-300/20 border-purple-300 text-white shadow-md'
-                            : 'bg-white/5 border-white/10 text-slate-300 hover:bg-white/10'
-                        }`}
-                      >
-                        <div
-                          className="w-5 h-5 rounded-full border border-white/30 shrink-0"
-                          style={{ backgroundColor: preset.bgColor }}
-                        />
-                        <div className="min-w-0">
-                          <div className="font-bold text-xs truncate">
-                            {t(preset.nameKey)}
-                          </div>
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Background Color Swatches */}
-              <div className="p-3.5 bg-white/5 border border-white/10 rounded-3xl space-y-2.5 shadow-sm">
-                <span className="font-bold text-purple-200 text-xs">
-                  {t('bg_color')}
-                </span>
-                <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
-                  {PASTEL_SWATCHES.map((color) => {
-                    const isSelected = theme.bgColor === color;
-                    return (
-                      <button
-                        key={color}
-                        onClick={() => onUpdateTheme({ bgColor: color })}
-                        className={`w-9 h-9 rounded-2xl shrink-0 border-2 transition-transform cursor-pointer flex items-center justify-center ${
-                          isSelected
-                            ? 'border-white scale-110 shadow-lg'
-                            : 'border-white/20 hover:scale-105'
-                        }`}
-                        style={{ backgroundColor: color }}
-                      >
-                        {isSelected && <Check className="w-4 h-4 text-white drop-shadow" />}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Accent Color Chooser */}
-              <div className="p-3.5 bg-white/5 border border-white/10 rounded-3xl space-y-2.5 shadow-sm">
-                <span className="font-bold text-sky-200 text-xs">
-                  {t('accent_color')}
-                </span>
-                <div className="grid grid-cols-5 gap-2">
-                  {ACCENT_COLORS.map((accent) => {
-                    const isSelected = (theme.accentColor || 'amber') === accent.id;
-                    return (
-                      <button
-                        key={accent.id}
-                        onClick={() => onUpdateTheme({ accentColor: accent.id })}
-                        className={`h-9 rounded-xl bg-gradient-to-r ${accent.class} border-2 transition-transform cursor-pointer flex items-center justify-center ${
-                          isSelected ? 'border-white scale-105 shadow-md' : 'border-transparent opacity-70 hover:opacity-100'
-                        }`}
-                        title={accent.label}
-                      >
-                        {isSelected && <Check className="w-4 h-4 text-slate-900" />}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Custom Photo Wallpaper */}
-              <div className="p-3.5 bg-white/5 border border-white/10 rounded-3xl space-y-2.5 shadow-sm">
-                <div className="flex items-center justify-between">
-                  <span className="font-bold text-amber-200 text-xs flex items-center gap-1.5">
-                    <ImageIcon className="w-4 h-4 text-amber-300" />
-                    <span>{t('custom_wallpaper')}</span>
-                  </span>
-                  {theme.bgImageUrl && (
-                    <button
-                      onClick={() => onUpdateTheme({ bgImageUrl: undefined })}
-                      className="text-[10px] font-bold text-rose-300 flex items-center gap-1 cursor-pointer"
-                    >
-                      <Trash2 className="w-3 h-3" />
-                      <span>{t('remove_photo')}</span>
-                    </button>
-                  )}
-                </div>
-
-                <input
-                  ref={bgImageInputRef}
-                  type="file"
-                  accept="image/*"
-                  onChange={handleBgImageUpload}
-                  className="hidden"
-                />
-
-                <button
-                  onClick={() => bgImageInputRef.current?.click()}
-                  className="w-full py-2.5 bg-white/10 hover:bg-white/15 text-slate-200 font-bold rounded-2xl text-xs flex items-center justify-center gap-1.5 border border-white/10 cursor-pointer active:scale-95 transition-transform"
-                >
-                  <ImageIcon className="w-3.5 h-3.5 text-amber-300" />
-                  <span>{theme.bgImageUrl ? t('change_image') : t('upload_photo')}</span>
-                </button>
-
-                {theme.bgImageUrl && (
-                  <div className="space-y-1.5 pt-1">
-                    <div className="flex items-center justify-between text-[10px] text-slate-300">
-                      <span>{t('wallpaper_dim')}</span>
-                      <span className="font-mono text-amber-200">{Math.round(theme.bgDim * 100)}%</span>
-                    </div>
-                    <input
-                      type="range"
-                      min="0.0"
-                      max="0.8"
-                      step="0.05"
-                      value={theme.bgDim}
-                      onChange={(e) => onUpdateTheme({ bgDim: parseFloat(e.target.value) })}
-                      className="w-full accent-amber-300 cursor-pointer h-1.5 bg-white/10 rounded-full"
-                    />
-                  </div>
-                )}
-              </div>
-            </div>
-          )}
-
-          {/* TAB 3: LANGUAGE */}
-          {activeTab === 'language' && (
-            <div className="space-y-2.5 animate-in fade-in">
-              <div className="p-3.5 bg-white/5 border border-white/10 rounded-3xl space-y-2 shadow-sm">
-                <span className="font-bold text-amber-200 text-xs flex items-center gap-1.5">
-                  <Globe className="w-4 h-4 text-amber-300" />
-                  <span>{t('settings_language')}</span>
-                </span>
-                <p className="text-[10px] text-slate-300">
-                  Select your language (100% translated worldwide)
+            ) : (
+              <div
+                onClick={() => soundInputRef.current?.click()}
+                className="p-3.5 bg-white/5 border border-dashed border-white/20 rounded-2xl text-center cursor-pointer hover:bg-white/10 transition-colors"
+              >
+                <p className="text-xs text-purple-200 font-bold mb-0.5">
+                  Klaxon haute puissance par défaut actif
                 </p>
+                <p className="text-[10px] text-slate-300">
+                  Appuyez ici pour importer un son personnalisé (MP3, WAV, OGG, M4A)
+                </p>
+              </div>
+            )}
+          </div>
 
-                <div className="grid grid-cols-2 gap-2 pt-1">
-                  {SUPPORTED_LANGUAGES.map((item) => {
-                    const isSelected = lang === item.code;
-                    return (
-                      <button
-                        key={item.code}
-                        onClick={() => onSelectLang(item.code)}
-                        className={`p-2.5 rounded-2xl border text-left flex items-center justify-between transition-all cursor-pointer ${
-                          isSelected
-                            ? 'bg-purple-200 text-purple-950 font-black border-purple-300 shadow-md'
-                            : 'bg-white/5 text-slate-200 border-white/10 hover:bg-white/10'
-                        }`}
-                      >
-                        <div className="flex items-center gap-2">
-                          <span className="text-base">{item.flag}</span>
-                          <span className="text-xs font-bold">{item.name}</span>
-                        </div>
-                        {isSelected && <Check className="w-3.5 h-3.5 text-purple-950" />}
-                      </button>
-                    );
-                  })}
+          {/* =========================================================================
+              SECTION 2: COMMANDES DE CONDUITE (CONTROLS)
+              ========================================================================= */}
+          <div className="p-4 bg-white/5 border border-white/10 rounded-3xl space-y-3 shadow-sm">
+            <div className="flex items-center gap-2">
+              <div className="w-7 h-7 rounded-xl bg-amber-300/20 text-amber-300 flex items-center justify-center">
+                <SlidersHorizontal className="w-3.5 h-3.5" />
+              </div>
+              <h3 className="font-bold text-xs text-white">
+                {t('controls_title')}
+              </h3>
+            </div>
+
+            {/* Volume Outdoor Boost Slider */}
+            <div className="p-2.5 rounded-2xl bg-white/5 border border-white/10 space-y-1.5">
+              <div className="flex items-center justify-between text-xs">
+                <div className="flex items-center gap-1.5 font-bold text-slate-200">
+                  {volume === 0 ? (
+                    <VolumeX className="w-3.5 h-3.5 text-rose-300" />
+                  ) : (
+                    <Volume2 className="w-3.5 h-3.5 text-amber-300" />
+                  )}
+                  <span>{t('volume_gain')}</span>
                 </div>
+                <span className="font-mono font-bold text-amber-200 text-xs bg-white/10 px-2 py-0.5 rounded-full border border-white/15">
+                  {Math.round(volume * 100)}%
+                </span>
+              </div>
+              <div className="flex items-center gap-2 pt-0.5">
+                <input
+                  type="range"
+                  min="0.2"
+                  max="2.5"
+                  step="0.05"
+                  value={volume}
+                  onChange={(e) => onVolumeChange(parseFloat(e.target.value))}
+                  className="flex-1 accent-amber-300 cursor-pointer h-2 bg-white/10 rounded-full"
+                />
+                <button
+                  onClick={() => onVolumeChange(1.0)}
+                  className="px-2 py-0.5 rounded-full bg-white/10 hover:bg-white/15 text-[9.5px] font-bold text-slate-200 cursor-pointer"
+                >
+                  100%
+                </button>
+                <button
+                  onClick={() => onVolumeChange(2.2)}
+                  className="px-2 py-0.5 rounded-full bg-gradient-to-r from-amber-200 to-rose-200 text-[9.5px] font-bold text-slate-950 cursor-pointer"
+                >
+                  MAX
+                </button>
               </div>
             </div>
-          )}
+
+            {/* Switches */}
+            <div className="space-y-1.5">
+              {/* Vibration */}
+              <div className="flex items-center justify-between p-2 rounded-2xl bg-white/5 border border-white/10">
+                <div className="pr-2">
+                  <div className="font-bold text-xs text-white">
+                    {t('vibration_label')}
+                  </div>
+                  <div className="text-[10px] text-slate-300">
+                    {t('vibration_desc')}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={onToggleHaptics}
+                  className={`w-11 h-6 rounded-full p-1 transition-colors cursor-pointer shrink-0 ${
+                    hapticsEnabled ? 'bg-amber-300' : 'bg-slate-700'
+                  }`}
+                >
+                  <div
+                    className={`w-4 h-4 rounded-full bg-slate-950 transition-transform ${
+                      hapticsEnabled ? 'translate-x-5' : 'translate-x-0'
+                    }`}
+                  />
+                </button>
+              </div>
+
+              {/* Flash de nuit */}
+              <div className="flex items-center justify-between p-2 rounded-2xl bg-white/5 border border-white/10">
+                <div className="pr-2">
+                  <div className="font-bold text-xs text-white">
+                    {t('night_flash_label')}
+                  </div>
+                  <div className="text-[10px] text-slate-300">
+                    {t('night_flash_desc')}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={onToggleNightFlash}
+                  className={`w-11 h-6 rounded-full p-1 transition-colors cursor-pointer shrink-0 ${
+                    nightFlash ? 'bg-amber-300' : 'bg-slate-700'
+                  }`}
+                >
+                  <div
+                    className={`w-4 h-4 rounded-full bg-slate-950 transition-transform ${
+                      nightFlash ? 'translate-x-5' : 'translate-x-0'
+                    }`}
+                  />
+                </button>
+              </div>
+
+              {/* Toutes les touches */}
+              <div className="flex items-center justify-between p-2 rounded-2xl bg-white/5 border border-white/10">
+                <div className="pr-2">
+                  <div className="font-bold text-xs text-white">
+                    {t('all_keys_label')}
+                  </div>
+                  <div className="text-[10px] text-slate-300">
+                    {t('all_keys_desc')}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={onToggleAllKeys}
+                  className={`w-11 h-6 rounded-full p-1 transition-colors cursor-pointer shrink-0 ${
+                    allKeysMode ? 'bg-amber-300' : 'bg-slate-700'
+                  }`}
+                >
+                  <div
+                    className={`w-4 h-4 rounded-full bg-slate-950 transition-transform ${
+                      allKeysMode ? 'translate-x-5' : 'translate-x-0'
+                    }`}
+                  />
+                </button>
+              </div>
+
+              {/* Verrou du pad */}
+              <div className="flex items-center justify-between p-2 rounded-2xl bg-white/5 border border-white/10">
+                <div className="pr-2">
+                  <div className="font-bold text-xs text-white">
+                    {t('pocket_lock_label')}
+                  </div>
+                  <div className="text-[10px] text-slate-300">
+                    {t('pocket_lock_desc')}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={onTogglePocketLock}
+                  className={`w-11 h-6 rounded-full p-1 transition-colors cursor-pointer shrink-0 ${
+                    pocketLock ? 'bg-rose-400' : 'bg-slate-700'
+                  }`}
+                >
+                  <div
+                    className={`w-4 h-4 rounded-full bg-slate-950 transition-transform ${
+                      pocketLock ? 'translate-x-5' : 'translate-x-0'
+                    }`}
+                  />
+                </button>
+              </div>
+
+              {/* Écran allumé */}
+              <div className="flex items-center justify-between p-2 rounded-2xl bg-white/5 border border-white/10">
+                <div className="pr-2">
+                  <div className="font-bold text-xs text-white">
+                    {t('screen_awake_label')}
+                  </div>
+                  <div className="text-[10px] text-slate-300">
+                    {t('screen_awake_desc')}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={onToggleWakeLock}
+                  className={`w-11 h-6 rounded-full p-1 transition-colors cursor-pointer shrink-0 ${
+                    keepScreenAwake ? 'bg-amber-300' : 'bg-slate-700'
+                  }`}
+                >
+                  <div
+                    className={`w-4 h-4 rounded-full bg-slate-950 transition-transform ${
+                      keepScreenAwake ? 'translate-x-5' : 'translate-x-0'
+                    }`}
+                  />
+                </button>
+              </div>
+
+              {/* Secouer pour klaxonner */}
+              <div className="flex items-center justify-between p-2 rounded-2xl bg-white/5 border border-white/10">
+                <div className="pr-2">
+                  <div className="flex items-center gap-1.5 font-bold text-xs text-white">
+                    <span>{t('settings_shake')}</span>
+                    {shakeDetectedLive && (
+                      <span className="text-[9px] bg-amber-300 text-slate-950 px-1.5 py-0.2 rounded-full font-black animate-pulse">
+                        ⚡ SECOUSSE!
+                      </span>
+                    )}
+                  </div>
+                  <div className="text-[10px] text-slate-300">
+                    {t('settings_shake_desc')}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={onToggleShake}
+                  className={`w-11 h-6 rounded-full p-1 transition-colors cursor-pointer shrink-0 ${
+                    shakeToHonk ? 'bg-amber-300' : 'bg-slate-700'
+                  }`}
+                >
+                  <div
+                    className={`w-4 h-4 rounded-full bg-slate-950 transition-transform ${
+                      shakeToHonk ? 'translate-x-5' : 'translate-x-0'
+                    }`}
+                  />
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* =========================================================================
+              SECTION 3: BOUTON À DISTANCE & SCHÉMA SANS FIL
+              ========================================================================= */}
+          <div className="p-4 bg-white/5 border border-white/10 rounded-3xl space-y-3 shadow-sm">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <div className="w-7 h-7 rounded-xl bg-sky-300/20 text-sky-300 flex items-center justify-center">
+                  <Radio className="w-3.5 h-3.5" />
+                </div>
+                <div>
+                  <h3 className="font-bold text-xs text-white">
+                    {t('remote_card_title')}
+                  </h3>
+                  <p className="text-[10px] text-slate-300">
+                    {t('remote_card_desc')}
+                  </p>
+                </div>
+              </div>
+
+              <span className="text-[9.5px] bg-emerald-400/20 text-emerald-300 border border-emerald-400/30 px-2 py-0.5 rounded-full font-bold">
+                PRO NATIVE
+              </span>
+            </div>
+
+            {/* Assigned Key Pill */}
+            <div className="p-2.5 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-between text-xs">
+              <span className="text-slate-300 font-medium text-[10.5px]">
+                {t('assigned_key_label')}:
+              </span>
+              <span className="font-bold font-mono text-emerald-300 bg-emerald-400/15 border border-emerald-400/30 px-2.5 py-0.5 rounded-full text-[10px]">
+                {isLearningKey
+                  ? t('press_to_learn')
+                  : learnedKey
+                  ? learnedKey
+                  : allKeysMode
+                  ? t('all_keys_active')
+                  : t('default_keys')}
+              </span>
+            </div>
+
+            {/* Action buttons: Assigner, Tester, Réinitialiser */}
+            <div className="grid grid-cols-3 gap-2">
+              <button
+                onClick={handleStartLearnKey}
+                className={`py-1.5 px-2.5 rounded-xl font-bold text-[10.5px] flex items-center justify-center gap-1 transition-all active:scale-95 cursor-pointer shadow-sm ${
+                  isLearningKey
+                    ? 'bg-amber-300 text-slate-950 animate-pulse'
+                    : 'bg-white/10 hover:bg-white/15 text-slate-200 border border-white/15'
+                }`}
+              >
+                <KeyRound className="w-3 h-3 text-amber-300" />
+                <span>{isLearningKey ? 'Écoute...' : t('assign_btn')}</span>
+              </button>
+
+              <button
+                onClick={onTestClicker}
+                className="py-1.5 px-2.5 rounded-xl bg-gradient-to-r from-amber-200 to-rose-200 text-slate-950 font-bold text-[10.5px] flex items-center justify-center gap-1 hover:brightness-105 active:scale-95 transition-transform cursor-pointer shadow-sm"
+              >
+                <Sparkles className="w-3 h-3 text-slate-950" />
+                <span>{t('test_btn')}</span>
+              </button>
+
+              <button
+                onClick={handleResetKey}
+                className="py-1.5 px-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-slate-300 text-[10px] font-bold flex items-center justify-center active:scale-95 cursor-pointer"
+              >
+                Défaut
+              </button>
+            </div>
+
+            {/* Technical Schematic Poster Drawing */}
+            <div className="rounded-2xl overflow-hidden border border-white/15 shadow-inner my-1">
+              <img
+                src="/src/assets/images/gyroryder_remote_diagram_1792841112027.jpg"
+                alt="GyroRyder Wireless Audio Schematic"
+                className="w-full max-h-[260px] object-contain bg-slate-950"
+              />
+            </div>
+
+            {/* Quick 3-Step Guide */}
+            <div className="p-2.5 rounded-2xl bg-white/5 border border-white/10 text-[10px] text-slate-300 space-y-1">
+              <p className="font-bold text-amber-200 text-[10.5px]">
+                ⚡ {t('mounting_guide')}:
+              </p>
+              <ol className="list-decimal list-inside space-y-0.5 leading-relaxed pl-1 text-slate-300">
+                <li>{t('guide_step_1')}</li>
+                <li>{t('guide_step_2')}</li>
+                <li>{t('guide_step_3')}</li>
+              </ol>
+            </div>
+          </div>
+
+          {/* =========================================================================
+              SECTION 4: THÈMES & COULEURS (CONDENSED & GLOBAL)
+              ========================================================================= */}
+          <div className="p-3.5 bg-white/5 border border-white/10 rounded-3xl space-y-2.5 shadow-sm">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <div className="w-7 h-7 rounded-xl bg-rose-300/20 text-rose-300 flex items-center justify-center">
+                  <Palette className="w-3.5 h-3.5" />
+                </div>
+                <h3 className="font-bold text-xs text-white">
+                  {t('section_theme')} (S'applique à toute l'application)
+                </h3>
+              </div>
+
+              <button
+                onClick={onResetTheme}
+                className="text-[10px] text-slate-400 hover:text-slate-200 underline cursor-pointer"
+              >
+                Réinitialiser
+              </button>
+            </div>
+
+            {/* Condensed Theme Presets Row */}
+            <div className="grid grid-cols-5 gap-1.5">
+              {CONDENSED_PRESETS.map((p) => {
+                const isSelected = theme.bgColor === p.bg && theme.accentColor === p.accent;
+                return (
+                  <button
+                    key={p.id}
+                    onClick={() => onUpdateTheme({ bgColor: p.bg, accentColor: p.accent as any })}
+                    className={`py-1.5 px-1 rounded-xl text-center border text-[10px] font-bold transition-transform active:scale-95 cursor-pointer truncate ${
+                      isSelected
+                        ? 'border-amber-300 bg-white/15 text-white ring-1 ring-amber-300'
+                        : 'border-white/10 bg-white/5 text-slate-300 hover:bg-white/10'
+                    }`}
+                  >
+                    {p.name}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Condensed Swatches & Accent selection strip */}
+            <div className="flex items-center justify-between gap-2 pt-1 border-t border-white/10">
+              <div className="flex items-center gap-1.5">
+                {CONDENSED_SWATCHES.map((hex) => (
+                  <button
+                    key={hex}
+                    onClick={() => onUpdateTheme({ bgColor: hex })}
+                    style={{ backgroundColor: hex }}
+                    className={`w-5 h-5 rounded-full border transition-transform cursor-pointer ${
+                      theme.bgColor === hex ? 'border-amber-300 scale-110 ring-2 ring-white/50' : 'border-white/20'
+                    }`}
+                  />
+                ))}
+              </div>
+
+              <button
+                onClick={() => wallpaperInputRef.current?.click()}
+                className="px-2.5 py-1 rounded-xl bg-white/10 hover:bg-white/15 text-[10px] font-bold text-slate-200 border border-white/10 active:scale-95 transition-transform cursor-pointer"
+              >
+                + Photo fond
+              </button>
+            </div>
+          </div>
+
+          {/* =========================================================================
+              SECTION 5: LANGUE (COMPACT GRID)
+              ========================================================================= */}
+          <div className="p-3.5 bg-white/5 border border-white/10 rounded-3xl space-y-2 shadow-sm">
+            <div className="flex items-center gap-2">
+              <div className="w-7 h-7 rounded-xl bg-emerald-300/20 text-emerald-300 flex items-center justify-center">
+                <Globe className="w-3.5 h-3.5" />
+              </div>
+              <h3 className="font-bold text-xs text-white">
+                {t('section_language')}
+              </h3>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5">
+              {SUPPORTED_LANGUAGES.map((item) => {
+                const isSelected = item.code === lang;
+                return (
+                  <button
+                    key={item.code}
+                    onClick={() => onSelectLang(item.code)}
+                    className={`py-1.5 px-2 rounded-xl text-left border flex items-center gap-1.5 text-[10.5px] font-bold transition-all cursor-pointer ${
+                      isSelected
+                        ? 'border-emerald-300 bg-emerald-400/20 text-emerald-200 shadow-sm'
+                        : 'border-white/10 bg-white/5 text-slate-300 hover:bg-white/10'
+                    }`}
+                  >
+                    <span>{item.flag}</span>
+                    <span className="truncate">{item.name}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* =========================================================================
+              SECTION 6: À PROPOS & CRÉDITS (BENOÎT DUMONT PROMINENTLY HONORED)
+              ========================================================================= */}
+          <div className="p-4 bg-gradient-to-br from-purple-950/40 via-slate-900 to-slate-950 border border-purple-300/30 rounded-3xl space-y-3 shadow-md">
+            <div className="flex items-center gap-3">
+              {/* Standard Android APK Application Icon (Squircle shape) */}
+              <div className="relative w-12 h-12 rounded-[22%] overflow-hidden bg-slate-950 shadow-md border border-white/25 shrink-0 ring-1 ring-black/40">
+                <img
+                  src="/src/assets/images/euc_cartoon_rider_1792785164861.jpg"
+                  alt="Pilote EUC Benoît Dumont"
+                  className="w-full h-full object-cover"
+                />
+                <div className="absolute inset-0 bg-gradient-to-tr from-black/20 via-transparent to-white/20 pointer-events-none" />
+              </div>
+
+              <div className="min-w-0">
+                <div className="flex items-center gap-2">
+                  <h3 className="font-black text-sm text-white tracking-wide truncate">
+                    Pilote EUC Benoît Dumont
+                  </h3>
+                  <span className="text-[9px] bg-amber-300 text-slate-950 font-black px-1.5 py-0.2 rounded-full shadow-sm shrink-0">
+                    ⚜️ QC
+                  </span>
+                </div>
+                <p className="text-[10.5px] text-purple-200 font-semibold mt-0.5">
+                  Conçu et développé avec le pilote québécois Benoît Dumont
+                </p>
+              </div>
+            </div>
+
+            <div className="p-3 rounded-2xl bg-white/5 border border-white/10 text-[10.5px] text-slate-200 leading-relaxed font-medium">
+              <p>
+                <strong>GyroRyder</strong> est une application sonore 100% libre et gratuite, spécialement optimisée pour gyroroues (EUC), vélos électriques et trottinettes.
+              </p>
+              <p className="mt-1 text-slate-300 text-[10px]">
+                Créé par l'IA avec la vision et les tests terrains d'<strong>EUC Rider Benoît Dumont</strong> pour assurer une sécurité auditive maximale lors des sorties en ville et sur sentiers.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1.5 text-[9px] font-bold text-slate-300 pt-0.5">
+              <span className="bg-white/10 border border-white/10 px-2 py-0.5 rounded-full">
+                SANS PUBLICITÉ
+              </span>
+              <span className="bg-white/10 border border-white/10 px-2 py-0.5 rounded-full">
+                SANS COMPTE REQUIS
+              </span>
+              <span className="bg-white/10 border border-white/10 px-2 py-0.5 rounded-full">
+                100% GRATUIT
+              </span>
+              <span className="bg-white/10 border border-white/10 px-2 py-0.5 rounded-full text-purple-200">
+                AVEC L'AIDE DE L'IA
+              </span>
+            </div>
+          </div>
         </div>
 
-        {/* Footer Credit & Close */}
-        <div className="p-3 bg-white/5 border-t border-white/10 flex items-center justify-between shrink-0">
-          <span className="text-[10px] text-slate-400 font-medium truncate max-w-[220px]">
-            {t('credits')}
+        {/* Modal Footer */}
+        <div className="relative z-10 px-5 py-3 bg-white/5 border-t border-white/10 flex items-center justify-between shrink-0">
+          <span className="text-[10px] text-slate-400 font-medium">
+            GyroRyder v1.0 • Benoît Dumont
           </span>
           <button
             onClick={onClose}
-            className="px-5 py-2 bg-gradient-to-r from-purple-200 to-amber-200 hover:brightness-105 text-slate-900 font-bold rounded-full text-xs cursor-pointer shadow-sm active:scale-95 transition-transform"
+            className="px-4 py-1.5 rounded-full bg-white/15 hover:bg-white/20 text-white font-bold text-xs transition-transform active:scale-95 cursor-pointer shadow-sm"
           >
             {t('done')}
           </button>
