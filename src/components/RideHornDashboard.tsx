@@ -12,8 +12,12 @@ import { remoteBle, RemoteDeviceState } from '../utils/remoteBleService';
 import { SoundVisualizer } from './SoundVisualizer';
 import { HornSettingsModal } from './HornSettingsModal';
 import { LockScreenNotificationCard } from './LockScreenNotificationCard';
+import { EucSpeedometer } from './EucSpeedometer';
 
 export const RideHornDashboard: React.FC = () => {
+  // Navigation tab state: 'horn' or 'speedometer'
+  const [activeTab, setActiveTab] = useState<'horn' | 'speedometer'>('horn');
+
   // Multilingual state
   const [lang, setLang] = useState<LanguageCode>(() => getInitialLanguage());
 
@@ -41,7 +45,6 @@ export const RideHornDashboard: React.FC = () => {
     try {
       const saved = localStorage.getItem('gyroryder_single_sound');
       if (saved) return JSON.parse(saved);
-      // fallback to previous format if existing
       const oldSounds = localStorage.getItem('ridehorn_user_sounds');
       if (oldSounds) {
         const parsed = JSON.parse(oldSounds);
@@ -493,150 +496,177 @@ export const RideHornDashboard: React.FC = () => {
       />
 
       {/* =========================================================================
-          TOP BUBBLE (CLEAN & CENTERED)
+          TOP BUBBLE
           - Standard Android APK Squircle Application Logo
           - GyroRyder title
-          - NO click handler on logo (does nothing, no link)
-          - Single Settings Gear button on the right
+          - Navigation Tab Switcher: [Klaxon] [Vitesse EUC]
+          - Single Settings Gear button
           ========================================================================= */}
-      <header className="relative z-10 shrink-0 mx-3 sm:mx-6 mt-1.5 sm:mt-2.5 px-4 py-2 bg-slate-900/80 backdrop-blur-xl border border-white/15 rounded-3xl shadow-xl flex items-center justify-between text-white">
-        {/* Standard Android APK Application Logo & GyroRyder Title (Static, no click handler, no link) */}
-        <div className="flex items-center gap-3 select-none pointer-events-none">
-          {/* Standard Android APK Squircle icon */}
-          <div className="relative w-12 h-12 rounded-[22%] overflow-hidden bg-slate-950 shadow-md border border-white/25 shrink-0 ring-1 ring-black/50">
+      <header className="relative z-10 shrink-0 mx-3 sm:mx-6 mt-1.5 sm:mt-2 px-3 sm:px-4 py-2 bg-slate-900/80 backdrop-blur-xl border border-white/15 rounded-3xl shadow-xl flex items-center justify-between text-white gap-2">
+        {/* Left: Standard Android APK Squircle Logo & GyroRyder Title */}
+        <div className="flex items-center gap-2.5 select-none pointer-events-none shrink-0">
+          <div className="relative w-10 h-10 sm:w-11 sm:h-11 rounded-[22%] overflow-hidden bg-slate-950 shadow-md border border-white/25 shrink-0 ring-1 ring-black/50">
             <img
               src="/src/assets/images/euc_cartoon_rider_1792785164861.jpg"
               alt="GyroRyder App Icon"
               className="w-full h-full object-cover"
             />
             <div className="absolute inset-0 bg-gradient-to-tr from-black/20 via-transparent to-white/25 pointer-events-none" />
-            <span className="absolute bottom-0 inset-x-0 bg-black/70 text-amber-300 text-[7px] font-black text-center py-0.2 tracking-wider">
+            <span className="absolute bottom-0 inset-x-0 bg-black/75 text-amber-300 text-[6.5px] font-black text-center py-0.2 tracking-wider">
               EUC
             </span>
           </div>
 
-          <div>
-            <h1 className="text-xl sm:text-2xl font-black tracking-tight text-white leading-tight font-sans">
-              GyroRyder
-            </h1>
-          </div>
+          <h1 className="text-lg sm:text-xl font-black tracking-tight text-white leading-tight font-sans hidden xs:inline">
+            GyroRyder
+          </h1>
         </div>
 
-        {/* Right Header: Single Clean Settings Gear Button */}
+        {/* Center: Sleek Tab Switcher [ 📣 Klaxon ] [ ⚡ Vitesse EUC ] */}
+        <div className="flex items-center p-1 bg-black/40 border border-white/15 rounded-2xl shadow-inner">
+          <button
+            onClick={() => setActiveTab('horn')}
+            className={`px-3 py-1 rounded-xl text-xs font-black transition-all flex items-center gap-1.5 cursor-pointer ${
+              activeTab === 'horn'
+                ? 'bg-gradient-to-r from-amber-200 to-rose-200 text-slate-950 shadow-md'
+                : 'text-slate-300 hover:text-white'
+            }`}
+          >
+            <span>📣</span>
+            <span>Klaxon</span>
+          </button>
+
+          <button
+            onClick={() => setActiveTab('speedometer')}
+            className={`px-3 py-1 rounded-xl text-xs font-black transition-all flex items-center gap-1.5 cursor-pointer ${
+              activeTab === 'speedometer'
+                ? 'bg-gradient-to-r from-cyan-200 via-sky-300 to-indigo-200 text-slate-950 shadow-md'
+                : 'text-slate-300 hover:text-white'
+            }`}
+          >
+            <span>⚡</span>
+            <span>Vitesse EUC</span>
+          </button>
+        </div>
+
+        {/* Right: Settings Gear Button */}
         <div className="flex items-center shrink-0">
           <button
             onClick={() => setIsSettingsOpen(true)}
-            className="w-10 h-10 rounded-full bg-gradient-to-tr from-purple-200 to-amber-200 hover:brightness-105 text-slate-950 flex items-center justify-center shadow-md active:scale-90 transition-transform cursor-pointer"
+            className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-gradient-to-tr from-purple-200 to-amber-200 hover:brightness-105 text-slate-950 flex items-center justify-center shadow-md active:scale-90 transition-transform cursor-pointer"
             title={t('settings_title')}
             aria-label={t('settings_title')}
           >
-            <Settings className="w-5 h-5 text-slate-950" />
+            <Settings className="w-4.5 h-4.5 sm:w-5 sm:h-5 text-slate-950" />
           </button>
         </div>
       </header>
 
       {/* =========================================================================
-          MAIN CENTER STAGE: ULTRA CLEAN & FOCUSED
-          - Giant Horn Blast Pad
-          - NO sound badge above visualizer (removed as requested)
-          - BIGGER & COOLER Audio Visualizer
-          - Interactive Live Lock Screen Notification Card Widget
+          MAIN CENTER STAGE: DEPENDING ON ACTIVE TAB
           ========================================================================= */}
-      <main className="relative z-10 flex-1 flex flex-col items-center justify-center px-4 py-1 my-auto select-none overflow-y-auto overflow-x-hidden space-y-3">
-        {/* Pocket Lock Notice Banner */}
-        {lockedPadNotice && (
-          <div className="bg-rose-500/90 text-white text-xs font-bold py-1.5 px-4 rounded-2xl text-center shadow-lg animate-bounce max-w-sm">
-            🔒 {t('pad_is_locked_hint')}
+      <main className="relative z-10 flex-1 flex flex-col items-center justify-center px-3 sm:px-4 py-1 my-auto select-none overflow-y-auto overflow-x-hidden space-y-2.5">
+        {activeTab === 'horn' ? (
+          /* TAB 1: KLAXON (HORN) VIEW */
+          <>
+            {/* Pocket Lock Notice Banner */}
+            {lockedPadNotice && (
+              <div className="bg-rose-500/90 text-white text-xs font-bold py-1.5 px-4 rounded-2xl text-center shadow-lg animate-bounce max-w-sm">
+                🔒 {t('pad_is_locked_hint')}
+              </div>
+            )}
+
+            {/* Action Sparkle */}
+            {isHonking && (
+              <div
+                key={sparkleKey}
+                className="bg-gradient-to-r from-amber-200 to-rose-200 text-slate-900 font-black text-xs px-3.5 py-1 rounded-full shadow-md animate-bounce pointer-events-none"
+              >
+                ✨ {t('blasting')}
+              </div>
+            )}
+
+            {/* Giant Circular Horn Pad */}
+            <div className="relative flex items-center justify-center select-none">
+              {/* Animated Waves when Blasting */}
+              {isHonking && (
+                <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                  <div className="w-[min(65vw,250px)] h-[min(65vw,250px)] rounded-full border-4 border-amber-300/60 animate-ping" />
+                  <div className="w-[min(80vw,300px)] h-[min(80vw,300px)] rounded-full border-2 border-rose-300/50 animate-ping delay-75" />
+                </div>
+              )}
+
+              <button
+                type="button"
+                onPointerDown={(e) => {
+                  e.preventDefault();
+                  triggerHonkStart(false);
+                }}
+                onPointerUp={(e) => {
+                  e.preventDefault();
+                  triggerHonkEnd();
+                }}
+                onPointerLeave={triggerHonkEnd}
+                onPointerCancel={triggerHonkEnd}
+                onTouchStart={(e) => {
+                  e.preventDefault();
+                  triggerHonkStart(false);
+                }}
+                onTouchEnd={(e) => {
+                  e.preventDefault();
+                  triggerHonkEnd();
+                }}
+                onTouchCancel={triggerHonkEnd}
+                className={`relative w-[min(54vw,215px)] h-[min(54vw,215px)] rounded-full flex flex-col items-center justify-center transition-all cursor-pointer select-none border-4 border-white/60 shadow-[0_12px_45px_rgba(253,186,116,0.35)] active:scale-95 ${
+                  isHonking
+                    ? 'scale-95 bg-gradient-to-tr from-rose-300 via-amber-200 to-pink-200 ring-8 ring-amber-300/40 text-rose-950 shadow-2xl'
+                    : pocketLock
+                    ? 'bg-slate-800 text-slate-400 border-white/20'
+                    : `bg-gradient-to-tr ${getAccentGradient()} text-slate-900 hover:brightness-105`
+                }`}
+              >
+                <div className="absolute inset-3 rounded-full border-2 border-white/40 pointer-events-none" />
+
+                <div className="text-5xl sm:text-6xl mb-1 drop-shadow-sm">
+                  {pocketLock ? '🔒' : isHonking ? '✨' : '📣'}
+                </div>
+
+                <span className="text-xl sm:text-2xl font-black tracking-wide uppercase text-slate-900 text-center px-3 leading-tight">
+                  {pocketLock ? t('locked_badge') : isHonking ? t('blasting') : t('sound_horn')}
+                </span>
+
+                <span className="text-[10px] font-bold bg-white/80 backdrop-blur-sm text-slate-900 px-3 py-0.5 rounded-full mt-1 border border-white/50 shadow-sm">
+                  {pocketLock ? t('pad_is_locked_hint') : t('press_pad_hint')}
+                </span>
+              </button>
+            </div>
+
+            {/* Bigger & Cooler Real-time Audio Visualizer */}
+            <div className="w-full max-w-lg shrink-0">
+              <SoundVisualizer isHonking={isHonking} lang={lang} />
+            </div>
+
+            {/* Live Active Interaction Lock Screen Notification Card */}
+            <div className="w-full max-w-lg shrink-0">
+              <LockScreenNotificationCard
+                isHonking={isHonking}
+                onTriggerHonkStart={() => triggerHonkStart(false)}
+                onTriggerHonkEnd={triggerHonkEnd}
+                soundName={activeSound?.name || 'Klaxon Haute Puissance'}
+                pocketLock={pocketLock}
+                onTogglePocketLock={handleTogglePocketLock}
+                nightFlash={nightFlash}
+                onToggleNightFlash={handleToggleNightFlash}
+                lang={lang}
+              />
+            </div>
+          </>
+        ) : (
+          /* TAB 2: VITESSE EUC (SPEEDOMETER) VIEW */
+          <div className="w-full h-full flex flex-col justify-center">
+            <EucSpeedometer lang={lang} accentColor={theme.accentColor} />
           </div>
         )}
-
-        {/* Action Sparkle */}
-        {isHonking && (
-          <div
-            key={sparkleKey}
-            className="bg-gradient-to-r from-amber-200 to-rose-200 text-slate-900 font-black text-xs px-3.5 py-1 rounded-full shadow-md animate-bounce pointer-events-none"
-          >
-            ✨ {t('blasting')}
-          </div>
-        )}
-
-        {/* Giant Circular Horn Pad */}
-        <div className="relative flex items-center justify-center select-none">
-          {/* Animated Waves when Blasting */}
-          {isHonking && (
-            <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-              <div className="w-[min(68vw,260px)] h-[min(68vw,260px)] rounded-full border-4 border-amber-300/60 animate-ping" />
-              <div className="w-[min(84vw,310px)] h-[min(84vw,310px)] rounded-full border-2 border-rose-300/50 animate-ping delay-75" />
-            </div>
-          )}
-
-          <button
-            type="button"
-            onPointerDown={(e) => {
-              e.preventDefault();
-              triggerHonkStart(false);
-            }}
-            onPointerUp={(e) => {
-              e.preventDefault();
-              triggerHonkEnd();
-            }}
-            onPointerLeave={triggerHonkEnd}
-            onPointerCancel={triggerHonkEnd}
-            onTouchStart={(e) => {
-              e.preventDefault();
-              triggerHonkStart(false);
-            }}
-            onTouchEnd={(e) => {
-              e.preventDefault();
-              triggerHonkEnd();
-            }}
-            onTouchCancel={triggerHonkEnd}
-            className={`relative w-[min(58vw,230px)] h-[min(58vw,230px)] rounded-full flex flex-col items-center justify-center transition-all cursor-pointer select-none border-4 border-white/60 shadow-[0_12px_45px_rgba(253,186,116,0.35)] active:scale-95 ${
-              isHonking
-                ? 'scale-95 bg-gradient-to-tr from-rose-300 via-amber-200 to-pink-200 ring-8 ring-amber-300/40 text-rose-950 shadow-2xl'
-                : pocketLock
-                ? 'bg-slate-800 text-slate-400 border-white/20'
-                : `bg-gradient-to-tr ${getAccentGradient()} text-slate-900 hover:brightness-105`
-            }`}
-          >
-            {/* Inner Glow Ring */}
-            <div className="absolute inset-3 rounded-full border-2 border-white/40 pointer-events-none" />
-
-            {/* Emoji / Icon */}
-            <div className="text-5xl sm:text-6xl mb-1 drop-shadow-sm">
-              {pocketLock ? '🔒' : isHonking ? '✨' : '📣'}
-            </div>
-
-            {/* Action Text */}
-            <span className="text-xl sm:text-2xl font-black tracking-wide uppercase text-slate-900 text-center px-3 leading-tight">
-              {pocketLock ? t('locked_badge') : isHonking ? t('blasting') : t('sound_horn')}
-            </span>
-
-            <span className="text-[10px] font-bold bg-white/80 backdrop-blur-sm text-slate-900 px-3 py-0.5 rounded-full mt-1 border border-white/50 shadow-sm">
-              {pocketLock ? t('pad_is_locked_hint') : t('press_pad_hint')}
-            </span>
-          </button>
-        </div>
-
-        {/* Bigger and Cooler Real-time Audio Visualizer (No sound badge above it) */}
-        <div className="w-full max-w-lg shrink-0">
-          <SoundVisualizer isHonking={isHonking} lang={lang} />
-        </div>
-
-        {/* Live Active Interaction Lock Screen Notification Card */}
-        <div className="w-full max-w-lg shrink-0 pt-0.5">
-          <LockScreenNotificationCard
-            isHonking={isHonking}
-            onTriggerHonkStart={() => triggerHonkStart(false)}
-            onTriggerHonkEnd={triggerHonkEnd}
-            soundName={activeSound?.name || 'Klaxon Haute Puissance'}
-            pocketLock={pocketLock}
-            onTogglePocketLock={handleTogglePocketLock}
-            nightFlash={nightFlash}
-            onToggleNightFlash={handleToggleNightFlash}
-            lang={lang}
-          />
-        </div>
       </main>
 
       {/* =========================================================================
