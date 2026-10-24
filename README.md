@@ -2,7 +2,7 @@
 
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
 [![PWA](https://img.shields.io/badge/PWA-Installable-purple.svg)](https://web.dev/progressive-web-apps/)
-[![Release](https://img.shields.io/badge/Release-v1.0.0-emerald.svg)](https://github.com/bigbadbenqc/ridehorn/releases)
+[![Release](https://img.shields.io/badge/Release-v1.0.0-emerald.svg)](https://github.com/bigbadbenqc/gyrorider/releases)
 
 **RideHorn** is a 100% free, installable Progressive Web App (PWA) and digital sound companion created for **Electric Unicycles (EUC)**, **E-Bikes**, **Scooters**, and riders of all ages.
 
