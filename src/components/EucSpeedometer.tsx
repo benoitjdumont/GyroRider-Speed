@@ -13,7 +13,6 @@ import {
   ChevronRight,
   ChevronLeft,
   Activity,
-  Zap,
 } from 'lucide-react';
 import { LanguageCode, translate } from '../utils/i18n';
 import { EucTripChart, RideDataPoint } from './EucTripChart';
@@ -23,8 +22,8 @@ interface EucSpeedometerProps {
   accentColor?: string;
 }
 
-export const EucSpeedometer: React.FC<EucSpeedometerProps> = ({ lang, accentColor = 'amber' }) => {
-  // Page state: 0 = WheelLog Speedometer, 1 = Trip Graphic & Telemetry
+export const EucSpeedometer: React.FC<EucSpeedometerProps> = ({ lang }) => {
+  // Page state: 0 = WheelLog / thiscolors Speedometer, 1 = Trip Graphic & Telemetry
   const [activePage, setActivePage] = useState<number>(0);
 
   // Speed Unit: km/h or mph
@@ -217,7 +216,7 @@ export const EucSpeedometer: React.FC<EucSpeedometerProps> = ({ lang, accentColo
               speedKmh: currentSpeedKmh,
               distanceKm: tripDistanceKm,
             };
-            const updated = [...prev.slice(-180), newPt]; // keep up to last 180 points
+            const updated = [...prev.slice(-180), newPt];
             try {
               sessionStorage.setItem('gyroryder_trip_history', JSON.stringify(updated));
             } catch {}
@@ -247,7 +246,7 @@ export const EucSpeedometer: React.FC<EucSpeedometerProps> = ({ lang, accentColo
 
   // Reset Total Odometer (With confirmation)
   const handleResetTotalDistance = () => {
-    if (window.confirm('Réinitialiser la distance totale parcourue (Odomètre) à 0 ?')) {
+    if (window.confirm(t('reset_odometer_confirm'))) {
       setTotalDistanceKm(0);
       try {
         localStorage.setItem('gyroryder_total_distance', '0');
@@ -287,7 +286,7 @@ export const EucSpeedometer: React.FC<EucSpeedometerProps> = ({ lang, accentColo
         // Swiped Left -> slide to page 1 (Trip Graphic)
         setActivePage(1);
       } else {
-        // Swiped Right -> slide to page 0 (WheelLog Speedometer)
+        // Swiped Right -> slide to page 0 (Speedometer)
         setActivePage(0);
       }
     }
@@ -296,25 +295,27 @@ export const EucSpeedometer: React.FC<EucSpeedometerProps> = ({ lang, accentColo
     touchStartYRef.current = null;
   };
 
-  // Circular Gauge Calculations (WheelLog 240-degree dial)
-  // Gauge scale calculations matching speed_ba949e44.PNG
-  const maxScaleSpeed = unit === 'kmh' ? 240 : 150;
+  // Gauge scale calculations matching thiscolors.png (0 to 60 scale or auto-scaled if speed exceeds 55)
+  const baseScale = unit === 'kmh' ? 60 : 40;
+  const maxScaleSpeed = currentSpeedKmh > (unit === 'kmh' ? 55 : 35) ? (unit === 'kmh' ? 90 : 60) : baseScale;
   const currentSpeed = unit === 'kmh' ? currentSpeedKmh : currentSpeedKmh * 0.621371;
   const speedPercentage = Math.min(1, Math.max(0, currentSpeed / maxScaleSpeed));
 
-  // Needle angle: starts at -120° (pointing to 0 at 7 o'clock) and sweeps 240° clockwise to +120° (pointing to 240 at 5 o'clock)
+  // Needle angle: starts at -120° (pointing to 0 at 7 o'clock) and sweeps 240° clockwise to +120° (pointing to max at 5 o'clock)
   const needleAngle = -120 + speedPercentage * 240;
 
   // Gauge Arc Geometry (240-degree sweep from 150° to 390°/30°)
-  const radius = 112;
+  const radius = 108;
   const circumference = 2 * Math.PI * radius;
   const arcLength = circumference * (240 / 360);
   const strokeDashoffset = arcLength - speedPercentage * arcLength;
 
-  // Numerals around the dial matching speed_ba949e44.PNG
-  const dialNumbers = unit === 'kmh'
-    ? [0, 40, 80, 120, 160, 200, 240]
-    : [0, 25, 50, 75, 100, 125, 150];
+  // Numerals around the dial matching thiscolors.png (0, 10, 20, 30, 40, 50, 60)
+  const dialNumbers = maxScaleSpeed === 60
+    ? [0, 10, 20, 30, 40, 50, 60]
+    : maxScaleSpeed === 40
+    ? [0, 10, 20, 30, 40]
+    : [0, 15, 30, 45, 60, 75, 90];
 
   return (
     <div
@@ -334,287 +335,271 @@ export const EucSpeedometer: React.FC<EucSpeedometerProps> = ({ lang, accentColo
           }}
         >
           {/* =======================================================================
-              PAGE 0: SPEEDOMETER MATCHING speed_ba949e44.PNG
+              PAGE 0: SPEEDOMETER FAITHFULLY MATCHING thiscolors.png
               ======================================================================= */}
           <div className="w-1/2 shrink-0 px-1 flex flex-col gap-2.5">
             {/* =====================================================================
-                TOP ELEMENT: SWIPE ADVERTISING PILL (MATCHING remove4_1816ee0c.PNG)
+                TOP ELEMENT: SWIPE ADVERTISING PILL (MATCHING EXACT FONT & SINGLE LINE)
                 ===================================================================== */}
             <div className="flex items-center justify-between gap-2 shrink-0">
               <div
                 onClick={() => setActivePage(1)}
-                className="flex-1 py-2.5 px-4 rounded-full bg-[#081523]/95 border border-cyan-400/60 shadow-[0_0_14px_rgba(6,182,212,0.2)] flex items-center justify-between cursor-pointer hover:bg-cyan-950/40 active:scale-98 transition-all group"
+                className="flex-1 py-2.5 px-3.5 sm:px-4 rounded-full bg-slate-900 border border-slate-800 shadow-sm flex items-center justify-between cursor-pointer hover:bg-slate-800 active:scale-98 transition-all group overflow-hidden"
               >
-                <div className="flex items-center gap-2.5">
-                  <span className="w-3.5 h-3.5 rounded-full bg-cyan-400 shadow-[0_0_8px_#22d3ee] shrink-0" />
-                  <span className="text-white font-extrabold text-xs sm:text-sm tracking-wide">
-                    Swipe left for the graphics
+                <div className="flex items-center gap-2 shrink-0 min-w-0">
+                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-sm shrink-0" />
+                  <span className="text-white text-xs sm:text-sm font-bold tracking-tight whitespace-nowrap">
+                    {t('swipe_left_graphics')}
                   </span>
                 </div>
-                <div className="flex items-center gap-1 font-mono text-cyan-400 group-hover:translate-x-1 transition-transform shrink-0">
-                  <span className="text-xs font-bold">Graphique</span>
-                  <ChevronRight className="w-4 h-4 text-cyan-400" />
+                <div className="flex items-center gap-1 font-mono text-emerald-400 group-hover:translate-x-1 transition-transform shrink-0 ml-2">
+                  <span className="text-xs font-semibold hidden xs:inline">{t('graphic_tab_btn')}</span>
+                  <ChevronRight className="w-4 h-4 text-emerald-400 shrink-0" />
                 </div>
               </div>
 
               {/* Unit Toggle Button */}
               <button
                 onClick={toggleUnit}
-                className="px-3.5 py-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-amber-200 font-black text-xs shadow-sm active:scale-95 transition-transform cursor-pointer shrink-0"
+                className="px-3.5 py-2 rounded-full bg-white hover:bg-slate-50 border border-slate-200/90 text-slate-800 font-bold text-xs shadow-sm active:scale-95 transition-all cursor-pointer shrink-0"
                 title="Changer l'unité de vitesse (KM/H / MPH)"
               >
                 {unitLabel}
               </button>
             </div>
 
-            {/* Main Speedometer Gauge Card matching speed_ba949e44.PNG */}
-            <div className="relative rounded-3xl bg-[#090d12] backdrop-blur-2xl border border-white/10 p-4 shadow-2xl overflow-hidden flex flex-col items-center">
-              {/* Subtle Ambient Glow */}
-              <div
-                className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full blur-3xl pointer-events-none transition-all duration-300"
-                style={{
-                  width: `${180 + speedPercentage * 80}px`,
-                  height: `${180 + speedPercentage * 80}px`,
-                  backgroundColor: 'rgba(0, 230, 118, 0.12)',
-                }}
-              />
-
+            {/* Main Speedometer Gauge Card matching thiscolors.png */}
+            <div className="relative rounded-3xl bg-white border border-slate-200/90 p-4 sm:p-5 shadow-sm overflow-hidden flex flex-col items-center">
               {/* Top Subheader: GPS accuracy status */}
-              <div className="w-full flex items-center justify-between text-[10.5px] font-bold text-slate-400 mb-1 px-1">
-                <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/5 border border-white/10">
-                  <span className={`w-2 h-2 rounded-full ${gpsActive ? 'bg-emerald-400 animate-pulse' : 'bg-rose-400'}`} />
-                  <span>{gpsActive ? `GPS ACTIF (${gpsAccuracy || 5}m)` : 'GPS EN ATTENTE'}</span>
+              <div className="w-full flex items-center justify-between text-[11px] font-semibold text-slate-500 mb-1 px-1">
+                <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-slate-100 border border-slate-200/80">
+                  <span className={`w-2 h-2 rounded-full ${gpsActive ? 'bg-emerald-500 animate-pulse' : 'bg-rose-400'}`} />
+                  <span className="text-slate-700">{gpsActive ? `${t('gps_active')} (${gpsAccuracy || 5}m)` : t('gps_waiting')}</span>
                 </div>
 
-                <span className="text-[10px] text-slate-500 font-mono">
-                  Échelle 0-{maxScaleSpeed} {unitLabel}
+                <span className="text-[10px] text-slate-400 font-mono">
+                  {t('scale_label')} 0-{maxScaleSpeed} {unitLabel}
                 </span>
               </div>
 
               {/* =====================================================================
-                  SVG SPEEDOMETER DIAL (FAITHFULLY MATCHING speed_ba949e44.PNG)
+                  SVG SPEEDOMETER DIAL (FAITHFULLY MATCHING thiscolors.png)
+                  - Light grey background track arc
+                  - Emerald green needle and active arc
+                  - Central digital speed readout in emerald green
                   ===================================================================== */}
               <div className="relative w-64 h-64 sm:w-72 sm:h-72 my-1 flex items-center justify-center">
-                <svg className="w-full h-full drop-shadow-xl" viewBox="0 0 280 280">
+                <svg className="w-full h-full" viewBox="0 0 280 280">
                   <defs>
-                    {/* Vibrant Neon Green to Cyan Gradient matching the speed image */}
-                    <linearGradient id="speedArcGradient" x1="0%" y1="100%" x2="100%" y2="0%">
-                      <stop offset="0%" stopColor="#00e676" />   {/* Bright Neon Green */}
-                      <stop offset="65%" stopColor="#00ff9d" />  {/* Vivid Turquoise */}
-                      <stop offset="100%" stopColor="#00f5ff" /> {/* Electric Cyan */}
+                    <linearGradient id="emeraldGaugeGradient" x1="0%" y1="100%" x2="100%" y2="0%">
+                      <stop offset="0%" stopColor="#10b981" />
+                      <stop offset="100%" stopColor="#059669" />
                     </linearGradient>
-
-                    {/* Subtle needle glow filter */}
-                    <filter id="needleGlow" x="-20%" y="-20%" width="140%" height="140%">
-                      <feDropShadow dx="0" dy="0" stdDeviation="3" floodColor="#00e676" floodOpacity="0.7" />
-                    </filter>
                   </defs>
 
-                  {/* 1. Background Inactive Outer Track (Dark Charcoal) */}
+                  {/* 1. Background Inactive Outer Track (Light Slate Gray as in thiscolors.png) */}
                   <circle
                     cx="140"
                     cy="140"
                     r={radius}
                     fill="none"
-                    stroke="#23272e"
+                    stroke="#e2e8f0"
                     strokeWidth="16"
                     strokeLinecap="round"
                     strokeDasharray={`${arcLength} ${circumference}`}
                     transform="rotate(150, 140, 140)"
                   />
 
-                  {/* 2. Active Illuminated Neon Green Arc */}
-                  <circle
-                    cx="140"
-                    cy="140"
-                    r={radius}
-                    fill="none"
-                    stroke="url(#speedArcGradient)"
-                    strokeWidth="16"
-                    strokeLinecap="round"
-                    strokeDasharray={`${arcLength} ${circumference}`}
-                    strokeDashoffset={strokeDashoffset}
-                    transform="rotate(150, 140, 140)"
-                    className="transition-all duration-200 ease-out"
-                  />
+                  {/* 2. Active Illuminated Emerald Green Arc */}
+                  {speedPercentage > 0.01 && (
+                    <circle
+                      cx="140"
+                      cy="140"
+                      r={radius}
+                      fill="none"
+                      stroke="url(#emeraldGaugeGradient)"
+                      strokeWidth="16"
+                      strokeLinecap="round"
+                      strokeDasharray={`${arcLength} ${circumference}`}
+                      strokeDashoffset={strokeDashoffset}
+                      transform="rotate(150, 140, 140)"
+                      className="transition-all duration-200 ease-out"
+                    />
+                  )}
 
-                  {/* 3. Minor Tick Marks (Every 10 units) */}
-                  {Array.from({ length: 25 }).map((_, i) => {
-                    const angle = 150 + (i / 24) * 240;
+                  {/* 3. Tick Marks (matching thiscolors.png ticks at major divisions) */}
+                  {dialNumbers.map((val, idx) => {
+                    const frac = idx / (dialNumbers.length - 1);
+                    const angle = 150 + frac * 240;
                     const rad = (angle * Math.PI) / 180;
-                    const isMajor = i % 4 === 0;
-                    const rInner = isMajor ? 86 : 91;
-                    const rOuter = 95;
+                    const rInner = 88;
+                    const rOuter = 97;
                     const x1 = 140 + rInner * Math.cos(rad);
                     const y1 = 140 + rInner * Math.sin(rad);
                     const x2 = 140 + rOuter * Math.cos(rad);
                     const y2 = 140 + rOuter * Math.sin(rad);
 
+                    // Number position
+                    const rText = 74;
+                    const tx = 140 + rText * Math.cos(rad);
+                    const ty = 140 + rText * Math.sin(rad) + 4;
+
                     return (
-                      <line
-                        key={`tick-${i}`}
-                        x1={x1}
-                        y1={y1}
-                        x2={x2}
-                        y2={y2}
-                        stroke={isMajor ? '#cbd5e1' : '#475569'}
-                        strokeWidth={isMajor ? 2 : 1}
-                        strokeLinecap="round"
-                      />
+                      <g key={val}>
+                        <line
+                          x1={x1}
+                          y1={y1}
+                          x2={x2}
+                          y2={y2}
+                          stroke="#cbd5e1"
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                        />
+                        <text
+                          x={tx}
+                          y={ty}
+                          textAnchor="middle"
+                          fill="#64748b"
+                          className="font-sans font-bold text-[11px] select-none"
+                        >
+                          {val}
+                        </text>
+                      </g>
                     );
                   })}
 
-                  {/* 4. Numerals Around Dial (0, 40, 80, 120, 160, 200, 240) */}
-                  {dialNumbers.map((num, idx) => {
-                    const angle = 150 + (idx / (dialNumbers.length - 1)) * 240;
-                    const rad = (angle * Math.PI) / 180;
-                    const numRadius = 72;
-                    const x = 140 + numRadius * Math.cos(rad);
-                    const y = 140 + numRadius * Math.sin(rad);
+                  {/* 4. Center Digital Speed Display & Unit Ring (matching thiscolors.png) */}
+                  <g>
+                    {/* Big Bold Emerald Green Digit in center */}
+                    <text
+                      x="140"
+                      y="118"
+                      textAnchor="middle"
+                      fill="#059669"
+                      className="font-sans font-black text-4xl sm:text-5xl select-none tracking-tight"
+                    >
+                      {Math.round(currentSpeed)}
+                    </text>
 
-                    return (
-                      <text
-                        key={`num-${num}`}
-                        x={x}
-                        y={y}
-                        textAnchor="middle"
-                        dominantBaseline="central"
-                        fill="#f1f5f9"
-                        className="font-sans font-bold text-[11px] select-none pointer-events-none"
-                      >
-                        {num}
-                      </text>
-                    );
-                  })}
-
-                  {/* 5. Physical Green Needle Pointer with Circular Pivot */}
-                  <g
-                    transform={`rotate(${needleAngle}, 140, 140)`}
-                    className="transition-transform duration-200 ease-out"
-                    filter="url(#needleGlow)"
-                  >
-                    {/* Tapered green needle pointing towards current speed */}
-                    <polygon
-                      points="137,140 139,46 141,46 143,140"
-                      fill="#00e676"
-                    />
-                    {/* Circular outer doughnut pivot ring */}
+                    {/* Central Hollow Pivot Ring with KM / H below */}
                     <circle
                       cx="140"
                       cy="140"
-                      r="10.5"
-                      fill="#090d12"
-                      stroke="#00e676"
-                      strokeWidth="4.5"
+                      r="12"
+                      fill="#ffffff"
+                      stroke="#cbd5e1"
+                      strokeWidth="2"
                     />
-                    {/* Center green pin */}
+
+                    <text
+                      x="140"
+                      y="144"
+                      textAnchor="middle"
+                      fill="#64748b"
+                      className="font-mono font-bold text-[9px] select-none tracking-wider uppercase cursor-pointer"
+                      onClick={toggleUnit}
+                    >
+                      {unit === 'kmh' ? 'KM / H' : 'MPH'}
+                    </text>
+                  </g>
+
+                  {/* 5. Needle (Emerald Green Line with Dot Tip as in thiscolors.png) */}
+                  <g
+                    transform={`rotate(${needleAngle}, 140, 140)`}
+                    className="transition-transform duration-200 ease-out"
+                  >
+                    {/* Green Needle Line */}
+                    <line
+                      x1="140"
+                      y1="140"
+                      x2="140"
+                      y2="54"
+                      stroke="#059669"
+                      strokeWidth="3.5"
+                      strokeLinecap="round"
+                    />
+                    {/* Outer Green Tip Dot */}
+                    <circle
+                      cx="140"
+                      cy="54"
+                      r="4.5"
+                      fill="#059669"
+                    />
+                    {/* Center Pivot Inner Point */}
                     <circle
                       cx="140"
                       cy="140"
                       r="3"
-                      fill="#00e676"
+                      fill="#059669"
                     />
                   </g>
-
-                  {/* 6. Big Bold Digital Speed Readout (Directly below pivot) */}
-                  <text
-                    x="140"
-                    y="198"
-                    textAnchor="middle"
-                    fill="#ffffff"
-                    className="font-sans font-black text-5xl select-none tracking-tight leading-none"
-                  >
-                    {Math.round(currentSpeed)}
-                  </text>
-
-                  {/* 7. Speed Unit Label (km/h or mph) */}
-                  <text
-                    x="140"
-                    y="219"
-                    textAnchor="middle"
-                    fill="#94a3b8"
-                    className="font-sans font-semibold text-xs select-none tracking-wider lowercase cursor-pointer hover:fill-amber-300"
-                    onClick={toggleUnit}
-                  >
-                    {unit === 'kmh' ? 'km/h' : 'mph'}
-                  </text>
                 </svg>
               </div>
             </div>
 
-            {/* TELEMETRY METRICS GRID */}
+            {/* =====================================================================
+                TWO WHITE TELEMETRY CARDS (MAX & MOY.) FAITHFULLY MATCHING thiscolors.png
+                ===================================================================== */}
             <div className="grid grid-cols-2 gap-2.5">
-              {/* Metric 1: Distance Trajet (Trip Distance) */}
-              <div className="p-3.5 rounded-3xl bg-slate-900/80 backdrop-blur-xl border border-white/15 shadow-md space-y-1">
-                <div className="flex items-center justify-between text-slate-300 text-[10.5px] font-bold">
-                  <span className="flex items-center gap-1.5">
-                    <Navigation className="w-3.5 h-3.5 text-cyan-300" />
-                    <span>Distance Trajet</span>
-                  </span>
-                  <span className="text-cyan-300 font-bold">{distUnitLabel}</span>
+              {/* Card 1: MAX SPEED */}
+              <div className="p-3.5 rounded-2xl bg-white border border-slate-200/90 shadow-sm flex flex-col justify-between">
+                <div className="flex items-center gap-1.5 text-sky-600 text-[10.5px] font-bold">
+                  <Activity className="w-3.5 h-3.5 text-sky-500" />
+                  <span className="text-slate-500 uppercase tracking-wider font-extrabold">{t('max_label')}</span>
                 </div>
-                <div className="text-2xl sm:text-3xl font-black text-white tracking-tight">
-                  {distanceToDisplay(tripDistanceKm)}
-                </div>
-                <div className="text-[9.5px] text-slate-400 font-medium">
-                  Session en cours
+                <div className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight mt-1">
+                  {speedToDisplay(maxSpeedKmh)} <span className="text-xs font-semibold text-slate-500">{unit === 'kmh' ? 'km/h' : 'mph'}</span>
                 </div>
               </div>
 
-              {/* Metric 2: Distance Totale (Odomètre Total) */}
+              {/* Card 2: MOYENNE (AVG SPEED) */}
+              <div className="p-3.5 rounded-2xl bg-white border border-slate-200/90 shadow-sm flex flex-col justify-between">
+                <div className="flex items-center gap-1.5 text-sky-600 text-[10.5px] font-bold">
+                  <TrendingUp className="w-3.5 h-3.5 text-sky-500" />
+                  <span className="text-slate-500 uppercase tracking-wider font-extrabold">{t('moy_label')}</span>
+                </div>
+                <div className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight mt-1">
+                  {speedToDisplay(avgSpeedKmh)} <span className="text-xs font-semibold text-slate-500">{unit === 'kmh' ? 'km/h' : 'mph'}</span>
+                </div>
+              </div>
+            </div>
+
+            {/* ADDITIONAL CLEAN METRICS (Trip Distance, Total Distance, Time) */}
+            <div className="grid grid-cols-3 gap-2">
+              {/* Trip Distance */}
+              <div className="p-3 rounded-2xl bg-white border border-slate-200/90 shadow-sm space-y-0.5">
+                <div className="flex items-center gap-1 text-[10px] font-bold text-slate-500">
+                  <Navigation className="w-3 h-3 text-emerald-600" />
+                  <span className="truncate">{t('trip_distance')}</span>
+                </div>
+                <div className="text-base sm:text-lg font-black text-slate-900">
+                  {distanceToDisplay(tripDistanceKm)} <span className="text-[10px] font-bold text-slate-500">{distUnitLabel}</span>
+                </div>
+              </div>
+
+              {/* Lifetime Odometer */}
               <div
                 onClick={handleResetTotalDistance}
-                className="p-3.5 rounded-3xl bg-slate-900/80 backdrop-blur-xl border border-white/15 shadow-md space-y-1 cursor-pointer hover:border-amber-300/40 transition-colors"
-                title="Cliquez pour réinitialiser l'odomètre total si désiré"
+                className="p-3 rounded-2xl bg-white border border-slate-200/90 shadow-sm space-y-0.5 cursor-pointer hover:border-amber-400 transition-colors"
+                title={t('reset_odometer_confirm')}
               >
-                <div className="flex items-center justify-between text-slate-300 text-[10.5px] font-bold">
-                  <span className="flex items-center gap-1.5">
-                    <MapPin className="w-3.5 h-3.5 text-amber-300" />
-                    <span>Distance Totale</span>
-                  </span>
-                  <span className="text-amber-300 font-bold">{distUnitLabel}</span>
+                <div className="flex items-center gap-1 text-[10px] font-bold text-slate-500">
+                  <MapPin className="w-3 h-3 text-amber-500" />
+                  <span className="truncate">{t('total_distance')}</span>
                 </div>
-                <div className="text-2xl sm:text-3xl font-black text-amber-200 tracking-tight">
-                  {distanceToDisplay(totalDistanceKm)}
-                </div>
-                <div className="text-[9.5px] text-slate-400 font-medium">
-                  Odomètre total permanent
+                <div className="text-base sm:text-lg font-black text-amber-700">
+                  {distanceToDisplay(totalDistanceKm)} <span className="text-[10px] font-bold text-slate-500">{distUnitLabel}</span>
                 </div>
               </div>
 
-              {/* Metric 3: Vitesse Maximale (Max Speed) */}
-              <div className="p-3.5 rounded-3xl bg-slate-900/80 backdrop-blur-xl border border-white/15 shadow-md space-y-1">
-                <div className="flex items-center justify-between text-slate-300 text-[10.5px] font-bold">
-                  <span className="flex items-center gap-1.5">
-                    <TrendingUp className="w-3.5 h-3.5 text-rose-300" />
-                    <span>Vitesse Max</span>
-                  </span>
-                  <span className="text-rose-300 font-bold">{unitLabel}</span>
+              {/* Ride Time */}
+              <div className="p-3 rounded-2xl bg-white border border-slate-200/90 shadow-sm space-y-0.5">
+                <div className="flex items-center gap-1 text-[10px] font-bold text-slate-500">
+                  <Clock className="w-3 h-3 text-sky-600" />
+                  <span className="truncate">{t('ride_time')}</span>
                 </div>
-                <div className="text-2xl sm:text-3xl font-black text-white tracking-tight">
-                  {speedToDisplay(maxSpeedKmh)}
-                </div>
-                <div className="text-[9.5px] text-slate-400 font-medium">
-                  Pic de vitesse enregistré
-                </div>
-              </div>
-
-              {/* Metric 4: Temps & Vitesse Moyenne */}
-              <div className="p-3.5 rounded-3xl bg-slate-900/80 backdrop-blur-xl border border-white/15 shadow-md space-y-1">
-                <div className="flex items-center justify-between text-slate-300 text-[10.5px] font-bold">
-                  <span className="flex items-center gap-1.5">
-                    <Clock className="w-3.5 h-3.5 text-emerald-300" />
-                    <span>Temps Roulage</span>
-                  </span>
-                  <span className="text-emerald-300 font-mono font-bold text-[10px]">
-                    Moy: {speedToDisplay(avgSpeedKmh)}
-                  </span>
-                </div>
-                <div className="text-xl sm:text-2xl font-black text-white font-mono tracking-tight">
+                <div className="text-sm sm:text-base font-black text-slate-900 font-mono">
                   {formatTime(tripDurationSec)}
-                </div>
-                <div className="text-[9.5px] text-slate-400 font-medium">
-                  Durée active du trajet
                 </div>
               </div>
             </div>
@@ -622,10 +607,10 @@ export const EucSpeedometer: React.FC<EucSpeedometerProps> = ({ lang, accentColo
             {/* Reset Trajet Button */}
             <button
               onClick={handleResetTrip}
-              className="w-full py-2.5 px-4 rounded-2xl bg-white/10 hover:bg-white/15 text-slate-100 font-bold text-xs flex items-center justify-center gap-2 border border-white/15 active:scale-95 transition-transform cursor-pointer shadow-sm"
+              className="w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs flex items-center justify-center gap-2 border border-slate-200/80 active:scale-98 transition-all cursor-pointer shadow-sm"
             >
-              <RotateCcw className="w-4 h-4 text-amber-300" />
-              <span>Réinitialiser le Trajet (Reset)</span>
+              <RotateCcw className="w-3.5 h-3.5 text-slate-600" />
+              <span>{t('reset_trip_btn')}</span>
             </button>
           </div>
 
@@ -633,28 +618,28 @@ export const EucSpeedometer: React.FC<EucSpeedometerProps> = ({ lang, accentColo
               PAGE 1: TRIP GRAPHIC & DETAILED TELEMETRY (SLIDED FROM LEFT SWIPE)
               ======================================================================= */}
           <div className="w-1/2 shrink-0 px-1 flex flex-col gap-2.5">
-            {/* TOP ELEMENT: SWIPE RIGHT BANNER MATCHING remove4 PILL STYLE */}
+            {/* TOP ELEMENT: SWIPE RIGHT BANNER MATCHING EXACT SAME FONT & SINGLE LINE */}
             <div className="flex items-center justify-between gap-2 shrink-0">
               <div
                 onClick={() => setActivePage(0)}
-                className="flex-1 py-2.5 px-4 rounded-full bg-[#1a1208]/95 border border-amber-400/60 shadow-[0_0_14px_rgba(245,158,11,0.2)] flex items-center justify-between cursor-pointer hover:bg-amber-950/40 active:scale-98 transition-all group"
+                className="flex-1 py-2.5 px-3.5 sm:px-4 rounded-full bg-slate-900 border border-slate-800 shadow-sm flex items-center justify-between cursor-pointer hover:bg-slate-800 active:scale-98 transition-all group overflow-hidden"
               >
-                <div className="flex items-center gap-1 font-mono text-amber-400 group-hover:-translate-x-1 transition-transform shrink-0">
-                  <ChevronLeft className="w-4 h-4 text-amber-400" />
-                  <span className="text-xs font-bold">Compteur</span>
+                <div className="flex items-center gap-1 font-mono text-emerald-400 group-hover:-translate-x-1 transition-transform shrink-0 mr-2">
+                  <ChevronLeft className="w-4 h-4 text-emerald-400 shrink-0" />
+                  <span className="text-xs font-semibold hidden xs:inline">{t('speedometer_tab_btn')}</span>
                 </div>
-                <div className="flex items-center gap-2.5">
-                  <span className="text-white font-extrabold text-xs sm:text-sm tracking-wide">
-                    Swipe right for the speedometer
+                <div className="flex items-center gap-2 shrink-0 min-w-0">
+                  <span className="text-white text-xs sm:text-sm font-bold tracking-tight whitespace-nowrap">
+                    {t('swipe_right_speedometer')}
                   </span>
-                  <span className="w-3.5 h-3.5 rounded-full bg-amber-400 shadow-[0_0_8px_#fbbf24] shrink-0" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-sm shrink-0" />
                 </div>
               </div>
 
               {/* Unit Toggle Button */}
               <button
                 onClick={toggleUnit}
-                className="px-3.5 py-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-amber-200 font-black text-xs shadow-sm active:scale-95 transition-transform cursor-pointer shrink-0"
+                className="px-3.5 py-2 rounded-full bg-white hover:bg-slate-50 border border-slate-200/90 text-slate-800 font-bold text-xs shadow-sm active:scale-95 transition-all cursor-pointer shrink-0"
                 title="Changer l'unité de vitesse (KM/H / MPH)"
               >
                 {unitLabel}
@@ -665,68 +650,70 @@ export const EucSpeedometer: React.FC<EucSpeedometerProps> = ({ lang, accentColo
             <div className="flex items-center justify-between px-1">
               <button
                 onClick={() => setActivePage(0)}
-                className="flex items-center gap-1 text-xs font-bold text-cyan-300 hover:text-white cursor-pointer"
+                className="flex items-center gap-1 text-xs font-bold text-emerald-700 hover:text-emerald-800 cursor-pointer"
               >
                 <ChevronLeft className="w-4 h-4" />
-                <span>‹ Revenir au compteur</span>
+                <span>{t('back_to_speedometer')}</span>
               </button>
 
-              <span className="text-[10.5px] font-bold text-slate-300 bg-white/10 px-2.5 py-0.5 rounded-full">
-                📊 Télémétrie en direct
+              <span className="text-[10.5px] font-bold text-slate-600 bg-white border border-slate-200 px-2.5 py-0.5 rounded-full shadow-sm">
+                📊 {t('live_telemetry')}
               </span>
             </div>
 
             {/* Real-time Interactive Trip Graphic Curve */}
-            <EucTripChart
-              data={speedHistory}
-              unit={unit}
-              maxSpeedKmh={maxSpeedKmh}
-              avgSpeedKmh={avgSpeedKmh}
-            />
+            <div className="bg-white rounded-3xl p-3 border border-slate-200/90 shadow-sm">
+              <EucTripChart
+                data={speedHistory}
+                unit={unit}
+                maxSpeedKmh={maxSpeedKmh}
+                avgSpeedKmh={avgSpeedKmh}
+              />
+            </div>
 
             {/* Detailed Trip Telemetry Summary Cards */}
             <div className="grid grid-cols-2 gap-2.5">
               {/* Trajet en cours */}
-              <div className="p-3.5 rounded-3xl bg-slate-900/80 backdrop-blur-xl border border-white/15 space-y-1">
-                <div className="text-[10px] text-cyan-300 font-bold uppercase tracking-wider flex items-center gap-1">
+              <div className="p-3.5 rounded-2xl bg-white border border-slate-200/90 shadow-sm space-y-1">
+                <div className="text-[10px] text-emerald-700 font-bold uppercase tracking-wider flex items-center gap-1">
                   <Navigation className="w-3.5 h-3.5" />
-                  <span>Distance du Trajet</span>
+                  <span>{t('trip_distance')}</span>
                 </div>
-                <div className="text-2xl sm:text-3xl font-black text-white">
-                  {distanceToDisplay(tripDistanceKm)} <span className="text-sm font-bold text-cyan-300">{distUnitLabel}</span>
+                <div className="text-2xl sm:text-3xl font-black text-slate-900">
+                  {distanceToDisplay(tripDistanceKm)} <span className="text-sm font-bold text-emerald-600">{distUnitLabel}</span>
                 </div>
               </div>
 
               {/* Distance Totale Odomètre */}
-              <div className="p-3.5 rounded-3xl bg-slate-900/80 backdrop-blur-xl border border-white/15 space-y-1">
-                <div className="text-[10px] text-amber-300 font-bold uppercase tracking-wider flex items-center gap-1">
+              <div className="p-3.5 rounded-2xl bg-white border border-slate-200/90 shadow-sm space-y-1">
+                <div className="text-[10px] text-amber-700 font-bold uppercase tracking-wider flex items-center gap-1">
                   <MapPin className="w-3.5 h-3.5" />
-                  <span>Distance Totale</span>
+                  <span>{t('total_distance')}</span>
                 </div>
-                <div className="text-2xl sm:text-3xl font-black text-amber-200">
-                  {distanceToDisplay(totalDistanceKm)} <span className="text-sm font-bold text-amber-300">{distUnitLabel}</span>
+                <div className="text-2xl sm:text-3xl font-black text-amber-700">
+                  {distanceToDisplay(totalDistanceKm)} <span className="text-sm font-bold text-amber-600">{distUnitLabel}</span>
                 </div>
               </div>
 
               {/* Vitesse Instantanée & Max */}
-              <div className="p-3.5 rounded-3xl bg-slate-900/80 backdrop-blur-xl border border-white/15 space-y-1">
-                <div className="text-[10px] text-rose-300 font-bold uppercase tracking-wider flex items-center gap-1">
-                  <TrendingUp className="w-3.5 h-3.5" />
-                  <span>Vitesse Actuelle / Max</span>
+              <div className="p-3.5 rounded-2xl bg-white border border-slate-200/90 shadow-sm space-y-1">
+                <div className="text-[10px] text-slate-600 font-bold uppercase tracking-wider flex items-center gap-1">
+                  <TrendingUp className="w-3.5 h-3.5 text-sky-600" />
+                  <span>{t('max_speed')}</span>
                 </div>
-                <div className="text-xl sm:text-2xl font-black text-white">
-                  {speedToDisplay(currentSpeedKmh)} / <span className="text-rose-400">{speedToDisplay(maxSpeedKmh)}</span> <span className="text-xs font-bold text-slate-300">{unitLabel}</span>
+                <div className="text-xl sm:text-2xl font-black text-slate-900">
+                  {speedToDisplay(maxSpeedKmh)} <span className="text-xs font-bold text-slate-500">{unitLabel}</span>
                 </div>
               </div>
 
               {/* Temps & Moyenne */}
-              <div className="p-3.5 rounded-3xl bg-slate-900/80 backdrop-blur-xl border border-white/15 space-y-1">
-                <div className="text-[10px] text-emerald-300 font-bold uppercase tracking-wider flex items-center gap-1">
-                  <Clock className="w-3.5 h-3.5" />
-                  <span>Temps & Moyenne</span>
+              <div className="p-3.5 rounded-2xl bg-white border border-slate-200/90 shadow-sm space-y-1">
+                <div className="text-[10px] text-slate-600 font-bold uppercase tracking-wider flex items-center gap-1">
+                  <Clock className="w-3.5 h-3.5 text-emerald-600" />
+                  <span>{t('ride_time')}</span>
                 </div>
-                <div className="text-xl sm:text-2xl font-black text-white font-mono">
-                  {formatTime(tripDurationSec)} <span className="text-xs font-normal text-emerald-300">({speedToDisplay(avgSpeedKmh)} {unitLabel})</span>
+                <div className="text-xl sm:text-2xl font-black text-slate-900 font-mono">
+                  {formatTime(tripDurationSec)}
                 </div>
               </div>
             </div>
@@ -734,10 +721,10 @@ export const EucSpeedometer: React.FC<EucSpeedometerProps> = ({ lang, accentColo
             {/* Reset Trajet Button */}
             <button
               onClick={handleResetTrip}
-              className="w-full py-2.5 px-4 rounded-2xl bg-white/10 hover:bg-white/15 text-slate-100 font-bold text-xs flex items-center justify-center gap-2 border border-white/15 active:scale-95 transition-transform cursor-pointer shadow-sm"
+              className="w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs flex items-center justify-center gap-2 border border-slate-200/80 active:scale-98 transition-all cursor-pointer shadow-sm"
             >
-              <RotateCcw className="w-4 h-4 text-amber-300" />
-              <span>Réinitialiser les Données du Trajet</span>
+              <RotateCcw className="w-3.5 h-3.5 text-slate-600" />
+              <span>{t('reset_trip_data_btn')}</span>
             </button>
           </div>
         </div>

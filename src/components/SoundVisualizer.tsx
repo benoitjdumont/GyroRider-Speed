@@ -178,34 +178,34 @@ export const SoundVisualizer: React.FC<SoundVisualizerProps> = ({ isHonking, lan
   }, [isHonking]);
 
   return (
-    <div className={`relative w-full rounded-3xl bg-slate-950/70 backdrop-blur-xl border border-white/20 p-3 shadow-xl overflow-hidden transition-all ${className}`}>
+    <div className={`relative w-full rounded-2xl bg-white border border-slate-200/90 p-3.5 shadow-sm overflow-hidden transition-all ${className}`}>
       {/* Top Header Row with Status */}
-      <div className="flex items-center justify-between px-2 pb-2 border-b border-white/10 text-xs font-bold text-slate-200">
+      <div className="flex items-center justify-between px-1 pb-2 border-b border-slate-100 text-xs font-bold text-slate-800">
         <div className="flex items-center gap-2">
           <div className={`w-6 h-6 rounded-lg flex items-center justify-center transition-colors ${
-            isHonking ? 'bg-amber-300 text-slate-950 shadow-md animate-pulse' : 'bg-white/10 text-sky-300'
+            isHonking ? 'bg-emerald-600 text-white shadow-sm animate-pulse' : 'bg-slate-100 text-slate-600'
           }`}>
             <Activity className="w-3.5 h-3.5" />
           </div>
-          <span className="tracking-wide text-xs font-black uppercase text-white font-sans">
+          <span className="tracking-tight text-xs font-extrabold uppercase text-slate-800 font-sans">
             {t('audio_visualizer')}
           </span>
         </div>
 
         <div className="flex items-center gap-1.5">
-          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
-          <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider ${
+          <span className={`w-2 h-2 rounded-full ${isHonking ? 'bg-emerald-500 animate-ping' : 'bg-slate-300'}`} />
+          <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
             isHonking
-              ? 'bg-rose-500/30 text-rose-300 border border-rose-400/50 shadow-sm animate-pulse'
-              : 'bg-white/10 text-sky-200 border border-white/15'
+              ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 shadow-sm'
+              : 'bg-slate-100 text-slate-600 border border-slate-200'
           }`}>
-            {isHonking ? t('amplitude_max') : '60 FPS LIVE'}
+            {isHonking ? t('amplitude_max') : 'LIVE 60 FPS'}
           </span>
         </div>
       </div>
 
-      {/* Expanded Big Canvas */}
-      <div className="relative mt-2 rounded-2xl bg-black/40 border border-white/10 overflow-hidden shadow-inner">
+      {/* Expanded Big Canvas with sleek dark stage */}
+      <div className="relative mt-2.5 rounded-xl bg-slate-950 border border-slate-800 overflow-hidden shadow-inner">
         <canvas
           ref={canvasRef}
           width={560}

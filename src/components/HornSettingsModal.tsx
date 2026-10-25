@@ -54,6 +54,7 @@ interface HornSettingsModalProps {
 }
 
 const CONDENSED_PRESETS = [
+  { id: 'clean', name: 'Clean', bg: '#f1f5f9', accent: 'emerald' },
   { id: 'midnight', name: 'Minuit', bg: '#131622', accent: 'amber' },
   { id: 'cyber', name: 'Cyber', bg: '#0b1329', accent: 'cyan' },
   { id: 'sunset', name: 'Sunset', bg: '#251322', accent: 'rose' },
@@ -62,12 +63,12 @@ const CONDENSED_PRESETS = [
 ];
 
 const CONDENSED_SWATCHES = [
+  '#f1f5f9',
   '#131622',
   '#0b1329',
   '#251322',
   '#0f231c',
   '#1e1b4b',
-  '#1c1917',
   '#090a0f',
 ];
 
@@ -164,7 +165,7 @@ export const HornSettingsModal: React.FC<HornSettingsModalProps> = ({
       <div
         className="relative w-full max-w-xl backdrop-blur-2xl border border-white/20 rounded-3xl text-white shadow-2xl max-h-[92dvh] flex flex-col overflow-hidden transition-colors duration-300"
         style={{
-          backgroundColor: theme.bgColor ? `${theme.bgColor}f0` : 'rgba(19, 22, 34, 0.95)',
+          backgroundColor: theme.bgColor && theme.bgColor !== '#f1f5f9' ? `${theme.bgColor}f0` : 'rgba(19, 22, 34, 0.96)',
         }}
       >
         {/* Optional Custom User Background Image inside Modal */}
@@ -194,14 +195,13 @@ export const HornSettingsModal: React.FC<HornSettingsModalProps> = ({
         {/* Clean Professional Header */}
         <div className="relative z-10 flex items-center justify-between px-5 py-3.5 bg-white/5 border-b border-white/10 shrink-0">
           <div className="flex items-center gap-3">
-            {/* Standard Android APK Application Icon (Squircle shape) */}
-            <div className="relative w-9 h-9 rounded-[22%] overflow-hidden bg-slate-950 shadow-md border border-white/25 shrink-0 ring-1 ring-black/40">
+            {/* Standard Android APK Application Icon (Squircle shape from /logo.png) */}
+            <div className="relative w-10 h-10 rounded-2xl overflow-hidden bg-white/10 shadow-sm border border-white/20 shrink-0 p-0.5">
               <img
-                src="/src/assets/images/euc_cartoon_rider_1792785164861.jpg"
+                src="/logo.png"
                 alt="GyroRyder App Icon"
-                className="w-full h-full object-cover"
+                className="w-full h-full object-contain"
               />
-              <div className="absolute inset-0 bg-gradient-to-tr from-black/20 via-transparent to-white/20 pointer-events-none" />
             </div>
 
             <div>
@@ -209,7 +209,7 @@ export const HornSettingsModal: React.FC<HornSettingsModalProps> = ({
                 GyroRyder Studio
               </h2>
               <p className="text-[10.5px] text-slate-300 font-medium">
-                Paramètres, Audio, Télécommande & Crédits
+                {t('studio_subtitle')}
               </p>
             </div>
           </div>
@@ -238,17 +238,17 @@ export const HornSettingsModal: React.FC<HornSettingsModalProps> = ({
                     {t('your_sound')}
                   </h3>
                   <p className="text-[10px] text-slate-300">
-                    Son actif pour le klaxon
+                    {t('active_horn_sound_title')}
                   </p>
                 </div>
               </div>
 
               <button
                 onClick={() => soundInputRef.current?.click()}
-                className="px-3.5 py-1.5 rounded-full bg-gradient-to-r from-purple-200 via-rose-200 to-amber-200 text-slate-950 text-[10.5px] font-bold flex items-center gap-1.5 shadow-sm active:scale-95 transition-transform cursor-pointer"
+                className="px-3.5 py-1.5 rounded-full bg-gradient-to-r from-emerald-400 to-teal-400 text-slate-950 text-[10.5px] font-bold flex items-center gap-1.5 shadow-sm active:scale-95 transition-transform cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5 text-slate-950" />
-                <span>{activeSound ? 'Changer de son' : t('choose_sound_file')}</span>
+                <span>{activeSound ? t('change_sound') : t('choose_sound_file')}</span>
               </button>
             </div>
 
@@ -264,9 +264,9 @@ export const HornSettingsModal: React.FC<HornSettingsModalProps> = ({
                       {activeSound.name}
                     </div>
                     <div className="text-[10px] text-purple-200/80 font-medium flex items-center gap-2">
-                      <span>{activeSound.loopOnHold ? 'Mode Boucle continu' : '1 Seule fois'}</span>
+                      <span>{activeSound.loopOnHold ? t('loop_mode_continuous') : t('one_time_mode')}</span>
                       <span>•</span>
-                      <span className="text-emerald-300 font-bold">ACTIF</span>
+                      <span className="text-emerald-300 font-bold">{t('active_status')}</span>
                     </div>
                   </div>
                 </div>
@@ -282,13 +282,13 @@ export const HornSettingsModal: React.FC<HornSettingsModalProps> = ({
                     title="Activer ou désactiver la boucle"
                   >
                     <Repeat className="w-3 h-3" />
-                    <span>{activeSound.loopOnHold ? 'BOUCLE' : '1 FOIS'}</span>
+                    <span>{activeSound.loopOnHold ? t('loop') : t('one_shot')}</span>
                   </button>
 
                   <button
                     onClick={onDeleteActiveSound}
                     className="p-1.5 rounded-xl bg-rose-500/80 hover:bg-rose-500 text-white transition-all cursor-pointer"
-                    title="Supprimer et réinitialiser au son par défaut"
+                    title={t('delete_sound')}
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
@@ -299,11 +299,11 @@ export const HornSettingsModal: React.FC<HornSettingsModalProps> = ({
                 onClick={() => soundInputRef.current?.click()}
                 className="p-3.5 bg-white/5 border border-dashed border-white/20 rounded-2xl text-center cursor-pointer hover:bg-white/10 transition-colors"
               >
-                <p className="text-xs text-purple-200 font-bold mb-0.5">
-                  Klaxon haute puissance par défaut actif
+                <p className="text-xs text-emerald-300 font-bold mb-0.5">
+                  {t('default_horn_active')}
                 </p>
                 <p className="text-[10px] text-slate-300">
-                  Appuyez ici pour importer un son personnalisé (MP3, WAV, OGG, M4A)
+                  {t('tap_to_upload_sound')}
                 </p>
               </div>
             )}
@@ -378,7 +378,7 @@ export const HornSettingsModal: React.FC<HornSettingsModalProps> = ({
                   type="button"
                   onClick={onToggleHaptics}
                   className={`w-11 h-6 rounded-full p-1 transition-colors cursor-pointer shrink-0 ${
-                    hapticsEnabled ? 'bg-amber-300' : 'bg-slate-700'
+                    hapticsEnabled ? 'bg-emerald-400' : 'bg-slate-700'
                   }`}
                 >
                   <div
@@ -453,7 +453,7 @@ export const HornSettingsModal: React.FC<HornSettingsModalProps> = ({
                   type="button"
                   onClick={onTogglePocketLock}
                   className={`w-11 h-6 rounded-full p-1 transition-colors cursor-pointer shrink-0 ${
-                    pocketLock ? 'bg-rose-400' : 'bg-slate-700'
+                    pocketLock ? 'bg-emerald-400' : 'bg-slate-700'
                   }`}
                 >
                   <div
@@ -478,7 +478,7 @@ export const HornSettingsModal: React.FC<HornSettingsModalProps> = ({
                   type="button"
                   onClick={onToggleWakeLock}
                   className={`w-11 h-6 rounded-full p-1 transition-colors cursor-pointer shrink-0 ${
-                    keepScreenAwake ? 'bg-amber-300' : 'bg-slate-700'
+                    keepScreenAwake ? 'bg-emerald-400' : 'bg-slate-700'
                   }`}
                 >
                   <div
@@ -492,13 +492,8 @@ export const HornSettingsModal: React.FC<HornSettingsModalProps> = ({
               {/* Secouer pour klaxonner */}
               <div className="flex items-center justify-between p-2 rounded-2xl bg-white/5 border border-white/10">
                 <div className="pr-2">
-                  <div className="flex items-center gap-1.5 font-bold text-xs text-white">
-                    <span>{t('settings_shake')}</span>
-                    {shakeDetectedLive && (
-                      <span className="text-[9px] bg-amber-300 text-slate-950 px-1.5 py-0.2 rounded-full font-black animate-pulse">
-                        ⚡ SECOUSSE!
-                      </span>
-                    )}
+                  <div className="font-bold text-xs text-white">
+                    {t('settings_shake')}
                   </div>
                   <div className="text-[10px] text-slate-300">
                     {t('settings_shake_desc')}
@@ -519,15 +514,30 @@ export const HornSettingsModal: React.FC<HornSettingsModalProps> = ({
                 </button>
               </div>
             </div>
+
+            {/* Live Shake Sensor Indicator */}
+            {shakeToHonk && (
+              <div
+                className={`p-2 rounded-2xl border text-center transition-all ${
+                  shakeDetectedLive
+                    ? 'bg-amber-400/30 border-amber-300 text-amber-200 font-black animate-pulse'
+                    : 'bg-white/5 border-white/10 text-slate-400'
+                }`}
+              >
+                <div className="text-[10px] font-bold">
+                  {shakeDetectedLive ? `⚡ ${t('shake_detected')}` : `📱 ${t('shake_idle')}`}
+                </div>
+              </div>
+            )}
           </div>
 
           {/* =========================================================================
-              SECTION 3: BOUTON À DISTANCE & SCHÉMA SANS FIL
+              SECTION 3: BOUTON À DISTANCE (REMOTE SETUP)
               ========================================================================= */}
           <div className="p-4 bg-white/5 border border-white/10 rounded-3xl space-y-3 shadow-sm">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <div className="w-7 h-7 rounded-xl bg-sky-300/20 text-sky-300 flex items-center justify-center">
+                <div className="w-7 h-7 rounded-xl bg-cyan-300/20 text-cyan-300 flex items-center justify-center">
                   <Radio className="w-3.5 h-3.5" />
                 </div>
                 <div>
@@ -540,64 +550,62 @@ export const HornSettingsModal: React.FC<HornSettingsModalProps> = ({
                 </div>
               </div>
 
-              <span className="text-[9.5px] bg-emerald-400/20 text-emerald-300 border border-emerald-400/30 px-2 py-0.5 rounded-full font-bold">
-                PRO NATIVE
-              </span>
-            </div>
-
-            {/* Assigned Key Pill */}
-            <div className="p-2.5 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-between text-xs">
-              <span className="text-slate-300 font-medium text-[10.5px]">
-                {t('assigned_key_label')}:
-              </span>
-              <span className="font-bold font-mono text-emerald-300 bg-emerald-400/15 border border-emerald-400/30 px-2.5 py-0.5 rounded-full text-[10px]">
-                {isLearningKey
-                  ? t('press_to_learn')
-                  : learnedKey
-                  ? learnedKey
-                  : allKeysMode
-                  ? t('all_keys_active')
-                  : t('default_keys')}
-              </span>
-            </div>
-
-            {/* Action buttons: Assigner, Tester, Réinitialiser */}
-            <div className="grid grid-cols-3 gap-2">
-              <button
-                onClick={handleStartLearnKey}
-                className={`py-1.5 px-2.5 rounded-xl font-bold text-[10.5px] flex items-center justify-center gap-1 transition-all active:scale-95 cursor-pointer shadow-sm ${
-                  isLearningKey
-                    ? 'bg-amber-300 text-slate-950 animate-pulse'
-                    : 'bg-white/10 hover:bg-white/15 text-slate-200 border border-white/15'
+              <span
+                className={`text-[9.5px] font-bold px-2.5 py-0.5 rounded-full border ${
+                  remoteState.connected
+                    ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/30'
+                    : 'bg-white/10 text-slate-300 border-white/15'
                 }`}
               >
-                <KeyRound className="w-3 h-3 text-amber-300" />
-                <span>{isLearningKey ? 'Écoute...' : t('assign_btn')}</span>
-              </button>
-
-              <button
-                onClick={onTestClicker}
-                className="py-1.5 px-2.5 rounded-xl bg-gradient-to-r from-amber-200 to-rose-200 text-slate-950 font-bold text-[10.5px] flex items-center justify-center gap-1 hover:brightness-105 active:scale-95 transition-transform cursor-pointer shadow-sm"
-              >
-                <Sparkles className="w-3 h-3 text-slate-950" />
-                <span>{t('test_btn')}</span>
-              </button>
-
-              <button
-                onClick={handleResetKey}
-                className="py-1.5 px-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-slate-300 text-[10px] font-bold flex items-center justify-center active:scale-95 cursor-pointer"
-              >
-                Défaut
-              </button>
+                {remoteState.connected ? t('remote_connected') : t('standby')}
+              </span>
             </div>
 
-            {/* Technical Schematic Poster Drawing */}
-            <div className="rounded-2xl overflow-hidden border border-white/15 shadow-inner my-1">
-              <img
-                src="/src/assets/images/gyroryder_remote_diagram_1792841112027.jpg"
-                alt="GyroRyder Wireless Audio Schematic"
-                className="w-full max-h-[260px] object-contain bg-slate-950"
-              />
+            {/* Key Assignment Card */}
+            <div className="p-3 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <div className="text-[10px] text-slate-400 uppercase font-semibold">
+                  {t('assigned_key_label')}
+                </div>
+                <div className="font-mono font-bold text-xs text-cyan-300 truncate mt-0.5">
+                  {learnedKey
+                    ? `Key: "${learnedKey}"`
+                    : allKeysMode
+                    ? t('all_keys_active')
+                    : t('default_keys')}
+                </div>
+              </div>
+
+              <div className="flex items-center gap-1.5 shrink-0">
+                <button
+                  onClick={handleStartLearnKey}
+                  className={`px-3 py-1.5 rounded-xl text-[10.5px] font-bold transition-all cursor-pointer ${
+                    isLearningKey
+                      ? 'bg-amber-300 text-slate-950 animate-pulse'
+                      : 'bg-white/15 hover:bg-white/20 text-white'
+                  }`}
+                >
+                  <KeyRound className="w-3.5 h-3.5 inline mr-1" />
+                  <span>{isLearningKey ? t('press_to_learn') : t('assign_btn')}</span>
+                </button>
+
+                {learnedKey && (
+                  <button
+                    onClick={handleResetKey}
+                    className="p-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-slate-300 cursor-pointer"
+                    title={t('reset_key')}
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                )}
+
+                <button
+                  onClick={onTestClicker}
+                  className="px-3 py-1.5 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-black text-[10.5px] transition-transform active:scale-95 cursor-pointer shadow-sm"
+                >
+                  {t('test_btn')}
+                </button>
+              </div>
             </div>
 
             {/* Quick 3-Step Guide */}
@@ -623,7 +631,7 @@ export const HornSettingsModal: React.FC<HornSettingsModalProps> = ({
                   <Palette className="w-3.5 h-3.5" />
                 </div>
                 <h3 className="font-bold text-xs text-white">
-                  {t('section_theme')} (S'applique à toute l'application)
+                  {t('section_theme')}
                 </h3>
               </div>
 
@@ -631,12 +639,12 @@ export const HornSettingsModal: React.FC<HornSettingsModalProps> = ({
                 onClick={onResetTheme}
                 className="text-[10px] text-slate-400 hover:text-slate-200 underline cursor-pointer"
               >
-                Réinitialiser
+                {t('reset_key')}
               </button>
             </div>
 
             {/* Condensed Theme Presets Row */}
-            <div className="grid grid-cols-5 gap-1.5">
+            <div className="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
               {CONDENSED_PRESETS.map((p) => {
                 const isSelected = theme.bgColor === p.bg && theme.accentColor === p.accent;
                 return (
@@ -645,7 +653,7 @@ export const HornSettingsModal: React.FC<HornSettingsModalProps> = ({
                     onClick={() => onUpdateTheme({ bgColor: p.bg, accentColor: p.accent as any })}
                     className={`py-1.5 px-1 rounded-xl text-center border text-[10px] font-bold transition-transform active:scale-95 cursor-pointer truncate ${
                       isSelected
-                        ? 'border-amber-300 bg-white/15 text-white ring-1 ring-amber-300'
+                        ? 'border-emerald-300 bg-white/15 text-white ring-1 ring-emerald-300'
                         : 'border-white/10 bg-white/5 text-slate-300 hover:bg-white/10'
                     }`}
                   >
@@ -664,7 +672,7 @@ export const HornSettingsModal: React.FC<HornSettingsModalProps> = ({
                     onClick={() => onUpdateTheme({ bgColor: hex })}
                     style={{ backgroundColor: hex }}
                     className={`w-5 h-5 rounded-full border transition-transform cursor-pointer ${
-                      theme.bgColor === hex ? 'border-amber-300 scale-110 ring-2 ring-white/50' : 'border-white/20'
+                      theme.bgColor === hex ? 'border-emerald-300 scale-110 ring-2 ring-white/50' : 'border-white/20'
                     }`}
                   />
                 ))}
@@ -714,55 +722,62 @@ export const HornSettingsModal: React.FC<HornSettingsModalProps> = ({
           </div>
 
           {/* =========================================================================
-              SECTION 6: À PROPOS & CRÉDITS (BENOÎT DUMONT PROMINENTLY HONORED)
+              SECTION 6: À PROPOS & CRÉDITS (BENOÎT DUMONT PROMINENTLY HONORED INSIDE BUBBLE)
               ========================================================================= */}
-          <div className="p-4 bg-gradient-to-br from-purple-950/40 via-slate-900 to-slate-950 border border-purple-300/30 rounded-3xl space-y-3 shadow-md">
+          <div className="p-4 bg-gradient-to-br from-slate-900 via-slate-950 to-black border border-white/15 rounded-3xl space-y-3.5 shadow-md">
+            {/* Top Logo and App title */}
             <div className="flex items-center gap-3">
-              {/* Standard Android APK Application Icon (Squircle shape) */}
-              <div className="relative w-12 h-12 rounded-[22%] overflow-hidden bg-slate-950 shadow-md border border-white/25 shrink-0 ring-1 ring-black/40">
+              <div className="relative w-11 h-11 rounded-2xl overflow-hidden bg-white/10 shadow-sm border border-white/20 p-1 shrink-0">
                 <img
-                  src="/src/assets/images/euc_cartoon_rider_1792785164861.jpg"
-                  alt="Pilote EUC Benoît Dumont"
-                  className="w-full h-full object-cover"
+                  src="/logo.png"
+                  alt="GyroRyder Logo"
+                  className="w-full h-full object-contain"
                 />
-                <div className="absolute inset-0 bg-gradient-to-tr from-black/20 via-transparent to-white/20 pointer-events-none" />
               </div>
 
-              <div className="min-w-0">
-                <div className="flex items-center gap-2 flex-nowrap">
-                  <h3 className="font-black text-sm text-white tracking-wide whitespace-nowrap">
-                    Pilote EUC : <span className="text-amber-300 whitespace-nowrap">Benoît Dumont</span>
-                  </h3>
-                  <span className="text-[9px] bg-amber-300 text-slate-950 font-black px-1.5 py-0.5 rounded-full shadow-sm shrink-0 whitespace-nowrap">
-                    ⚜️ QC
-                  </span>
-                </div>
-                <p className="text-[10.5px] text-purple-200 font-semibold mt-0.5 whitespace-nowrap">
-                  Conçu et développé avec le pilote québécois <span className="text-white font-bold whitespace-nowrap">Benoît Dumont</span>
+              <div>
+                <h3 className="font-black text-sm text-white tracking-wide">
+                  GyroRyder
+                </h3>
+                <p className="text-[10.5px] text-slate-300 font-medium">
+                  {t('app_subtitle')}
                 </p>
               </div>
             </div>
 
-            <div className="p-3 rounded-2xl bg-white/5 border border-white/10 text-[10.5px] text-slate-200 leading-relaxed font-medium">
-              <p>
-                <strong>GyroRyder</strong> est une application sonore 100% libre et gratuite, spécialement optimisée pour gyroroues (EUC), vélos électriques et trottinettes.
-              </p>
-              <p className="mt-1 text-slate-300 text-[10px]">
-                Créé par l'IA avec la vision et les tests terrains d'<strong className="text-white whitespace-nowrap">EUC Rider Benoît Dumont</strong> pour assurer une sécurité auditive maximale lors des sorties en ville et sur sentiers.
+            {/* Dedicated Benoît Dumont card placed comfortably lower inside the bubble */}
+            <div className="p-3.5 rounded-2xl bg-white/5 border border-white/10 flex flex-col items-center text-center space-y-1">
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-400/20 border border-emerald-400/40 text-emerald-200 text-[10px] font-bold">
+                <span>⚜️ Québec</span>
+                <span>•</span>
+                <span>{t('rider_credit_badge')}</span>
+              </div>
+              <div className="text-sm font-black text-white mt-1">
+                Benoît Dumont
+              </div>
+              <p className="text-[10.5px] text-slate-300 font-medium max-w-sm leading-relaxed px-1">
+                {t('rider_credit_sub')}
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-1.5 text-[9px] font-bold text-slate-300 pt-0.5">
-              <span className="bg-white/10 border border-white/10 px-2 py-0.5 rounded-full whitespace-nowrap">
+            {/* Detailed Description */}
+            <div className="p-3 rounded-2xl bg-white/5 border border-white/10 text-[10.5px] text-slate-200 leading-relaxed font-medium space-y-1">
+              <p>{t('app_description_detailed')}</p>
+              <p className="text-slate-400 text-[10px]">{t('app_vision_note')}</p>
+            </div>
+
+            {/* Feature Badges */}
+            <div className="flex flex-wrap items-center justify-center gap-1.5 text-[9px] font-bold text-slate-300 pt-0.5">
+              <span className="bg-white/10 border border-white/10 px-2 py-0.5 rounded-full">
                 SANS PUBLICITÉ
               </span>
-              <span className="bg-white/10 border border-white/10 px-2 py-0.5 rounded-full whitespace-nowrap">
-                SANS COMPTE REQUIS
+              <span className="bg-white/10 border border-white/10 px-2 py-0.5 rounded-full">
+                SANS COMPTE
               </span>
-              <span className="bg-white/10 border border-white/10 px-2 py-0.5 rounded-full whitespace-nowrap">
+              <span className="bg-white/10 border border-white/10 px-2 py-0.5 rounded-full">
                 100% GRATUIT
               </span>
-              <span className="bg-white/10 border border-white/10 px-2 py-0.5 rounded-full text-purple-200 whitespace-nowrap">
+              <span className="bg-white/10 border border-white/10 px-2 py-0.5 rounded-full text-emerald-300">
                 AVEC L'AIDE DE L'IA
               </span>
             </div>
@@ -771,12 +786,12 @@ export const HornSettingsModal: React.FC<HornSettingsModalProps> = ({
 
         {/* Modal Footer */}
         <div className="relative z-10 px-5 py-3 bg-white/5 border-t border-white/10 flex items-center justify-between shrink-0">
-          <span className="text-[10px] text-slate-400 font-medium whitespace-nowrap">
-            GyroRyder v1.0 • <span className="text-slate-300 font-semibold whitespace-nowrap">Benoît Dumont</span>
+          <span className="text-[10px] text-slate-400 font-medium">
+            GyroRyder v1.0 • <span className="text-slate-300 font-semibold">Benoît Dumont</span>
           </span>
           <button
             onClick={onClose}
-            className="px-4 py-1.5 rounded-full bg-white/15 hover:bg-white/20 text-white font-bold text-xs transition-transform active:scale-95 cursor-pointer shadow-sm"
+            className="px-4 py-1.5 rounded-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition-transform active:scale-95 cursor-pointer shadow-sm"
           >
             {t('done')}
           </button>

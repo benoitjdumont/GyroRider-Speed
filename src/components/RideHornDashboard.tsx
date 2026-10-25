@@ -11,7 +11,6 @@ import { getInitialLanguage, translate } from '../utils/i18n';
 import { remoteBle, RemoteDeviceState } from '../utils/remoteBleService';
 import { SoundVisualizer } from './SoundVisualizer';
 import { HornSettingsModal } from './HornSettingsModal';
-import { LockScreenNotificationCard } from './LockScreenNotificationCard';
 import { EucSpeedometer } from './EucSpeedometer';
 
 export const RideHornDashboard: React.FC = () => {
@@ -24,7 +23,7 @@ export const RideHornDashboard: React.FC = () => {
   // Settings Modal state
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
 
-  // Background Theme configuration (Global across all screens)
+  // Background Theme configuration (Global across all screens - clean modern light theme inspired by thiscolors.png)
   const [theme, setTheme] = useState<AppThemeConfig>(() => {
     try {
       const saved = localStorage.getItem('ridehorn_theme');
@@ -33,10 +32,10 @@ export const RideHornDashboard: React.FC = () => {
       // fallback
     }
     return {
-      bgColor: '#131622',
+      bgColor: '#f1f5f9',
       bgImageUrl: undefined,
-      bgDim: 0.35,
-      accentColor: 'amber',
+      bgDim: 0.15,
+      accentColor: 'emerald',
     };
   });
 
@@ -262,6 +261,11 @@ export const RideHornDashboard: React.FC = () => {
     const next = !pocketLock;
     setPocketLock(next);
     localStorage.setItem('gyroryder_pocket_lock', String(next));
+    if (hapticsEnabled && 'vibrate' in navigator) {
+      try {
+        navigator.vibrate(next ? [25, 30, 25] : [40, 20, 40]);
+      } catch {}
+    }
     if (next) {
       setLockedPadNotice(false);
     }
@@ -288,10 +292,10 @@ export const RideHornDashboard: React.FC = () => {
 
   const handleResetTheme = () => {
     const defaultTheme: AppThemeConfig = {
-      bgColor: '#131622',
+      bgColor: '#f1f5f9',
       bgImageUrl: undefined,
-      bgDim: 0.35,
-      accentColor: 'amber',
+      bgDim: 0.15,
+      accentColor: 'emerald',
     };
     setTheme(defaultTheme);
     try {
@@ -376,19 +380,17 @@ export const RideHornDashboard: React.FC = () => {
     }
   };
 
-  // Trigger Horn Start
-  const triggerHonkStart = (isFromRemote: boolean = false) => {
-    if (pocketLock && !isFromRemote) {
-      setLockedPadNotice(true);
-      setTimeout(() => setLockedPadNotice(false), 2200);
-      if (hapticsEnabled && 'vibrate' in navigator) {
-        try {
-          navigator.vibrate(30);
-        } catch {}
-      }
-      return;
+  // Screen orientation lock (force vertical portrait)
+  useEffect(() => {
+    if (typeof window !== 'undefined' && 'screen' in window && 'orientation' in window.screen) {
+      try {
+        (window.screen.orientation as any).lock?.('portrait').catch(() => {});
+      } catch {}
     }
+  }, []);
 
+  // Trigger Horn Start (activated directly by the horn button even when lockpad is on)
+  const triggerHonkStart = (isFromRemote: boolean = false) => {
     if (isHoldingRef.current) return;
     isHoldingRef.current = true;
     setIsHonking(true);
@@ -400,17 +402,17 @@ export const RideHornDashboard: React.FC = () => {
       audioEngine.startSound('', false, volume);
     }
 
-    // Physical Vibration Haptic Pulse
+    // Physical Subtle Vibration Haptic Pulse (tactile feel for children and riders)
     if (hapticsEnabled && 'vibrate' in navigator) {
       try {
-        navigator.vibrate([60, 30, 80]);
+        navigator.vibrate([40, 25, 55]);
 
         if (hapticIntervalRef.current) {
           window.clearInterval(hapticIntervalRef.current);
         }
         hapticIntervalRef.current = window.setInterval(() => {
           if (isHoldingRef.current && 'vibrate' in navigator) {
-            navigator.vibrate(40);
+            navigator.vibrate(30);
           }
         }, 180);
       } catch {
@@ -431,7 +433,7 @@ export const RideHornDashboard: React.FC = () => {
 
     if (hapticsEnabled && 'vibrate' in navigator) {
       try {
-        navigator.vibrate(25);
+        navigator.vibrate(20);
       } catch {
         // ignore
       }
@@ -449,28 +451,28 @@ export const RideHornDashboard: React.FC = () => {
     setTimeout(triggerHonkEnd, 450);
   };
 
-  // Accent gradient classes
+  // Accent gradient classes for clean modern look
   const getAccentGradient = () => {
     switch (theme.accentColor) {
       case 'cyan':
-        return 'from-cyan-200 via-sky-300 to-indigo-300';
+        return 'from-sky-500 to-cyan-500 text-white';
       case 'rose':
-        return 'from-rose-300 via-pink-200 to-amber-200';
-      case 'emerald':
-        return 'from-emerald-300 via-teal-200 to-cyan-200';
+        return 'from-rose-500 to-pink-500 text-white';
       case 'violet':
-        return 'from-purple-300 via-indigo-200 to-pink-200';
+        return 'from-purple-600 to-indigo-600 text-white';
       case 'amber':
+        return 'from-amber-500 to-orange-500 text-white';
+      case 'emerald':
       default:
-        return 'from-amber-200 via-rose-200 to-indigo-200';
+        return 'from-emerald-600 to-teal-500 text-white';
     }
   };
 
   return (
     <div
-      className="relative w-full h-[100dvh] max-h-[100dvh] flex flex-col justify-between overflow-hidden text-white select-none transition-colors duration-300 pt-[max(env(safe-area-inset-top),6px)] pb-[max(env(safe-area-inset-bottom),8px)]"
+      className="relative w-full h-[100dvh] max-h-[100dvh] flex flex-col justify-between overflow-hidden text-slate-900 select-none transition-colors duration-300 pt-[max(env(safe-area-inset-top),6px)] pb-[max(env(safe-area-inset-bottom),8px)]"
       style={{
-        backgroundColor: theme.bgColor || '#131622',
+        backgroundColor: theme.bgColor || '#f1f5f9',
       }}
     >
       {/* Night Flash Fullscreen White Strobe */}
@@ -496,56 +498,57 @@ export const RideHornDashboard: React.FC = () => {
       />
 
       {/* =========================================================================
-          TOP BUBBLE
-          - Standard Android APK Squircle Application Logo
-          - GyroRyder title
-          - Navigation Tab Switcher: [Klaxon] [Vitesse EUC]
+          TOP BUBBLE (Clean modern professional style matching thiscolors.png)
+          - Bigger Cartoon Rider Logo (from logo.png, no EUC overlay)
+          - GyroRyder Title
+          - Clean Tab Switcher: [Klaxon] [Vitesse]
           - Single Settings Gear button
           ========================================================================= */}
-      <header className="relative z-10 shrink-0 mx-3 sm:mx-6 mt-1.5 sm:mt-2 px-3 sm:px-4 py-2 bg-slate-900/80 backdrop-blur-xl border border-white/15 rounded-3xl shadow-xl flex items-center justify-between text-white gap-2">
-        {/* Left: Standard Android APK Squircle Logo & GyroRyder Title */}
-        <div className="flex items-center gap-2.5 select-none pointer-events-none shrink-0">
-          <div className="relative w-10 h-10 sm:w-11 sm:h-11 rounded-[22%] overflow-hidden bg-slate-950 shadow-md border border-white/25 shrink-0 ring-1 ring-black/50">
+      <header className="relative z-10 shrink-0 mx-3 sm:mx-6 mt-1.5 sm:mt-2 px-3 sm:px-4 py-2 bg-white/95 backdrop-blur-xl border border-slate-200/90 rounded-2xl shadow-sm flex items-center justify-between text-slate-900 gap-2">
+        {/* Left: Bigger Android APK Squircle Logo & GyroRyder Title */}
+        <div className="flex items-center gap-2.5 select-none shrink-0">
+          <div className="relative w-12 h-12 sm:w-14 sm:h-14 rounded-2xl overflow-hidden bg-white shadow-sm border border-slate-200/80 shrink-0">
             <img
-              src="/src/assets/images/euc_cartoon_rider_1792785164861.jpg"
-              alt="GyroRyder App Icon"
-              className="w-full h-full object-cover"
+              src="/logo.png"
+              alt="GyroRyder Logo"
+              className="w-full h-full object-contain p-1"
             />
-            <div className="absolute inset-0 bg-gradient-to-tr from-black/20 via-transparent to-white/25 pointer-events-none" />
-            <span className="absolute bottom-0 inset-x-0 bg-black/75 text-amber-300 text-[6.5px] font-black text-center py-0.2 tracking-wider">
-              EUC
-            </span>
           </div>
 
-          <h1 className="text-lg sm:text-xl font-black tracking-tight text-white leading-tight font-sans hidden xs:inline">
-            GyroRyder
-          </h1>
+          <div className="flex flex-col">
+            <h1 className="text-lg sm:text-xl font-black tracking-tight text-slate-900 leading-none">
+              GyroRyder
+            </h1>
+            <span className="text-[10px] font-semibold text-slate-500 hidden xs:inline mt-0.5">
+              Benoît Dumont
+            </span>
+          </div>
         </div>
 
-        {/* Center: Sleek Tab Switcher [ 📣 Klaxon ] [ ⚡ Vitesse EUC ] */}
-        <div className="flex items-center p-1 bg-black/40 border border-white/15 rounded-2xl shadow-inner">
+        {/* Center: Sleek Tab Switcher [ 📣 Klaxon ] [ ⚡ Vitesse ] (No EUC text) */}
+        <div className="flex items-center p-1 bg-slate-100 border border-slate-200/80 rounded-xl shadow-inner">
           <button
             onClick={() => setActiveTab('horn')}
-            className={`px-3 py-1 rounded-xl text-xs font-black transition-all flex items-center gap-1.5 cursor-pointer ${
+            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
               activeTab === 'horn'
-                ? 'bg-gradient-to-r from-amber-200 to-rose-200 text-slate-950 shadow-md'
-                : 'text-slate-300 hover:text-white'
+                ? 'bg-emerald-600 text-white shadow-sm'
+                : 'text-slate-600 hover:text-slate-900'
             }`}
           >
             <span>📣</span>
-            <span>Klaxon</span>
+            <span>{t('tab_horn')}</span>
           </button>
 
           <button
             onClick={() => setActiveTab('speedometer')}
-            className={`px-3 py-1 rounded-xl text-xs font-black transition-all flex items-center gap-1.5 cursor-pointer ${
+            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
               activeTab === 'speedometer'
-                ? 'bg-gradient-to-r from-cyan-200 via-sky-300 to-indigo-200 text-slate-950 shadow-md'
-                : 'text-slate-300 hover:text-white'
+                ? 'bg-emerald-600 text-white shadow-sm'
+                : 'text-slate-600 hover:text-slate-900'
             }`}
           >
             <span>⚡</span>
-            <span>Vitesse EUC</span>
+            <span>{t('tab_speed')}</span>
           </button>
         </div>
 
@@ -553,11 +556,11 @@ export const RideHornDashboard: React.FC = () => {
         <div className="flex items-center shrink-0">
           <button
             onClick={() => setIsSettingsOpen(true)}
-            className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-gradient-to-tr from-purple-200 to-amber-200 hover:brightness-105 text-slate-950 flex items-center justify-center shadow-md active:scale-90 transition-transform cursor-pointer"
+            className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200/80 text-slate-700 flex items-center justify-center shadow-sm active:scale-95 transition-all cursor-pointer"
             title={t('settings_title')}
             aria-label={t('settings_title')}
           >
-            <Settings className="w-4.5 h-4.5 sm:w-5 sm:h-5 text-slate-950" />
+            <Settings className="w-4.5 h-4.5 sm:w-5 sm:h-5 text-slate-700" />
           </button>
         </div>
       </header>
@@ -565,34 +568,32 @@ export const RideHornDashboard: React.FC = () => {
       {/* =========================================================================
           MAIN CENTER STAGE: DEPENDING ON ACTIVE TAB
           ========================================================================= */}
-      <main className="relative z-10 flex-1 flex flex-col items-center justify-center px-3 sm:px-4 py-1 my-auto select-none overflow-y-auto overflow-x-hidden space-y-2.5">
+      <main className="relative z-10 flex-1 flex flex-col items-center justify-center px-3 sm:px-4 py-1 my-auto select-none overflow-y-auto overflow-x-hidden space-y-3">
         {activeTab === 'horn' ? (
           /* TAB 1: KLAXON (HORN) VIEW */
           <>
-            {/* Pocket Lock Notice Banner */}
-            {lockedPadNotice && (
-              <div className="bg-rose-500/90 text-white text-xs font-bold py-1.5 px-4 rounded-2xl text-center shadow-lg animate-bounce max-w-sm">
-                🔒 {t('pad_is_locked_hint')}
-              </div>
-            )}
-
-            {/* Action Sparkle */}
-            {isHonking && (
+            {/* Status Sparkle Banner */}
+            {isHonking ? (
               <div
                 key={sparkleKey}
-                className="bg-gradient-to-r from-amber-200 to-rose-200 text-slate-900 font-black text-xs px-3.5 py-1 rounded-full shadow-md animate-bounce pointer-events-none"
+                className="bg-emerald-600 text-white font-black text-xs px-4 py-1 rounded-full shadow-md animate-bounce pointer-events-none"
               >
                 ✨ {t('blasting')}
               </div>
-            )}
+            ) : pocketLock ? (
+              <div className="bg-amber-500/15 border border-amber-500/30 text-amber-800 text-[11px] font-bold py-1 px-3.5 rounded-full flex items-center gap-1.5">
+                <Lock className="w-3 h-3 text-amber-600" />
+                <span>{t('pocket_lock_label')} {t('active_status')} — {t('sound_horn')}</span>
+              </div>
+            ) : null}
 
-            {/* Giant Circular Horn Pad */}
-            <div className="relative flex items-center justify-center select-none">
+            {/* Giant Circular Horn Pad (Clean professional aesthetic) */}
+            <div className="relative flex items-center justify-center select-none py-2">
               {/* Animated Waves when Blasting */}
               {isHonking && (
                 <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                  <div className="w-[min(65vw,250px)] h-[min(65vw,250px)] rounded-full border-4 border-amber-300/60 animate-ping" />
-                  <div className="w-[min(80vw,300px)] h-[min(80vw,300px)] rounded-full border-2 border-rose-300/50 animate-ping delay-75" />
+                  <div className="w-[min(68vw,260px)] h-[min(68vw,260px)] rounded-full border-4 border-emerald-400/50 animate-ping" />
+                  <div className="w-[min(82vw,310px)] h-[min(82vw,310px)] rounded-full border-2 border-teal-400/40 animate-ping delay-75" />
                 </div>
               )}
 
@@ -617,26 +618,24 @@ export const RideHornDashboard: React.FC = () => {
                   triggerHonkEnd();
                 }}
                 onTouchCancel={triggerHonkEnd}
-                className={`relative w-[min(54vw,215px)] h-[min(54vw,215px)] rounded-full flex flex-col items-center justify-center transition-all cursor-pointer select-none border-4 border-white/60 shadow-[0_12px_45px_rgba(253,186,116,0.35)] active:scale-95 ${
+                className={`relative w-[min(54vw,220px)] h-[min(54vw,220px)] rounded-full flex flex-col items-center justify-center transition-all cursor-pointer select-none border-4 border-white shadow-[0_14px_40px_-10px_rgba(16,185,129,0.35)] active:scale-95 ${
                   isHonking
-                    ? 'scale-95 bg-gradient-to-tr from-rose-300 via-amber-200 to-pink-200 ring-8 ring-amber-300/40 text-rose-950 shadow-2xl'
-                    : pocketLock
-                    ? 'bg-slate-800 text-slate-400 border-white/20'
-                    : `bg-gradient-to-tr ${getAccentGradient()} text-slate-900 hover:brightness-105`
+                    ? 'scale-95 bg-gradient-to-tr from-emerald-500 to-teal-400 ring-8 ring-emerald-300/50 text-white shadow-xl'
+                    : `bg-gradient-to-tr ${getAccentGradient()} hover:brightness-105`
                 }`}
               >
-                <div className="absolute inset-3 rounded-full border-2 border-white/40 pointer-events-none" />
+                <div className="absolute inset-3 rounded-full border-2 border-white/30 pointer-events-none" />
 
                 <div className="text-5xl sm:text-6xl mb-1 drop-shadow-sm">
-                  {pocketLock ? '🔒' : isHonking ? '✨' : '📣'}
+                  {isHonking ? '✨' : '📣'}
                 </div>
 
-                <span className="text-xl sm:text-2xl font-black tracking-wide uppercase text-slate-900 text-center px-3 leading-tight">
-                  {pocketLock ? t('locked_badge') : isHonking ? t('blasting') : t('sound_horn')}
+                <span className="text-xl sm:text-2xl font-black tracking-wide uppercase text-white text-center px-3 leading-tight drop-shadow-sm">
+                  {isHonking ? t('blasting') : t('sound_horn')}
                 </span>
 
-                <span className="text-[10px] font-bold bg-white/80 backdrop-blur-sm text-slate-900 px-3 py-0.5 rounded-full mt-1 border border-white/50 shadow-sm">
-                  {pocketLock ? t('pad_is_locked_hint') : t('press_pad_hint')}
+                <span className="text-[10px] font-bold bg-white/90 backdrop-blur-sm text-slate-800 px-3 py-0.5 rounded-full mt-1.5 shadow-sm">
+                  {t('press_pad_hint')}
                 </span>
               </button>
             </div>
@@ -645,24 +644,9 @@ export const RideHornDashboard: React.FC = () => {
             <div className="w-full max-w-lg shrink-0">
               <SoundVisualizer isHonking={isHonking} lang={lang} />
             </div>
-
-            {/* Live Active Interaction Lock Screen Notification Card */}
-            <div className="w-full max-w-lg shrink-0">
-              <LockScreenNotificationCard
-                isHonking={isHonking}
-                onTriggerHonkStart={() => triggerHonkStart(false)}
-                onTriggerHonkEnd={triggerHonkEnd}
-                soundName={activeSound?.name || 'Klaxon Haute Puissance'}
-                pocketLock={pocketLock}
-                onTogglePocketLock={handleTogglePocketLock}
-                nightFlash={nightFlash}
-                onToggleNightFlash={handleToggleNightFlash}
-                lang={lang}
-              />
-            </div>
           </>
         ) : (
-          /* TAB 2: VITESSE EUC (SPEEDOMETER) VIEW */
+          /* TAB 2: VITESSE (SPEEDOMETER) VIEW */
           <div className="w-full h-full flex flex-col justify-center">
             <EucSpeedometer lang={lang} accentColor={theme.accentColor} />
           </div>
@@ -670,15 +654,15 @@ export const RideHornDashboard: React.FC = () => {
       </main>
 
       {/* =========================================================================
-          BOTTOM FOOTER: ELEGANT & REFINED
+          BOTTOM FOOTER: ELEGANT, CLEAN & PROFESSIONAL
           ========================================================================= */}
       <footer className="relative z-10 shrink-0 mx-3 sm:mx-6 mb-1 text-center">
-        <div className="inline-flex items-center justify-center gap-2 px-4 py-1.5 rounded-full bg-slate-900/80 backdrop-blur-md border border-white/15 text-[10px] font-bold text-slate-200 shadow-md flex-wrap sm:flex-nowrap">
-          <span className="text-sky-300 whitespace-nowrap">💙 Fait au Québec pour EUC Rider Benoît Dumont</span>
-          <span className="text-slate-500">•</span>
-          <span className="text-amber-200 whitespace-nowrap">SANS PUB</span>
-          <span className="text-slate-500">•</span>
-          <span className="text-emerald-300 whitespace-nowrap">100% GRATUIT</span>
+        <div className="inline-flex items-center justify-center gap-2 px-4 py-1.5 rounded-full bg-white/90 backdrop-blur-md border border-slate-200 text-[10.5px] font-bold text-slate-600 shadow-sm flex-wrap sm:flex-nowrap">
+          <span className="text-slate-800 whitespace-nowrap">💙 Benoît Dumont</span>
+          <span className="text-slate-300">•</span>
+          <span className="text-emerald-600 whitespace-nowrap">100% GRATUIT</span>
+          <span className="text-slate-300">•</span>
+          <span className="text-slate-500 whitespace-nowrap">SANS PUB</span>
         </div>
       </footer>
 
