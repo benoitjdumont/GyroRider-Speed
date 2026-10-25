@@ -42,8 +42,8 @@ jobs:
           draft: false
           prerelease: false
           files: |
-            release-packages/ridehorn-free-v1.0.0-dist.zip
-            release-packages/ridehorn-free-v1.0.0-dist.tar.gz
+            release-packages/gyroryder-v1.0.0-dist.zip
+            release-packages/gyroryder-v1.0.0-dist.tar.gz
             release-packages/manifest-validation-report.json
             public/manifest.json
         env:

@@ -8,13 +8,17 @@
     "dev": "vite --port=3000 --host=0.0.0.0",
     "build": "vite build",
     "preview": "vite preview",
-    "package:release": "npm run build && node scripts/create-release-package.cjs",
+    "cap:sync": "npx cap sync",
+    "build:android": "npm run build && npx cap sync android",
+    "build:ios": "npm run build && npx cap sync ios",
+    "package:release": "node scripts/create-release-package.cjs",
     "clean": "rm -rf dist server.js release-packages",
     "lint": "tsc --noEmit"
   },
   "dependencies": {
     "@capacitor/android": "^8.5.3",
     "@capacitor/core": "^8.5.3",
+    "@capacitor/ios": "^8.5.3",
     "@google/genai": "^2.4.0",
     "@tailwindcss/vite": "^4.3.3",
     "@vitejs/plugin-react": "^6.1.1",

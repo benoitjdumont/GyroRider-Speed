@@ -5,7 +5,6 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import {
-  X,
   SlidersHorizontal,
   Volume2,
   VolumeX,
@@ -18,7 +17,7 @@ import {
   Palette,
   Globe,
   KeyRound,
-  Sparkles,
+  Check,
 } from 'lucide-react';
 import { AppThemeConfig, UploadedSound } from '../types';
 import { LanguageCode, SUPPORTED_LANGUAGES, translate } from '../utils/i18n';
@@ -54,22 +53,22 @@ interface HornSettingsModalProps {
 }
 
 const CONDENSED_PRESETS = [
-  { id: 'clean', name: 'Clean', bg: '#f1f5f9', accent: 'emerald' },
-  { id: 'midnight', name: 'Minuit', bg: '#131622', accent: 'amber' },
-  { id: 'cyber', name: 'Cyber', bg: '#0b1329', accent: 'cyan' },
-  { id: 'sunset', name: 'Sunset', bg: '#251322', accent: 'rose' },
-  { id: 'forest', name: 'Forêt', bg: '#0f231c', accent: 'emerald' },
-  { id: 'stealth', name: 'Furtif', bg: '#090a0f', accent: 'violet' },
+  { id: 'ciel', name: 'Ciel Pastel', bg: '#e0f2fe', accent: 'cyan' },
+  { id: 'menthe', name: 'Menthe Pastel', bg: '#dcfce7', accent: 'cyan' },
+  { id: 'lavande', name: 'Lavande', bg: '#f3e8ff', accent: 'violet' },
+  { id: 'peche', name: 'Pêche Pastel', bg: '#ffe4e6', accent: 'rose' },
+  { id: 'perle', name: 'Perle Gris', bg: '#f1f5f9', accent: 'cyan' },
+  { id: 'creme', name: 'Crème Soleil', bg: '#fef9c3', accent: 'amber' },
 ];
 
 const CONDENSED_SWATCHES = [
+  '#e0f2fe',
+  '#dcfce7',
+  '#f3e8ff',
+  '#ffe4e6',
   '#f1f5f9',
-  '#131622',
-  '#0b1329',
-  '#251322',
-  '#0f231c',
-  '#1e1b4b',
-  '#090a0f',
+  '#fef9c3',
+  '#ffffff',
 ];
 
 export const HornSettingsModal: React.FC<HornSettingsModalProps> = ({
@@ -160,18 +159,18 @@ export const HornSettingsModal: React.FC<HornSettingsModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-black/75 backdrop-blur-md animate-in fade-in duration-150">
-      {/* Modal Dialog with global theme background support */}
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-150">
+      {/* Modal Dialog with global theme background support & pale bubble cards */}
       <div
-        className="relative w-full max-w-xl backdrop-blur-2xl border border-white/20 rounded-3xl text-white shadow-2xl max-h-[92dvh] flex flex-col overflow-hidden transition-colors duration-300"
+        className="relative w-full max-w-xl border border-slate-200/90 rounded-3xl text-slate-900 shadow-2xl max-h-[92dvh] flex flex-col overflow-hidden transition-colors duration-300"
         style={{
-          backgroundColor: theme.bgColor && theme.bgColor !== '#f1f5f9' ? `${theme.bgColor}f0` : 'rgba(19, 22, 34, 0.96)',
+          backgroundColor: theme.bgColor || '#f1f5f9',
         }}
       >
         {/* Optional Custom User Background Image inside Modal */}
         {theme.bgImageUrl && (
           <div
-            className="absolute inset-0 bg-cover bg-center transition-all duration-300 opacity-20 pointer-events-none"
+            className="absolute inset-0 bg-cover bg-center transition-all duration-300 opacity-15 pointer-events-none"
             style={{ backgroundImage: `url(${theme.bgImageUrl})` }}
           />
         )}
@@ -192,52 +191,49 @@ export const HornSettingsModal: React.FC<HornSettingsModalProps> = ({
           className="hidden"
         />
 
-        {/* Clean Professional Header */}
-        <div className="relative z-10 flex items-center justify-between px-5 py-3.5 bg-white/5 border-b border-white/10 shrink-0">
+        {/* Clean Professional Header (remove10 (X) close button removed cleanly) */}
+        <div className="relative z-10 flex items-center justify-between px-4 sm:px-6 py-3 bg-white/90 backdrop-blur-md border-b border-slate-200/90 shrink-0">
           <div className="flex items-center gap-3">
-            {/* Standard Android APK Application Icon (Squircle shape from /logo.png) */}
-            <div className="relative w-10 h-10 rounded-2xl overflow-hidden bg-white/10 shadow-sm border border-white/20 shrink-0 p-0.5">
+            {/* Standard Android APK Application Icon (Bigger Squircle shape from /logo.png) */}
+            <div className="relative w-14 h-14 sm:w-16 sm:h-16 rounded-2xl overflow-hidden bg-white shadow-md border border-slate-200/90 shrink-0">
               <img
                 src="/logo.png"
                 alt="GyroRyder App Icon"
-                className="w-full h-full object-contain"
+                className="w-full h-full object-cover"
               />
             </div>
 
             <div>
-              <h2 className="text-base font-black text-white tracking-tight leading-tight font-sans">
+              <h2 className="text-base sm:text-lg font-black text-slate-900 tracking-tight leading-tight font-sans">
                 GyroRyder Studio
               </h2>
-              <p className="text-[10.5px] text-slate-300 font-medium">
+              <p className="text-[11px] text-slate-500 font-medium">
                 {t('studio_subtitle')}
               </p>
             </div>
           </div>
 
-          <button
-            onClick={onClose}
-            className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-slate-200 flex items-center justify-center transition-transform active:scale-90 cursor-pointer shadow-sm"
-          >
-            <X className="w-4 h-4" />
-          </button>
+          <div className="text-xs font-bold text-sky-700 bg-sky-50 border border-sky-200 px-3 py-1 rounded-full shadow-sm">
+            ⚙️ Paramètres
+          </div>
         </div>
 
-        {/* Continuous Professional Vertical Flow (All sections one after the other, NO share option) */}
-        <div className="relative z-10 flex-1 overflow-y-auto space-y-4 p-4 text-xs overscroll-contain">
+        {/* Continuous Professional Vertical Flow with Pale Bubbles & Visible Fonts */}
+        <div className="relative z-10 flex-1 overflow-y-auto space-y-3.5 p-3 sm:p-4 text-xs overscroll-contain">
           {/* =========================================================================
-              SECTION 1: TON SON (SHOWS ONLY CHOSEN SOUND, NO HISTORY LIST)
+              SECTION 1: TON SON (PALE BUBBLE CARD WITH DARK READABLE FONTS)
               ========================================================================= */}
-          <div className="p-4 bg-white/5 border border-white/10 rounded-3xl space-y-3 shadow-sm">
+          <div className="p-4 bg-white/95 border border-slate-200/90 rounded-3xl space-y-3 shadow-sm">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <div className="w-7 h-7 rounded-xl bg-purple-300/20 text-purple-300 flex items-center justify-center">
-                  <Music className="w-3.5 h-3.5" />
+                <div className="w-8 h-8 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center shadow-sm">
+                  <Music className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-xs text-white">
+                  <h3 className="font-black text-xs text-slate-900">
                     {t('your_sound')}
                   </h3>
-                  <p className="text-[10px] text-slate-300">
+                  <p className="text-[10.5px] text-slate-500 font-medium">
                     {t('active_horn_sound_title')}
                   </p>
                 </div>
@@ -245,28 +241,28 @@ export const HornSettingsModal: React.FC<HornSettingsModalProps> = ({
 
               <button
                 onClick={() => soundInputRef.current?.click()}
-                className="px-3.5 py-1.5 rounded-full bg-gradient-to-r from-emerald-400 to-teal-400 text-slate-950 text-[10.5px] font-bold flex items-center gap-1.5 shadow-sm active:scale-95 transition-transform cursor-pointer"
+                className="px-3.5 py-1.5 rounded-full bg-sky-500 hover:bg-sky-600 text-white text-[11px] font-bold flex items-center gap-1.5 shadow-sm active:scale-95 transition-transform cursor-pointer"
               >
-                <Plus className="w-3.5 h-3.5 text-slate-950" />
+                <Plus className="w-3.5 h-3.5" />
                 <span>{activeSound ? t('change_sound') : t('choose_sound_file')}</span>
               </button>
             </div>
 
             {/* Single Chosen Sound Card (No History Grid) */}
             {activeSound ? (
-              <div className="p-3 rounded-2xl bg-gradient-to-r from-purple-950/50 to-slate-900 border border-purple-300/40 flex items-center justify-between gap-3 shadow-sm">
+              <div className="p-3 rounded-2xl bg-sky-50/70 border border-sky-200 flex items-center justify-between gap-3 shadow-sm">
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="w-8 h-8 rounded-xl bg-purple-300/20 text-purple-300 flex items-center justify-center shrink-0">
-                    <FileAudio className="w-4 h-4 text-purple-300" />
+                  <div className="w-8 h-8 rounded-xl bg-sky-500 text-white flex items-center justify-center shrink-0 shadow-sm">
+                    <FileAudio className="w-4 h-4" />
                   </div>
                   <div className="min-w-0">
-                    <div className="font-bold text-xs text-white truncate">
+                    <div className="font-bold text-xs text-slate-900 truncate">
                       {activeSound.name}
                     </div>
-                    <div className="text-[10px] text-purple-200/80 font-medium flex items-center gap-2">
+                    <div className="text-[10px] text-slate-600 font-semibold flex items-center gap-2 mt-0.5">
                       <span>{activeSound.loopOnHold ? t('loop_mode_continuous') : t('one_time_mode')}</span>
                       <span>•</span>
-                      <span className="text-emerald-300 font-bold">{t('active_status')}</span>
+                      <span className="text-sky-700 font-bold">{t('active_status')}</span>
                     </div>
                   </div>
                 </div>
@@ -276,8 +272,8 @@ export const HornSettingsModal: React.FC<HornSettingsModalProps> = ({
                     onClick={onToggleLoop}
                     className={`px-2.5 py-1 rounded-xl text-[10px] font-bold flex items-center gap-1 transition-all cursor-pointer ${
                       activeSound.loopOnHold
-                        ? 'bg-purple-300 text-purple-950 font-black'
-                        : 'bg-white/10 text-slate-300 hover:bg-white/15'
+                        ? 'bg-sky-500 text-white font-black shadow-sm'
+                        : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200'
                     }`}
                     title="Activer ou désactiver la boucle"
                   >
@@ -287,7 +283,7 @@ export const HornSettingsModal: React.FC<HornSettingsModalProps> = ({
 
                   <button
                     onClick={onDeleteActiveSound}
-                    className="p-1.5 rounded-xl bg-rose-500/80 hover:bg-rose-500 text-white transition-all cursor-pointer"
+                    className="p-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-600 transition-all cursor-pointer shadow-sm"
                     title={t('delete_sound')}
                   >
                     <Trash2 className="w-3.5 h-3.5" />
@@ -297,12 +293,12 @@ export const HornSettingsModal: React.FC<HornSettingsModalProps> = ({
             ) : (
               <div
                 onClick={() => soundInputRef.current?.click()}
-                className="p-3.5 bg-white/5 border border-dashed border-white/20 rounded-2xl text-center cursor-pointer hover:bg-white/10 transition-colors"
+                className="p-3.5 bg-slate-50 border border-dashed border-slate-300 rounded-2xl text-center cursor-pointer hover:bg-slate-100 transition-colors"
               >
-                <p className="text-xs text-emerald-300 font-bold mb-0.5">
+                <p className="text-xs text-sky-700 font-black mb-0.5">
                   {t('default_horn_active')}
                 </p>
-                <p className="text-[10px] text-slate-300">
+                <p className="text-[10px] text-slate-500 font-medium">
                   {t('tap_to_upload_sound')}
                 </p>
               </div>
@@ -310,30 +306,30 @@ export const HornSettingsModal: React.FC<HornSettingsModalProps> = ({
           </div>
 
           {/* =========================================================================
-              SECTION 2: COMMANDES DE CONDUITE (CONTROLS)
+              SECTION 2: COMMANDES DE CONDUITE (PALE BUBBLES WITH CONTRASTED TEXT)
               ========================================================================= */}
-          <div className="p-4 bg-white/5 border border-white/10 rounded-3xl space-y-3 shadow-sm">
+          <div className="p-4 bg-white/95 border border-slate-200/90 rounded-3xl space-y-3 shadow-sm">
             <div className="flex items-center gap-2">
-              <div className="w-7 h-7 rounded-xl bg-amber-300/20 text-amber-300 flex items-center justify-center">
-                <SlidersHorizontal className="w-3.5 h-3.5" />
+              <div className="w-8 h-8 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center shadow-sm">
+                <SlidersHorizontal className="w-4 h-4" />
               </div>
-              <h3 className="font-bold text-xs text-white">
+              <h3 className="font-black text-xs text-slate-900">
                 {t('controls_title')}
               </h3>
             </div>
 
             {/* Volume Outdoor Boost Slider */}
-            <div className="p-2.5 rounded-2xl bg-white/5 border border-white/10 space-y-1.5">
+            <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
               <div className="flex items-center justify-between text-xs">
-                <div className="flex items-center gap-1.5 font-bold text-slate-200">
+                <div className="flex items-center gap-1.5 font-bold text-slate-800">
                   {volume === 0 ? (
-                    <VolumeX className="w-3.5 h-3.5 text-rose-300" />
+                    <VolumeX className="w-4 h-4 text-rose-500" />
                   ) : (
-                    <Volume2 className="w-3.5 h-3.5 text-amber-300" />
+                    <Volume2 className="w-4 h-4 text-sky-600" />
                   )}
                   <span>{t('volume_gain')}</span>
                 </div>
-                <span className="font-mono font-bold text-amber-200 text-xs bg-white/10 px-2 py-0.5 rounded-full border border-white/15">
+                <span className="font-mono font-bold text-sky-700 text-xs bg-white px-2 py-0.5 rounded-full border border-slate-200 shadow-sm">
                   {Math.round(volume * 100)}%
                 </span>
               </div>
@@ -345,32 +341,32 @@ export const HornSettingsModal: React.FC<HornSettingsModalProps> = ({
                   step="0.05"
                   value={volume}
                   onChange={(e) => onVolumeChange(parseFloat(e.target.value))}
-                  className="flex-1 accent-amber-300 cursor-pointer h-2 bg-white/10 rounded-full"
+                  className="flex-1 accent-sky-500 cursor-pointer h-2 bg-slate-200 rounded-full"
                 />
                 <button
                   onClick={() => onVolumeChange(1.0)}
-                  className="px-2 py-0.5 rounded-full bg-white/10 hover:bg-white/15 text-[9.5px] font-bold text-slate-200 cursor-pointer"
+                  className="px-2.5 py-0.5 rounded-full bg-white hover:bg-slate-100 text-[10px] font-bold text-slate-700 border border-slate-200 shadow-sm cursor-pointer"
                 >
                   100%
                 </button>
                 <button
                   onClick={() => onVolumeChange(2.2)}
-                  className="px-2 py-0.5 rounded-full bg-gradient-to-r from-amber-200 to-rose-200 text-[9.5px] font-bold text-slate-950 cursor-pointer"
+                  className="px-2.5 py-0.5 rounded-full bg-sky-500 hover:bg-sky-600 text-[10px] font-bold text-white shadow-sm cursor-pointer"
                 >
                   MAX
                 </button>
               </div>
             </div>
 
-            {/* Switches */}
+            {/* Switches with Pale Bubble Styling and Dark Visible Fonts */}
             <div className="space-y-1.5">
               {/* Vibration */}
-              <div className="flex items-center justify-between p-2 rounded-2xl bg-white/5 border border-white/10">
+              <div className="flex items-center justify-between p-2.5 rounded-2xl bg-slate-50 border border-slate-200/80">
                 <div className="pr-2">
-                  <div className="font-bold text-xs text-white">
+                  <div className="font-bold text-xs text-slate-900">
                     {t('vibration_label')}
                   </div>
-                  <div className="text-[10px] text-slate-300">
+                  <div className="text-[10px] text-slate-500 font-medium">
                     {t('vibration_desc')}
                   </div>
                 </div>
@@ -378,11 +374,11 @@ export const HornSettingsModal: React.FC<HornSettingsModalProps> = ({
                   type="button"
                   onClick={onToggleHaptics}
                   className={`w-11 h-6 rounded-full p-1 transition-colors cursor-pointer shrink-0 ${
-                    hapticsEnabled ? 'bg-emerald-400' : 'bg-slate-700'
+                    hapticsEnabled ? 'bg-sky-500' : 'bg-slate-300'
                   }`}
                 >
                   <div
-                    className={`w-4 h-4 rounded-full bg-slate-950 transition-transform ${
+                    className={`w-4 h-4 rounded-full bg-white shadow-sm transition-transform ${
                       hapticsEnabled ? 'translate-x-5' : 'translate-x-0'
                     }`}
                   />
@@ -390,12 +386,12 @@ export const HornSettingsModal: React.FC<HornSettingsModalProps> = ({
               </div>
 
               {/* Flash de nuit */}
-              <div className="flex items-center justify-between p-2 rounded-2xl bg-white/5 border border-white/10">
+              <div className="flex items-center justify-between p-2.5 rounded-2xl bg-slate-50 border border-slate-200/80">
                 <div className="pr-2">
-                  <div className="font-bold text-xs text-white">
+                  <div className="font-bold text-xs text-slate-900">
                     {t('night_flash_label')}
                   </div>
-                  <div className="text-[10px] text-slate-300">
+                  <div className="text-[10px] text-slate-500 font-medium">
                     {t('night_flash_desc')}
                   </div>
                 </div>
@@ -403,11 +399,11 @@ export const HornSettingsModal: React.FC<HornSettingsModalProps> = ({
                   type="button"
                   onClick={onToggleNightFlash}
                   className={`w-11 h-6 rounded-full p-1 transition-colors cursor-pointer shrink-0 ${
-                    nightFlash ? 'bg-amber-300' : 'bg-slate-700'
+                    nightFlash ? 'bg-sky-500' : 'bg-slate-300'
                   }`}
                 >
                   <div
-                    className={`w-4 h-4 rounded-full bg-slate-950 transition-transform ${
+                    className={`w-4 h-4 rounded-full bg-white shadow-sm transition-transform ${
                       nightFlash ? 'translate-x-5' : 'translate-x-0'
                     }`}
                   />
@@ -415,12 +411,12 @@ export const HornSettingsModal: React.FC<HornSettingsModalProps> = ({
               </div>
 
               {/* Toutes les touches */}
-              <div className="flex items-center justify-between p-2 rounded-2xl bg-white/5 border border-white/10">
+              <div className="flex items-center justify-between p-2.5 rounded-2xl bg-slate-50 border border-slate-200/80">
                 <div className="pr-2">
-                  <div className="font-bold text-xs text-white">
+                  <div className="font-bold text-xs text-slate-900">
                     {t('all_keys_label')}
                   </div>
-                  <div className="text-[10px] text-slate-300">
+                  <div className="text-[10px] text-slate-500 font-medium">
                     {t('all_keys_desc')}
                   </div>
                 </div>
@@ -428,11 +424,11 @@ export const HornSettingsModal: React.FC<HornSettingsModalProps> = ({
                   type="button"
                   onClick={onToggleAllKeys}
                   className={`w-11 h-6 rounded-full p-1 transition-colors cursor-pointer shrink-0 ${
-                    allKeysMode ? 'bg-amber-300' : 'bg-slate-700'
+                    allKeysMode ? 'bg-sky-500' : 'bg-slate-300'
                   }`}
                 >
                   <div
-                    className={`w-4 h-4 rounded-full bg-slate-950 transition-transform ${
+                    className={`w-4 h-4 rounded-full bg-white shadow-sm transition-transform ${
                       allKeysMode ? 'translate-x-5' : 'translate-x-0'
                     }`}
                   />
@@ -440,12 +436,12 @@ export const HornSettingsModal: React.FC<HornSettingsModalProps> = ({
               </div>
 
               {/* Verrou du pad */}
-              <div className="flex items-center justify-between p-2 rounded-2xl bg-white/5 border border-white/10">
+              <div className="flex items-center justify-between p-2.5 rounded-2xl bg-slate-50 border border-slate-200/80">
                 <div className="pr-2">
-                  <div className="font-bold text-xs text-white">
+                  <div className="font-bold text-xs text-slate-900">
                     {t('pocket_lock_label')}
                   </div>
-                  <div className="text-[10px] text-slate-300">
+                  <div className="text-[10px] text-slate-500 font-medium">
                     {t('pocket_lock_desc')}
                   </div>
                 </div>
@@ -453,11 +449,11 @@ export const HornSettingsModal: React.FC<HornSettingsModalProps> = ({
                   type="button"
                   onClick={onTogglePocketLock}
                   className={`w-11 h-6 rounded-full p-1 transition-colors cursor-pointer shrink-0 ${
-                    pocketLock ? 'bg-emerald-400' : 'bg-slate-700'
+                    pocketLock ? 'bg-sky-500' : 'bg-slate-300'
                   }`}
                 >
                   <div
-                    className={`w-4 h-4 rounded-full bg-slate-950 transition-transform ${
+                    className={`w-4 h-4 rounded-full bg-white shadow-sm transition-transform ${
                       pocketLock ? 'translate-x-5' : 'translate-x-0'
                     }`}
                   />
@@ -465,12 +461,12 @@ export const HornSettingsModal: React.FC<HornSettingsModalProps> = ({
               </div>
 
               {/* Écran allumé */}
-              <div className="flex items-center justify-between p-2 rounded-2xl bg-white/5 border border-white/10">
+              <div className="flex items-center justify-between p-2.5 rounded-2xl bg-slate-50 border border-slate-200/80">
                 <div className="pr-2">
-                  <div className="font-bold text-xs text-white">
+                  <div className="font-bold text-xs text-slate-900">
                     {t('screen_awake_label')}
                   </div>
-                  <div className="text-[10px] text-slate-300">
+                  <div className="text-[10px] text-slate-500 font-medium">
                     {t('screen_awake_desc')}
                   </div>
                 </div>
@@ -478,11 +474,11 @@ export const HornSettingsModal: React.FC<HornSettingsModalProps> = ({
                   type="button"
                   onClick={onToggleWakeLock}
                   className={`w-11 h-6 rounded-full p-1 transition-colors cursor-pointer shrink-0 ${
-                    keepScreenAwake ? 'bg-emerald-400' : 'bg-slate-700'
+                    keepScreenAwake ? 'bg-sky-500' : 'bg-slate-300'
                   }`}
                 >
                   <div
-                    className={`w-4 h-4 rounded-full bg-slate-950 transition-transform ${
+                    className={`w-4 h-4 rounded-full bg-white shadow-sm transition-transform ${
                       keepScreenAwake ? 'translate-x-5' : 'translate-x-0'
                     }`}
                   />
@@ -490,12 +486,12 @@ export const HornSettingsModal: React.FC<HornSettingsModalProps> = ({
               </div>
 
               {/* Secouer pour klaxonner */}
-              <div className="flex items-center justify-between p-2 rounded-2xl bg-white/5 border border-white/10">
+              <div className="flex items-center justify-between p-2.5 rounded-2xl bg-slate-50 border border-slate-200/80">
                 <div className="pr-2">
-                  <div className="font-bold text-xs text-white">
+                  <div className="font-bold text-xs text-slate-900">
                     {t('settings_shake')}
                   </div>
-                  <div className="text-[10px] text-slate-300">
+                  <div className="text-[10px] text-slate-500 font-medium">
                     {t('settings_shake_desc')}
                   </div>
                 </div>
@@ -503,11 +499,11 @@ export const HornSettingsModal: React.FC<HornSettingsModalProps> = ({
                   type="button"
                   onClick={onToggleShake}
                   className={`w-11 h-6 rounded-full p-1 transition-colors cursor-pointer shrink-0 ${
-                    shakeToHonk ? 'bg-amber-300' : 'bg-slate-700'
+                    shakeToHonk ? 'bg-sky-500' : 'bg-slate-300'
                   }`}
                 >
                   <div
-                    className={`w-4 h-4 rounded-full bg-slate-950 transition-transform ${
+                    className={`w-4 h-4 rounded-full bg-white shadow-sm transition-transform ${
                       shakeToHonk ? 'translate-x-5' : 'translate-x-0'
                     }`}
                   />
@@ -518,13 +514,13 @@ export const HornSettingsModal: React.FC<HornSettingsModalProps> = ({
             {/* Live Shake Sensor Indicator */}
             {shakeToHonk && (
               <div
-                className={`p-2 rounded-2xl border text-center transition-all ${
+                className={`p-2.5 rounded-2xl border text-center transition-all ${
                   shakeDetectedLive
-                    ? 'bg-amber-400/30 border-amber-300 text-amber-200 font-black animate-pulse'
-                    : 'bg-white/5 border-white/10 text-slate-400'
+                    ? 'bg-sky-100 border-sky-300 text-sky-800 font-black animate-pulse'
+                    : 'bg-slate-50 border-slate-200 text-slate-500'
                 }`}
               >
-                <div className="text-[10px] font-bold">
+                <div className="text-[10.5px] font-bold">
                   {shakeDetectedLive ? `⚡ ${t('shake_detected')}` : `📱 ${t('shake_idle')}`}
                 </div>
               </div>
@@ -534,27 +530,27 @@ export const HornSettingsModal: React.FC<HornSettingsModalProps> = ({
           {/* =========================================================================
               SECTION 3: BOUTON À DISTANCE (REMOTE SETUP)
               ========================================================================= */}
-          <div className="p-4 bg-white/5 border border-white/10 rounded-3xl space-y-3 shadow-sm">
+          <div className="p-4 bg-white/95 border border-slate-200/90 rounded-3xl space-y-3 shadow-sm">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <div className="w-7 h-7 rounded-xl bg-cyan-300/20 text-cyan-300 flex items-center justify-center">
-                  <Radio className="w-3.5 h-3.5" />
+                <div className="w-8 h-8 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center shadow-sm">
+                  <Radio className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-xs text-white">
+                  <h3 className="font-black text-xs text-slate-900">
                     {t('remote_card_title')}
                   </h3>
-                  <p className="text-[10px] text-slate-300">
+                  <p className="text-[10.5px] text-slate-500 font-medium">
                     {t('remote_card_desc')}
                   </p>
                 </div>
               </div>
 
               <span
-                className={`text-[9.5px] font-bold px-2.5 py-0.5 rounded-full border ${
+                className={`text-[10px] font-bold px-3 py-0.5 rounded-full border shadow-sm ${
                   remoteState.connected
-                    ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/30'
-                    : 'bg-white/10 text-slate-300 border-white/15'
+                    ? 'bg-sky-50 text-sky-700 border-sky-200'
+                    : 'bg-slate-100 text-slate-600 border-slate-200'
                 }`}
               >
                 {remoteState.connected ? t('remote_connected') : t('standby')}
@@ -562,12 +558,12 @@ export const HornSettingsModal: React.FC<HornSettingsModalProps> = ({
             </div>
 
             {/* Key Assignment Card */}
-            <div className="p-3 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-between gap-2">
+            <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-2">
               <div className="min-w-0">
-                <div className="text-[10px] text-slate-400 uppercase font-semibold">
+                <div className="text-[10px] text-slate-500 uppercase font-bold">
                   {t('assigned_key_label')}
                 </div>
-                <div className="font-mono font-bold text-xs text-cyan-300 truncate mt-0.5">
+                <div className="font-mono font-bold text-xs text-sky-700 truncate mt-0.5">
                   {learnedKey
                     ? `Key: "${learnedKey}"`
                     : allKeysMode
@@ -579,20 +575,20 @@ export const HornSettingsModal: React.FC<HornSettingsModalProps> = ({
               <div className="flex items-center gap-1.5 shrink-0">
                 <button
                   onClick={handleStartLearnKey}
-                  className={`px-3 py-1.5 rounded-xl text-[10.5px] font-bold transition-all cursor-pointer ${
+                  className={`px-3 py-1.5 rounded-xl text-[10.5px] font-bold transition-all cursor-pointer shadow-sm ${
                     isLearningKey
-                      ? 'bg-amber-300 text-slate-950 animate-pulse'
-                      : 'bg-white/15 hover:bg-white/20 text-white'
+                      ? 'bg-amber-400 text-slate-950 animate-pulse'
+                      : 'bg-white hover:bg-slate-100 text-slate-800 border border-slate-200'
                   }`}
                 >
-                  <KeyRound className="w-3.5 h-3.5 inline mr-1" />
+                  <KeyRound className="w-3.5 h-3.5 inline mr-1 text-sky-600" />
                   <span>{isLearningKey ? t('press_to_learn') : t('assign_btn')}</span>
                 </button>
 
                 {learnedKey && (
                   <button
                     onClick={handleResetKey}
-                    className="p-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-slate-300 cursor-pointer"
+                    className="p-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-600 cursor-pointer shadow-sm"
                     title={t('reset_key')}
                   >
                     <Trash2 className="w-3.5 h-3.5" />
@@ -601,7 +597,7 @@ export const HornSettingsModal: React.FC<HornSettingsModalProps> = ({
 
                 <button
                   onClick={onTestClicker}
-                  className="px-3 py-1.5 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-black text-[10.5px] transition-transform active:scale-95 cursor-pointer shadow-sm"
+                  className="px-3 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-600 text-white font-black text-[10.5px] transition-transform active:scale-95 cursor-pointer shadow-sm"
                 >
                   {t('test_btn')}
                 </button>
@@ -609,11 +605,11 @@ export const HornSettingsModal: React.FC<HornSettingsModalProps> = ({
             </div>
 
             {/* Quick 3-Step Guide */}
-            <div className="p-2.5 rounded-2xl bg-white/5 border border-white/10 text-[10px] text-slate-300 space-y-1">
-              <p className="font-bold text-amber-200 text-[10.5px]">
+            <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 text-[10px] text-slate-600 space-y-1">
+              <p className="font-bold text-sky-800 text-[10.5px]">
                 ⚡ {t('mounting_guide')}:
               </p>
-              <ol className="list-decimal list-inside space-y-0.5 leading-relaxed pl-1 text-slate-300">
+              <ol className="list-decimal list-inside space-y-0.5 leading-relaxed pl-1 text-slate-600">
                 <li>{t('guide_step_1')}</li>
                 <li>{t('guide_step_2')}</li>
                 <li>{t('guide_step_3')}</li>
@@ -622,57 +618,66 @@ export const HornSettingsModal: React.FC<HornSettingsModalProps> = ({
           </div>
 
           {/* =========================================================================
-              SECTION 4: THÈMES & COULEURS (CONDENSED & GLOBAL)
+              SECTION 4: THÈMES & COULEURS PASTEL (GLOBAL CLAIR & PASTEL)
               ========================================================================= */}
-          <div className="p-3.5 bg-white/5 border border-white/10 rounded-3xl space-y-2.5 shadow-sm">
+          <div className="p-4 bg-white/95 border border-slate-200/90 rounded-3xl space-y-3 shadow-sm">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <div className="w-7 h-7 rounded-xl bg-rose-300/20 text-rose-300 flex items-center justify-center">
-                  <Palette className="w-3.5 h-3.5" />
+                <div className="w-8 h-8 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center shadow-sm">
+                  <Palette className="w-4 h-4" />
                 </div>
-                <h3 className="font-bold text-xs text-white">
-                  {t('section_theme')}
-                </h3>
+                <div>
+                  <h3 className="font-black text-xs text-slate-900">
+                    {t('section_theme')} (Clair & Pastel)
+                  </h3>
+                  <p className="text-[10px] text-slate-500">
+                    S'applique à toutes les fenêtres de l'application
+                  </p>
+                </div>
               </div>
 
               <button
                 onClick={onResetTheme}
-                className="text-[10px] text-slate-400 hover:text-slate-200 underline cursor-pointer"
+                className="text-[10.5px] text-sky-700 font-bold hover:underline cursor-pointer"
               >
                 {t('reset_key')}
               </button>
             </div>
 
-            {/* Condensed Theme Presets Row */}
-            <div className="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
+            {/* Pastel Presets Grid */}
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
               {CONDENSED_PRESETS.map((p) => {
-                const isSelected = theme.bgColor === p.bg && theme.accentColor === p.accent;
+                const isSelected = theme.bgColor === p.bg;
                 return (
                   <button
                     key={p.id}
                     onClick={() => onUpdateTheme({ bgColor: p.bg, accentColor: p.accent as any })}
-                    className={`py-1.5 px-1 rounded-xl text-center border text-[10px] font-bold transition-transform active:scale-95 cursor-pointer truncate ${
+                    style={{ backgroundColor: p.bg }}
+                    className={`py-2 px-2.5 rounded-2xl text-left border flex items-center justify-between text-xs font-bold transition-all active:scale-95 cursor-pointer shadow-sm ${
                       isSelected
-                        ? 'border-emerald-300 bg-white/15 text-white ring-1 ring-emerald-300'
-                        : 'border-white/10 bg-white/5 text-slate-300 hover:bg-white/10'
+                        ? 'border-sky-500 ring-2 ring-sky-400 text-slate-900'
+                        : 'border-slate-200/90 text-slate-700 hover:border-slate-300'
                     }`}
                   >
-                    {p.name}
+                    <span className="truncate">{p.name}</span>
+                    {isSelected && <Check className="w-3.5 h-3.5 text-sky-600 shrink-0 ml-1" />}
                   </button>
                 );
               })}
             </div>
 
-            {/* Condensed Swatches & Accent selection strip */}
-            <div className="flex items-center justify-between gap-2 pt-1 border-t border-white/10">
-              <div className="flex items-center gap-1.5">
+            {/* Pastel Swatches & Wallpaper Button */}
+            <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+              <div className="flex items-center gap-2">
                 {CONDENSED_SWATCHES.map((hex) => (
                   <button
                     key={hex}
                     onClick={() => onUpdateTheme({ bgColor: hex })}
                     style={{ backgroundColor: hex }}
-                    className={`w-5 h-5 rounded-full border transition-transform cursor-pointer ${
-                      theme.bgColor === hex ? 'border-emerald-300 scale-110 ring-2 ring-white/50' : 'border-white/20'
+                    className={`w-6 h-6 rounded-full border transition-transform cursor-pointer shadow-sm ${
+                      theme.bgColor === hex
+                        ? 'border-sky-500 scale-110 ring-2 ring-sky-300'
+                        : 'border-slate-300'
                     }`}
                   />
                 ))}
@@ -680,24 +685,29 @@ export const HornSettingsModal: React.FC<HornSettingsModalProps> = ({
 
               <button
                 onClick={() => wallpaperInputRef.current?.click()}
-                className="px-2.5 py-1 rounded-xl bg-white/10 hover:bg-white/15 text-[10px] font-bold text-slate-200 border border-white/10 active:scale-95 transition-transform cursor-pointer"
+                className="px-3 py-1 rounded-xl bg-white hover:bg-slate-50 text-[10.5px] font-bold text-slate-700 border border-slate-200 active:scale-95 transition-transform cursor-pointer shadow-sm"
               >
-                + Photo fond
+                + Photo de fond
               </button>
             </div>
           </div>
 
           {/* =========================================================================
-              SECTION 5: LANGUE (COMPACT GRID)
+              SECTION 5: LANGUE (MULTILINGUE AVEC BULLES PÂLES & FONTS VISIBLES)
               ========================================================================= */}
-          <div className="p-3.5 bg-white/5 border border-white/10 rounded-3xl space-y-2 shadow-sm">
+          <div className="p-4 bg-white/95 border border-slate-200/90 rounded-3xl space-y-2.5 shadow-sm">
             <div className="flex items-center gap-2">
-              <div className="w-7 h-7 rounded-xl bg-emerald-300/20 text-emerald-300 flex items-center justify-center">
-                <Globe className="w-3.5 h-3.5" />
+              <div className="w-8 h-8 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center shadow-sm">
+                <Globe className="w-4 h-4" />
               </div>
-              <h3 className="font-bold text-xs text-white">
-                {t('section_language')}
-              </h3>
+              <div>
+                <h3 className="font-black text-xs text-slate-900">
+                  {t('section_language')}
+                </h3>
+                <p className="text-[10px] text-slate-500">
+                  Traduction instantanée de tous les menus
+                </p>
+              </div>
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5">
@@ -707,10 +717,10 @@ export const HornSettingsModal: React.FC<HornSettingsModalProps> = ({
                   <button
                     key={item.code}
                     onClick={() => onSelectLang(item.code)}
-                    className={`py-1.5 px-2 rounded-xl text-left border flex items-center gap-1.5 text-[10.5px] font-bold transition-all cursor-pointer ${
+                    className={`py-1.5 px-2.5 rounded-xl text-left border flex items-center gap-1.5 text-[11px] font-bold transition-all cursor-pointer ${
                       isSelected
-                        ? 'border-emerald-300 bg-emerald-400/20 text-emerald-200 shadow-sm'
-                        : 'border-white/10 bg-white/5 text-slate-300 hover:bg-white/10'
+                        ? 'border-sky-500 bg-sky-50 text-sky-900 shadow-sm ring-1 ring-sky-400'
+                        : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
                     }`}
                   >
                     <span>{item.flag}</span>
@@ -722,12 +732,12 @@ export const HornSettingsModal: React.FC<HornSettingsModalProps> = ({
           </div>
 
           {/* =========================================================================
-              SECTION 6: À PROPOS & CRÉDITS (BENOÎT DUMONT PROMINENTLY HONORED INSIDE BUBBLE)
+              SECTION 6: À PROPOS & CRÉDITS (PALE BUBBLE, BENOÎT DUMONT, NO AI MENTION)
               ========================================================================= */}
-          <div className="p-4 bg-gradient-to-br from-slate-900 via-slate-950 to-black border border-white/15 rounded-3xl space-y-3.5 shadow-md">
+          <div className="p-4 bg-white/95 border border-slate-200/90 rounded-3xl space-y-3.5 shadow-sm">
             {/* Top Logo and App title */}
             <div className="flex items-center gap-3">
-              <div className="relative w-11 h-11 rounded-2xl overflow-hidden bg-white/10 shadow-sm border border-white/20 p-1 shrink-0">
+              <div className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden bg-[#FBF3E4] shadow-sm border border-amber-200/80 shrink-0 flex items-center justify-center">
                 <img
                   src="/logo.png"
                   alt="GyroRyder Logo"
@@ -736,62 +746,59 @@ export const HornSettingsModal: React.FC<HornSettingsModalProps> = ({
               </div>
 
               <div>
-                <h3 className="font-black text-sm text-white tracking-wide">
+                <h3 className="font-black text-sm sm:text-base text-slate-900 tracking-wide">
                   GyroRyder
                 </h3>
-                <p className="text-[10.5px] text-slate-300 font-medium">
+                <p className="text-[11px] text-slate-500 font-semibold">
                   {t('app_subtitle')}
                 </p>
               </div>
             </div>
 
-            {/* Dedicated Benoît Dumont card placed comfortably lower inside the bubble */}
-            <div className="p-3.5 rounded-2xl bg-white/5 border border-white/10 flex flex-col items-center text-center space-y-1">
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-400/20 border border-emerald-400/40 text-emerald-200 text-[10px] font-bold">
+            {/* Dedicated Benoît Dumont card placed inside pale bubble with visible dark fonts */}
+            <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 flex flex-col items-center text-center space-y-1">
+              <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-sky-100 border border-sky-200 text-sky-800 text-[10px] font-extrabold shadow-sm">
                 <span>⚜️ Québec</span>
                 <span>•</span>
                 <span>{t('rider_credit_badge')}</span>
               </div>
-              <div className="text-sm font-black text-white mt-1">
+              <div className="text-base font-black text-slate-900 mt-1">
                 Benoît Dumont
               </div>
-              <p className="text-[10.5px] text-slate-300 font-medium max-w-sm leading-relaxed px-1">
+              <p className="text-[11px] text-slate-600 font-medium max-w-sm leading-relaxed px-1">
                 {t('rider_credit_sub')}
               </p>
             </div>
 
             {/* Detailed Description */}
-            <div className="p-3 rounded-2xl bg-white/5 border border-white/10 text-[10.5px] text-slate-200 leading-relaxed font-medium space-y-1">
+            <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 text-[11px] text-slate-700 leading-relaxed font-medium space-y-1">
               <p>{t('app_description_detailed')}</p>
-              <p className="text-slate-400 text-[10px]">{t('app_vision_note')}</p>
+              <p className="text-slate-500 text-[10px]">{t('app_vision_note')}</p>
             </div>
 
-            {/* Feature Badges */}
-            <div className="flex flex-wrap items-center justify-center gap-1.5 text-[9px] font-bold text-slate-300 pt-0.5">
-              <span className="bg-white/10 border border-white/10 px-2 py-0.5 rounded-full">
+            {/* Feature Badges (remove9: AVEC L'AIDE DE L'IA is completely removed) */}
+            <div className="flex flex-wrap items-center justify-center gap-1.5 text-[9.5px] font-black text-slate-700 pt-0.5">
+              <span className="bg-slate-100 border border-slate-200 px-2.5 py-0.5 rounded-full shadow-sm">
                 SANS PUBLICITÉ
               </span>
-              <span className="bg-white/10 border border-white/10 px-2 py-0.5 rounded-full">
+              <span className="bg-slate-100 border border-slate-200 px-2.5 py-0.5 rounded-full shadow-sm">
                 SANS COMPTE
               </span>
-              <span className="bg-white/10 border border-white/10 px-2 py-0.5 rounded-full">
+              <span className="bg-sky-50 border border-sky-200 text-sky-800 px-2.5 py-0.5 rounded-full shadow-sm">
                 100% GRATUIT
-              </span>
-              <span className="bg-white/10 border border-white/10 px-2 py-0.5 rounded-full text-emerald-300">
-                AVEC L'AIDE DE L'IA
               </span>
             </div>
           </div>
         </div>
 
-        {/* Modal Footer */}
-        <div className="relative z-10 px-5 py-3 bg-white/5 border-t border-white/10 flex items-center justify-between shrink-0">
-          <span className="text-[10px] text-slate-400 font-medium">
-            GyroRyder v1.0 • <span className="text-slate-300 font-semibold">Benoît Dumont</span>
+        {/* Modal Footer with Single Clean "Terminé" Button */}
+        <div className="relative z-10 px-4 sm:px-6 py-3 bg-white/90 backdrop-blur-md border-t border-slate-200/90 flex items-center justify-between shrink-0">
+          <span className="text-[10.5px] text-slate-500 font-semibold">
+            GyroRyder v1.0 • <span className="text-slate-800 font-bold">Benoît Dumont</span>
           </span>
           <button
             onClick={onClose}
-            className="px-4 py-1.5 rounded-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition-transform active:scale-95 cursor-pointer shadow-sm"
+            className="px-6 py-2 rounded-full bg-sky-500 hover:bg-sky-600 text-white font-bold text-xs shadow-md active:scale-95 transition-all cursor-pointer"
           >
             {t('done')}
           </button>

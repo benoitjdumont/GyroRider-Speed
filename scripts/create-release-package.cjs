@@ -11,15 +11,13 @@ const rootDir = path.resolve(__dirname, '..');
 const distDir = path.join(rootDir, 'dist');
 const releaseDir = path.join(rootDir, 'release-packages');
 const version = '1.0.0';
-const packageName = 'ridehorn-free';
+const packageName = 'gyroryder';
 
 console.log(`🚀 Packaging GitHub Release for ${packageName} v${version}...`);
 
 // Ensure dist directory exists
-if (!fs.existsSync(distDir)) {
-  console.log('📦 dist/ not found. Running npm run build...');
-  execSync('npm run build', { stdio: 'inherit', cwd: rootDir });
-}
+console.log('📦 Building web application...');
+execSync('npm run build', { stdio: 'inherit', cwd: rootDir });
 
 // Sync native Android assets
 if (fs.existsSync(path.join(rootDir, 'android'))) {
@@ -27,7 +25,17 @@ if (fs.existsSync(path.join(rootDir, 'android'))) {
   try {
     execSync('npx cap sync android', { stdio: 'inherit', cwd: rootDir });
   } catch (err) {
-    console.warn('Capacitor sync warning:', err.message);
+    console.warn('Capacitor Android sync warning:', err.message);
+  }
+}
+
+// Sync native iOS / Mac Catalyst assets
+if (fs.existsSync(path.join(rootDir, 'ios'))) {
+  console.log('🍎 Syncing web bundle to native iOS/macOS Capacitor project...');
+  try {
+    execSync('npx cap sync ios', { stdio: 'inherit', cwd: rootDir });
+  } catch (err) {
+    console.warn('Capacitor iOS sync warning:', err.message);
   }
 }
 
@@ -36,7 +44,7 @@ if (!fs.existsSync(releaseDir)) {
   fs.mkdirSync(releaseDir, { recursive: true });
 }
 
-// 1. Create Distribution Archive (ridehorn-free-v1.0.0-dist.zip and .tar.gz)
+// 1. Create Distribution Archive (gyroryder-v1.0.0-dist.zip and .tar.gz)
 const distZipPath = path.join(releaseDir, `${packageName}-v${version}-dist.zip`);
 const distTarPath = path.join(releaseDir, `${packageName}-v${version}-dist.tar.gz`);
 
@@ -81,69 +89,71 @@ fs.writeFileSync(
   'utf8'
 );
 
-// 3. Generate GitHub Release Notes Markdown
-const releaseNotes = `# Release v${version} - RideHorn Free 📣🚲⚡
+// 3. Generate Professional GitHub Release Notes Markdown
+const releaseNotes = `# GyroRyder v${version} ⚡📣🚲
 
-**RideHorn** is a 100% free, installable Progressive Web App (PWA) and sound companion engineered for **Electric Unicycles (EUC)**, **E-Bikes**, **Scooters**, and riders of all ages!
-
----
-
-## 🌟 Key Highlights & Features in v${version}
-
-- 🔊 **Custom Sound Arsenal Only:** Upload any sound file (MP3, WAV, OGG, M4A, FLAC) with one-shot and loop-on-hold playback. No built-in presets—your ride, your sounds!
-- 🎛️ **Live Audio Visualizer:** High-performance 60fps \`<canvas>\` spectrum analyzer connected to the Web Audio \`AnalyserNode\` with dynamic frequency amplitude bars and oscilloscope waveforms.
-- 📡 **Bluetooth Handlebar Remote Integration:** Connect any standard BLE clicker, media button, or camera remote hands-free to blast your horn without taking your hands off the handlebars.
-- 📳 **Haptic Vibration Feedback:** Immediate physical feedback pulse \`[60ms, 30ms, 80ms]\` upon activation, followed by rhythmic haptic pulses while holding down.
-- 🎨 **Pastel & Rounded Visual Style:** Soft pastel color palette (pastel buttercup, lavender, powder blue, soft mint, and coral) with pill-like rounded controls.
-- 📱 **Adaptive Viewport Scaling:** Automatically scales to fit any phone screen size (iPhone SE, compact Android, or large displays) without scrollbars.
-- 🌍 **100% Multilingual Worldwide:** Fully localized in 10 world languages (English, Français, Español, Deutsch, 中文, 日本語, Português, Italiano, Русский, العربية).
-- 📲 **Complete Web App Manifest & Offline PWA:** Spec-compliant manifest with maskable icons, shortcuts, screenshots, and Service Worker offline caching.
-- 🔊 **External Speaker Stream:** Routes loud blasts to your bike or wheel external Bluetooth speaker.
-- 🛡️ **100% Free & Kid-Safe:** Zero ads, zero tracking, zero telemetries.
+**GyroRyder** is a high-performance, 100% free digital horn and real-time GPS speedometer engineered for **Electric Unicycles (EUC)**, **E-Bikes**, **Electric Scooters**, and riders worldwide. Designed & built by **Benoît Dumont**.
 
 ---
 
-## 📦 Release Assets
+## 🌟 Highlights & Features in v${version}
 
-| Asset File | Description | Target Use |
-| :--- | :--- | :--- |
-| \`${packageName}-v${version}-dist.zip\` | Complete production build bundle | GitHub Release / Static Web Hosting / Netlify / Vercel |
-| \`${packageName}-v${version}-dist.tar.gz\` | Compressed UNIX tarball | Linux servers / Docker / Cloud Run |
-| \`manifest-validation-report.json\` | PWA Manifest validation report | Audit and verification |
-
----
-
-## 🚀 How to Run or Deploy
-
-### Option A: Open Hosted Live Web App
-Open the app in any browser (Chrome, Safari, Edge, Firefox) on your mobile phone or desktop:
-\`\`\`
-https://ais-pre-xkfcw6m7dax6d3fitby4aa-333101672508.us-east1.run.app
-\`\`\`
-Tap the browser **"Install"** or **"Add to Home Screen"** button to install RideHorn natively.
-
-### Option B: Deploy from the Release Bundle
-1. Download \`${packageName}-v${version}-dist.zip\`.
-2. Extract the files and serve with any HTTP server:
-\`\`\`bash
-unzip ${packageName}-v${version}-dist.zip -d dist
-npx serve dist -l 3000
-\`\`\`
-
-### Option C: Build from Source
-\`\`\`bash
-git clone https://github.com/bigbadbenqc/ridehorn.git
-cd ridehorn
-npm install
-npm run build
-npm run preview
-\`\`\`
+- 🔊 **Custom Sound Engine:** Upload any audio file (MP3, WAV, OGG, M4A, FLAC) with one-shot and loop-on-hold playback. Pure freedom to use your favorite horn or siren.
+- ⚡ **Digital GPS Speedometer:** Live real-time GPS speed tracking with configurable speed alarms, maximum speed recall, and trip odometer.
+- 🎛️ **Audio Equalizer & Visualizer:** Dynamic canvas spectrum visualizer connected directly to the Web Audio \`AnalyserNode\` with frequency bars and oscilloscope waveforms.
+- 📡 **Bluetooth Handlebar Remote Integration:** Seamlessly pair any BLE camera shutter, media clicker, or gamepad to trigger the horn hands-free without releasing the handlebars.
+- 📳 **Haptic Tactile Pulse:** Instant rhythmic vibration feedback for tactile certainty during rides.
+- 🎨 **Pastel & Rounded Theme System:** Soft light pastel color palette (sky blue, mint, lavender, peach, pearl, cream) with custom photo wallpaper support.
+- 📱 **Universal Phone Responsive Layout:** Custom viewport scaling designed specifically for mobile devices, pocket-lock protection, and screen wake-lock prevention.
+- 🌍 **10-Language Internationalization:** Full native localization (English, Français, Español, Deutsch, 中文, 日本語, Português, Italiano, Русский, العربية).
+- 📲 **Multi-Store Ready:** Configured for Google Play Store (Android AAB/APK), Mac App Store / iOS App Store (Mac Catalyst & Xcode), and standalone PWA.
+- 🛡️ **100% Free & Privacy-First:** No advertisements, no telemetry, no mandatory accounts.
 
 ---
 
-## 🤖 Credits & Attribution
-**Created by AI with the help of EUC Rider**
+## 📦 Public Release Packages
+
+| Package Asset | Description | Size | Target Distribution |
+| :--- | :--- | :--- | :--- |
+| \`${packageName}-v${version}-dist.zip\` | Production Web App Bundle | ~33 MB | GitHub Release / Web Hosting / Netlify / Vercel |
+| \`${packageName}-v${version}-dist.tar.gz\` | Production Web Archive | ~33 MB | Linux Server / Docker / Self-Hosting |
+| \`manifest-validation-report.json\` | PWA Manifest Compliance Report | < 1 KB | App Store & PWA Verification |
+
+---
+
+## 🚀 Installation & Deployment
+
+### Web & Mobile (PWA)
+1. Visit the live URL in Chrome, Safari, Edge, or Firefox:
+   \`https://ais-pre-xkfcw6m7dax6d3fitby4aa-333101672508.us-east1.run.app\`
+2. Tap **"Add to Home Screen"** or **"Install App"** to install natively on Android or iOS.
+
+### Google Play Store
+- Native Android project is pre-configured in \`./android\` with \`com.gyroryder.app\`.
+- Build release bundle:
+  \`\`\`bash
+  cd android && ./gradlew bundleRelease
+  \`\`\`
+- Upload \`android/app/build/outputs/bundle/release/app-release.aab\` to the Google Play Console.
+
+### Mac App Store & iOS App Store
+- Native iOS / macOS project is pre-configured in \`./ios\` with \`com.gyroryder.app\`.
+- Open with Xcode:
+  \`\`\`bash
+  npx cap open ios
+  \`\`\`
+- Enable **Mac Catalyst** in Target Settings -> General -> Supported Destinations.
+- Archive and submit via Xcode Organizer directly to the Mac App Store and App Store.
+
+---
+
+## 👤 Author & Acknowledgements
+- **Author & Rider:** Benoît Dumont (Québec ⚜️)
+- **License:** Apache License 2.0
 `;
+
+fs.writeFileSync(path.join(releaseDir, `RELEASE_NOTES_v${version}.md`), releaseNotes, 'utf8');
+fs.writeFileSync(path.join(rootDir, 'RELEASE.md'), releaseNotes, 'utf8');
 
 // Also copy release packages to public/releases and dist/releases so they can be downloaded from the UI
 const publicReleasesDir = path.join(rootDir, 'public', 'releases');

@@ -32,10 +32,10 @@ export const RideHornDashboard: React.FC = () => {
       // fallback
     }
     return {
-      bgColor: '#f1f5f9',
+      bgColor: '#e0f2fe',
       bgImageUrl: undefined,
       bgDim: 0.15,
-      accentColor: 'emerald',
+      accentColor: 'cyan',
     };
   });
 
@@ -292,10 +292,10 @@ export const RideHornDashboard: React.FC = () => {
 
   const handleResetTheme = () => {
     const defaultTheme: AppThemeConfig = {
-      bgColor: '#f1f5f9',
+      bgColor: '#e0f2fe',
       bgImageUrl: undefined,
       bgDim: 0.15,
-      accentColor: 'emerald',
+      accentColor: 'cyan',
     };
     setTheme(defaultTheme);
     try {
@@ -454,17 +454,15 @@ export const RideHornDashboard: React.FC = () => {
   // Accent gradient classes for clean modern look
   const getAccentGradient = () => {
     switch (theme.accentColor) {
-      case 'cyan':
-        return 'from-sky-500 to-cyan-500 text-white';
       case 'rose':
         return 'from-rose-500 to-pink-500 text-white';
       case 'violet':
         return 'from-purple-600 to-indigo-600 text-white';
       case 'amber':
         return 'from-amber-500 to-orange-500 text-white';
-      case 'emerald':
+      case 'cyan':
       default:
-        return 'from-emerald-600 to-teal-500 text-white';
+        return 'from-sky-500 to-cyan-500 text-white';
     }
   };
 
@@ -504,55 +502,55 @@ export const RideHornDashboard: React.FC = () => {
           - Clean Tab Switcher: [Klaxon] [Vitesse]
           - Single Settings Gear button
           ========================================================================= */}
-      <header className="relative z-10 shrink-0 mx-3 sm:mx-6 mt-1.5 sm:mt-2 px-3 sm:px-4 py-2 bg-white/95 backdrop-blur-xl border border-slate-200/90 rounded-2xl shadow-sm flex items-center justify-between text-slate-900 gap-2">
+      <header className="relative z-10 shrink-0 mx-2 sm:mx-6 mt-1.5 sm:mt-2 px-2.5 sm:px-4 py-1.5 sm:py-2 bg-white/95 backdrop-blur-xl border border-slate-200/90 rounded-2xl shadow-sm flex items-center justify-between text-slate-900 gap-1.5 sm:gap-3">
         {/* Left: Bigger Android APK Squircle Logo & GyroRyder Title */}
-        <div className="flex items-center gap-2.5 select-none shrink-0">
-          <div className="relative w-12 h-12 sm:w-14 sm:h-14 rounded-2xl overflow-hidden bg-white shadow-sm border border-slate-200/80 shrink-0">
+        <div className="flex items-center gap-2.5 select-none shrink-0 min-w-0">
+          <div className="relative w-14 h-14 sm:w-16 sm:h-16 rounded-2xl overflow-hidden bg-[#FBF3E4] shadow-sm border border-amber-200/80 shrink-0 flex items-center justify-center">
             <img
               src="/logo.png"
               alt="GyroRyder Logo"
-              className="w-full h-full object-contain p-1"
+              className="w-full h-full object-contain"
             />
           </div>
 
-          <div className="flex flex-col">
-            <h1 className="text-lg sm:text-xl font-black tracking-tight text-slate-900 leading-none">
+          <div className="flex flex-col min-w-0">
+            <h1 className="text-base sm:text-xl font-black tracking-tight text-slate-900 leading-tight truncate">
               GyroRyder
             </h1>
-            <span className="text-[10px] font-semibold text-slate-500 hidden xs:inline mt-0.5">
+            <span className="text-[10px] sm:text-[11px] font-semibold text-slate-500 truncate">
               Benoît Dumont
             </span>
           </div>
         </div>
 
-        {/* Center: Sleek Tab Switcher [ 📣 Klaxon ] [ ⚡ Vitesse ] (No EUC text) */}
-        <div className="flex items-center p-1 bg-slate-100 border border-slate-200/80 rounded-xl shadow-inner">
+        {/* Center: Sleek Tab Switcher [ 📣 Klaxon ] [ ⚡ Vitesse ] (Compact responsive padding for mobile) */}
+        <div className="flex items-center p-0.5 sm:p-1 bg-slate-100 border border-slate-200/80 rounded-xl shadow-inner shrink-0">
           <button
             onClick={() => setActiveTab('horn')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+            className={`px-2 py-1 sm:px-3 sm:py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1 cursor-pointer ${
               activeTab === 'horn'
-                ? 'bg-emerald-600 text-white shadow-sm'
+                ? 'bg-sky-500 text-white shadow-sm'
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
             <span>📣</span>
-            <span>{t('tab_horn')}</span>
+            <span className="inline">{t('tab_horn')}</span>
           </button>
 
           <button
             onClick={() => setActiveTab('speedometer')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+            className={`px-2 py-1 sm:px-3 sm:py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1 cursor-pointer ${
               activeTab === 'speedometer'
-                ? 'bg-emerald-600 text-white shadow-sm'
+                ? 'bg-sky-500 text-white shadow-sm'
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
             <span>⚡</span>
-            <span>{t('tab_speed')}</span>
+            <span className="inline">{t('tab_speed')}</span>
           </button>
         </div>
 
-        {/* Right: Settings Gear Button */}
+        {/* Right: Settings Gear Button - Guaranteed 100% visible and accessible on all phone screens */}
         <div className="flex items-center shrink-0">
           <button
             onClick={() => setIsSettingsOpen(true)}
@@ -572,28 +570,30 @@ export const RideHornDashboard: React.FC = () => {
         {activeTab === 'horn' ? (
           /* TAB 1: KLAXON (HORN) VIEW */
           <>
-            {/* Status Sparkle Banner */}
-            {isHonking ? (
-              <div
-                key={sparkleKey}
-                className="bg-emerald-600 text-white font-black text-xs px-4 py-1 rounded-full shadow-md animate-bounce pointer-events-none"
-              >
-                ✨ {t('blasting')}
-              </div>
-            ) : pocketLock ? (
-              <div className="bg-amber-500/15 border border-amber-500/30 text-amber-800 text-[11px] font-bold py-1 px-3.5 rounded-full flex items-center gap-1.5">
-                <Lock className="w-3 h-3 text-amber-600" />
-                <span>{t('pocket_lock_label')} {t('active_status')} — {t('sound_horn')}</span>
-              </div>
-            ) : null}
+            {/* Status Sparkle Banner - Fixed height container so zero layout shift occurs */}
+            <div className="h-6 flex items-center justify-center shrink-0">
+              {isHonking ? (
+                <div
+                  key={sparkleKey}
+                  className="bg-sky-500 text-white font-black text-xs px-4 py-0.5 rounded-full shadow-sm pointer-events-none"
+                >
+                  ✨ {t('blasting')}
+                </div>
+              ) : pocketLock ? (
+                <div className="bg-amber-500/15 border border-amber-500/30 text-amber-800 text-[11px] font-bold py-0.5 px-3.5 rounded-full flex items-center gap-1.5">
+                  <Lock className="w-3 h-3 text-amber-600" />
+                  <span>{t('pocket_lock_label')} {t('active_status')} — {t('sound_horn')}</span>
+                </div>
+              ) : null}
+            </div>
 
             {/* Giant Circular Horn Pad (Clean professional aesthetic) */}
             <div className="relative flex items-center justify-center select-none py-2">
-              {/* Animated Waves when Blasting */}
+              {/* Animated Waves when Blasting in Light Blue */}
               {isHonking && (
                 <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                  <div className="w-[min(68vw,260px)] h-[min(68vw,260px)] rounded-full border-4 border-emerald-400/50 animate-ping" />
-                  <div className="w-[min(82vw,310px)] h-[min(82vw,310px)] rounded-full border-2 border-teal-400/40 animate-ping delay-75" />
+                  <div className="w-[min(68vw,260px)] h-[min(68vw,260px)] rounded-full border-4 border-sky-400/50 animate-ping" />
+                  <div className="w-[min(82vw,310px)] h-[min(82vw,310px)] rounded-full border-2 border-cyan-400/40 animate-ping delay-75" />
                 </div>
               )}
 
@@ -618,9 +618,9 @@ export const RideHornDashboard: React.FC = () => {
                   triggerHonkEnd();
                 }}
                 onTouchCancel={triggerHonkEnd}
-                className={`relative w-[min(54vw,220px)] h-[min(54vw,220px)] rounded-full flex flex-col items-center justify-center transition-all cursor-pointer select-none border-4 border-white shadow-[0_14px_40px_-10px_rgba(16,185,129,0.35)] active:scale-95 ${
+                className={`relative w-[min(54vw,220px)] h-[min(54vw,220px)] rounded-full flex flex-col items-center justify-center transition-all cursor-pointer select-none border-4 border-white shadow-[0_14px_40px_-10px_rgba(14,165,233,0.35)] active:scale-95 ${
                   isHonking
-                    ? 'scale-95 bg-gradient-to-tr from-emerald-500 to-teal-400 ring-8 ring-emerald-300/50 text-white shadow-xl'
+                    ? 'scale-95 bg-gradient-to-tr from-sky-500 to-cyan-400 ring-8 ring-sky-300/50 text-white shadow-xl'
                     : `bg-gradient-to-tr ${getAccentGradient()} hover:brightness-105`
                 }`}
               >
@@ -640,8 +640,8 @@ export const RideHornDashboard: React.FC = () => {
               </button>
             </div>
 
-            {/* Bigger & Cooler Real-time Audio Visualizer */}
-            <div className="w-full max-w-lg shrink-0">
+            {/* Audio Visualizer placed lower down with plenty of breathing space from horn button */}
+            <div className="w-full max-w-lg shrink-0 mt-5 sm:mt-7">
               <SoundVisualizer isHonking={isHonking} lang={lang} />
             </div>
           </>
@@ -660,7 +660,7 @@ export const RideHornDashboard: React.FC = () => {
         <div className="inline-flex items-center justify-center gap-2 px-4 py-1.5 rounded-full bg-white/90 backdrop-blur-md border border-slate-200 text-[10.5px] font-bold text-slate-600 shadow-sm flex-wrap sm:flex-nowrap">
           <span className="text-slate-800 whitespace-nowrap">💙 Benoît Dumont</span>
           <span className="text-slate-300">•</span>
-          <span className="text-emerald-600 whitespace-nowrap">100% GRATUIT</span>
+          <span className="text-sky-600 whitespace-nowrap font-black">100% GRATUIT</span>
           <span className="text-slate-300">•</span>
           <span className="text-slate-500 whitespace-nowrap">SANS PUB</span>
         </div>

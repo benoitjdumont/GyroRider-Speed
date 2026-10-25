@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">RideHorn</string>
-    <string name="title_activity_main">RideHorn</string>
-    <string name="package_name">com.ridehorn.free</string>
-    <string name="custom_url_scheme">com.ridehorn.free</string>
+    <string name="app_name">GyroRyder</string>
+    <string name="title_activity_main">GyroRyder</string>
+    <string name="package_name">com.gyroryder.app</string>
+    <string name="custom_url_scheme">com.gyroryder.app</string>
 </resources>

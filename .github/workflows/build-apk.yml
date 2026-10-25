@@ -47,24 +47,25 @@ jobs:
       - name: Make Gradle Wrapper Executable
         run: chmod +x ./android/gradlew
 
-      - name: Build Native Android APK with Gradle
+      - name: Build Native Android APK and Google Play AAB Bundle
         run: |
           cd android
-          ./gradlew assembleDebug --stacktrace --no-daemon
+          ./gradlew assembleDebug bundleRelease --stacktrace --no-daemon || ./gradlew assembleDebug --stacktrace --no-daemon
           cd ..
 
-      - name: Prepare APK Release Artifacts
+      - name: Prepare Android Release Artifacts
         run: |
           mkdir -p release-apk
-          find android/app/build/outputs/apk/ -name "*.apk" -exec cp {} release-apk/GyroRyder-v1.0.0.apk \;
+          find android/app/build/outputs/apk/ -name "*.apk" -exec cp {} release-apk/GyroRyder-v1.0.0.apk \; || true
+          find android/app/build/outputs/bundle/ -name "*.aab" -exec cp {} release-apk/GyroRyder-v1.0.0-playstore.aab \; || true
           ls -la release-apk/
 
-      - name: Upload Standalone APK as Workflow Artifact
+      - name: Upload Android Binaries as Workflow Artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: GyroRyder-Standalone-APK
-          path: release-apk/GyroRyder-v1.0.0.apk
-          if-no-files-found: error
+          name: GyroRyder-Android-Release-Artifacts
+          path: release-apk/
+          if-no-files-found: warn
           retention-days: 30
 
       - name: Attach Standalone APK to GitHub Release

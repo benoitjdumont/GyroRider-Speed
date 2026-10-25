@@ -1,8 +1,8 @@
 {
-  "id": "com.ridehorn.free",
-  "name": "RideHorn - Free Electric Horn for EUC, Bikes & Scooters",
-  "short_name": "RideHorn",
-  "description": "100% free electric horn companion for Electric Unicycles (EUC), bikes, scooters, and kids. Connect Bluetooth handlebar remotes, upload custom audio files, visualize live audio frequencies, and blast through external speakers. Created by AI with the help of EUC Rider.",
+  "id": "com.gyroryder.app",
+  "name": "GyroRyder - Free Electric Horn & Speedometer",
+  "short_name": "GyroRyder",
+  "description": "100% free electric horn and GPS speedometer companion for Electric Unicycles (EUC), bikes, scooters, and riders. Created by Benoît Dumont.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
@@ -12,8 +12,8 @@
     "minimal-ui"
   ],
   "orientation": "portrait",
-  "background_color": "#131622",
-  "theme_color": "#131622",
+  "background_color": "#e0f2fe",
+  "theme_color": "#e0f2fe",
   "lang": "en",
   "dir": "ltr",
   "categories": [

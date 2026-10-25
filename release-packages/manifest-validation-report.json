@@ -1,12 +1,12 @@
 {
-  "id": "com.ridehorn.free",
-  "name": "RideHorn - Free Electric Horn for EUC, Bikes & Scooters",
-  "short_name": "RideHorn",
+  "id": "com.gyroryder.app",
+  "name": "GyroRyder - Free Electric Horn & Speedometer",
+  "short_name": "GyroRyder",
   "icons_count": 3,
   "start_url": "/",
   "display": "standalone",
-  "theme_color": "#131622",
-  "background_color": "#131622",
+  "theme_color": "#e0f2fe",
+  "background_color": "#e0f2fe",
   "shortcuts_count": 3,
   "screenshots_count": 2,
   "is_valid": true

@@ -347,14 +347,14 @@ export const EucSpeedometer: React.FC<EucSpeedometerProps> = ({ lang }) => {
                 className="flex-1 py-2.5 px-3.5 sm:px-4 rounded-full bg-slate-900 border border-slate-800 shadow-sm flex items-center justify-between cursor-pointer hover:bg-slate-800 active:scale-98 transition-all group overflow-hidden"
               >
                 <div className="flex items-center gap-2 shrink-0 min-w-0">
-                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-sm shrink-0" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-sky-400 shadow-sm shrink-0" />
                   <span className="text-white text-xs sm:text-sm font-bold tracking-tight whitespace-nowrap">
                     {t('swipe_left_graphics')}
                   </span>
                 </div>
-                <div className="flex items-center gap-1 font-mono text-emerald-400 group-hover:translate-x-1 transition-transform shrink-0 ml-2">
+                <div className="flex items-center gap-1 font-mono text-sky-400 group-hover:translate-x-1 transition-transform shrink-0 ml-2">
                   <span className="text-xs font-semibold hidden xs:inline">{t('graphic_tab_btn')}</span>
-                  <ChevronRight className="w-4 h-4 text-emerald-400 shrink-0" />
+                  <ChevronRight className="w-4 h-4 text-sky-400 shrink-0" />
                 </div>
               </div>
 
@@ -373,7 +373,7 @@ export const EucSpeedometer: React.FC<EucSpeedometerProps> = ({ lang }) => {
               {/* Top Subheader: GPS accuracy status */}
               <div className="w-full flex items-center justify-between text-[11px] font-semibold text-slate-500 mb-1 px-1">
                 <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-slate-100 border border-slate-200/80">
-                  <span className={`w-2 h-2 rounded-full ${gpsActive ? 'bg-emerald-500 animate-pulse' : 'bg-rose-400'}`} />
+                  <span className={`w-2 h-2 rounded-full ${gpsActive ? 'bg-sky-500 animate-pulse' : 'bg-rose-400'}`} />
                   <span className="text-slate-700">{gpsActive ? `${t('gps_active')} (${gpsAccuracy || 5}m)` : t('gps_waiting')}</span>
                 </div>
 
@@ -383,17 +383,17 @@ export const EucSpeedometer: React.FC<EucSpeedometerProps> = ({ lang }) => {
               </div>
 
               {/* =====================================================================
-                  SVG SPEEDOMETER DIAL (FAITHFULLY MATCHING thiscolors.png)
+                  SVG SPEEDOMETER DIAL (FAITHFULLY MATCHING thiscolors.png with light blue)
                   - Light grey background track arc
-                  - Emerald green needle and active arc
-                  - Central digital speed readout in emerald green
+                  - Light blue needle and active arc
+                  - Central digital speed readout in light blue
                   ===================================================================== */}
               <div className="relative w-64 h-64 sm:w-72 sm:h-72 my-1 flex items-center justify-center">
                 <svg className="w-full h-full" viewBox="0 0 280 280">
                   <defs>
-                    <linearGradient id="emeraldGaugeGradient" x1="0%" y1="100%" x2="100%" y2="0%">
-                      <stop offset="0%" stopColor="#10b981" />
-                      <stop offset="100%" stopColor="#059669" />
+                    <linearGradient id="blueGaugeGradient" x1="0%" y1="100%" x2="100%" y2="0%">
+                      <stop offset="0%" stopColor="#38bdf8" />
+                      <stop offset="100%" stopColor="#0284c7" />
                     </linearGradient>
                   </defs>
 
@@ -410,14 +410,14 @@ export const EucSpeedometer: React.FC<EucSpeedometerProps> = ({ lang }) => {
                     transform="rotate(150, 140, 140)"
                   />
 
-                  {/* 2. Active Illuminated Emerald Green Arc */}
+                  {/* 2. Active Illuminated Light Blue Arc */}
                   {speedPercentage > 0.01 && (
                     <circle
                       cx="140"
                       cy="140"
                       r={radius}
                       fill="none"
-                      stroke="url(#emeraldGaugeGradient)"
+                      stroke="url(#blueGaugeGradient)"
                       strokeWidth="16"
                       strokeLinecap="round"
                       strokeDasharray={`${arcLength} ${circumference}`}
@@ -470,12 +470,12 @@ export const EucSpeedometer: React.FC<EucSpeedometerProps> = ({ lang }) => {
 
                   {/* 4. Center Digital Speed Display & Unit Ring (matching thiscolors.png) */}
                   <g>
-                    {/* Big Bold Emerald Green Digit in center */}
+                    {/* Big Bold Light Blue Digit in center */}
                     <text
                       x="140"
                       y="118"
                       textAnchor="middle"
-                      fill="#059669"
+                      fill="#0284c7"
                       className="font-sans font-black text-4xl sm:text-5xl select-none tracking-tight"
                     >
                       {Math.round(currentSpeed)}
@@ -503,34 +503,34 @@ export const EucSpeedometer: React.FC<EucSpeedometerProps> = ({ lang }) => {
                     </text>
                   </g>
 
-                  {/* 5. Needle (Emerald Green Line with Dot Tip as in thiscolors.png) */}
+                  {/* 5. Needle (Light Blue Line with Dot Tip as in thiscolors.png) */}
                   <g
                     transform={`rotate(${needleAngle}, 140, 140)`}
                     className="transition-transform duration-200 ease-out"
                   >
-                    {/* Green Needle Line */}
+                    {/* Light Blue Needle Line */}
                     <line
                       x1="140"
                       y1="140"
                       x2="140"
                       y2="54"
-                      stroke="#059669"
+                      stroke="#0284c7"
                       strokeWidth="3.5"
                       strokeLinecap="round"
                     />
-                    {/* Outer Green Tip Dot */}
+                    {/* Outer Light Blue Tip Dot */}
                     <circle
                       cx="140"
                       cy="54"
                       r="4.5"
-                      fill="#059669"
+                      fill="#0284c7"
                     />
                     {/* Center Pivot Inner Point */}
                     <circle
                       cx="140"
                       cy="140"
                       r="3"
-                      fill="#059669"
+                      fill="#0284c7"
                     />
                   </g>
                 </svg>
@@ -569,7 +569,7 @@ export const EucSpeedometer: React.FC<EucSpeedometerProps> = ({ lang }) => {
               {/* Trip Distance */}
               <div className="p-3 rounded-2xl bg-white border border-slate-200/90 shadow-sm space-y-0.5">
                 <div className="flex items-center gap-1 text-[10px] font-bold text-slate-500">
-                  <Navigation className="w-3 h-3 text-emerald-600" />
+                  <Navigation className="w-3 h-3 text-sky-600" />
                   <span className="truncate">{t('trip_distance')}</span>
                 </div>
                 <div className="text-base sm:text-lg font-black text-slate-900">
@@ -624,15 +624,15 @@ export const EucSpeedometer: React.FC<EucSpeedometerProps> = ({ lang }) => {
                 onClick={() => setActivePage(0)}
                 className="flex-1 py-2.5 px-3.5 sm:px-4 rounded-full bg-slate-900 border border-slate-800 shadow-sm flex items-center justify-between cursor-pointer hover:bg-slate-800 active:scale-98 transition-all group overflow-hidden"
               >
-                <div className="flex items-center gap-1 font-mono text-emerald-400 group-hover:-translate-x-1 transition-transform shrink-0 mr-2">
-                  <ChevronLeft className="w-4 h-4 text-emerald-400 shrink-0" />
+                <div className="flex items-center gap-1 font-mono text-sky-400 group-hover:-translate-x-1 transition-transform shrink-0 mr-2">
+                  <ChevronLeft className="w-4 h-4 text-sky-400 shrink-0" />
                   <span className="text-xs font-semibold hidden xs:inline">{t('speedometer_tab_btn')}</span>
                 </div>
                 <div className="flex items-center gap-2 shrink-0 min-w-0">
                   <span className="text-white text-xs sm:text-sm font-bold tracking-tight whitespace-nowrap">
                     {t('swipe_right_speedometer')}
                   </span>
-                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-sm shrink-0" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-sky-400 shadow-sm shrink-0" />
                 </div>
               </div>
 
@@ -646,22 +646,7 @@ export const EucSpeedometer: React.FC<EucSpeedometerProps> = ({ lang }) => {
               </button>
             </div>
 
-            {/* Subheader Strip with Live Status */}
-            <div className="flex items-center justify-between px-1">
-              <button
-                onClick={() => setActivePage(0)}
-                className="flex items-center gap-1 text-xs font-bold text-emerald-700 hover:text-emerald-800 cursor-pointer"
-              >
-                <ChevronLeft className="w-4 h-4" />
-                <span>{t('back_to_speedometer')}</span>
-              </button>
-
-              <span className="text-[10.5px] font-bold text-slate-600 bg-white border border-slate-200 px-2.5 py-0.5 rounded-full shadow-sm">
-                📊 {t('live_telemetry')}
-              </span>
-            </div>
-
-            {/* Real-time Interactive Trip Graphic Curve */}
+            {/* Real-time Interactive Trip Graphic Curve (remove8 strip cleanly removed) */}
             <div className="bg-white rounded-3xl p-3 border border-slate-200/90 shadow-sm">
               <EucTripChart
                 data={speedHistory}
@@ -675,12 +660,12 @@ export const EucSpeedometer: React.FC<EucSpeedometerProps> = ({ lang }) => {
             <div className="grid grid-cols-2 gap-2.5">
               {/* Trajet en cours */}
               <div className="p-3.5 rounded-2xl bg-white border border-slate-200/90 shadow-sm space-y-1">
-                <div className="text-[10px] text-emerald-700 font-bold uppercase tracking-wider flex items-center gap-1">
+                <div className="text-[10px] text-sky-700 font-bold uppercase tracking-wider flex items-center gap-1">
                   <Navigation className="w-3.5 h-3.5" />
                   <span>{t('trip_distance')}</span>
                 </div>
                 <div className="text-2xl sm:text-3xl font-black text-slate-900">
-                  {distanceToDisplay(tripDistanceKm)} <span className="text-sm font-bold text-emerald-600">{distUnitLabel}</span>
+                  {distanceToDisplay(tripDistanceKm)} <span className="text-sm font-bold text-sky-600">{distUnitLabel}</span>
                 </div>
               </div>
 
@@ -709,7 +694,7 @@ export const EucSpeedometer: React.FC<EucSpeedometerProps> = ({ lang }) => {
               {/* Temps & Moyenne */}
               <div className="p-3.5 rounded-2xl bg-white border border-slate-200/90 shadow-sm space-y-1">
                 <div className="text-[10px] text-slate-600 font-bold uppercase tracking-wider flex items-center gap-1">
-                  <Clock className="w-3.5 h-3.5 text-emerald-600" />
+                  <Clock className="w-3.5 h-3.5 text-sky-600" />
                   <span>{t('ride_time')}</span>
                 </div>
                 <div className="text-xl sm:text-2xl font-black text-slate-900 font-mono">
