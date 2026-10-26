@@ -162,7 +162,7 @@ export const HornSettingsModal: React.FC<HornSettingsModalProps> = ({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-150">
       {/* Modal Dialog with global theme background support & pale bubble cards */}
       <div
-        className="relative w-full max-w-xl border border-slate-200/90 rounded-3xl text-slate-900 shadow-2xl max-h-[92dvh] flex flex-col overflow-hidden transition-colors duration-300"
+        className="relative w-full max-w-md border border-slate-200/90 rounded-3xl text-slate-900 shadow-2xl max-h-[92dvh] flex flex-col overflow-hidden transition-colors duration-300"
         style={{
           backgroundColor: theme.bgColor || '#f1f5f9',
         }}
@@ -192,14 +192,14 @@ export const HornSettingsModal: React.FC<HornSettingsModalProps> = ({
         />
 
         {/* Clean Professional Header (remove10 (X) close button removed cleanly) */}
-        <div className="relative z-10 flex items-center justify-between px-4 sm:px-6 py-3 bg-white/90 backdrop-blur-md border-b border-slate-200/90 shrink-0">
+        <div className="relative z-10 flex items-center justify-between px-4 sm:px-5 py-3 bg-white/90 backdrop-blur-md border-b border-slate-200/90 shrink-0">
           <div className="flex items-center gap-3">
-            {/* Standard Android APK Application Icon (Bigger Squircle shape from /logo.png) */}
-            <div className="relative w-14 h-14 sm:w-16 sm:h-16 rounded-2xl overflow-hidden bg-white shadow-md border border-slate-200/90 shrink-0">
+            {/* Standard Android APK Application Icon (Matching w-14 h-14 sm:w-16 sm:h-16 squircle from /logo.png) */}
+            <div className="relative w-14 h-14 sm:w-16 sm:h-16 rounded-2xl overflow-hidden bg-[#FBF3E4] shadow-sm border border-amber-200/80 shrink-0 flex items-center justify-center">
               <img
                 src="/logo.png"
                 alt="GyroRyder App Icon"
-                className="w-full h-full object-cover"
+                className="w-full h-full object-contain"
               />
             </div>
 
@@ -737,7 +737,7 @@ export const HornSettingsModal: React.FC<HornSettingsModalProps> = ({
           <div className="p-4 bg-white/95 border border-slate-200/90 rounded-3xl space-y-3.5 shadow-sm">
             {/* Top Logo and App title */}
             <div className="flex items-center gap-3">
-              <div className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden bg-[#FBF3E4] shadow-sm border border-amber-200/80 shrink-0 flex items-center justify-center">
+              <div className="relative w-14 h-14 sm:w-16 sm:h-16 rounded-2xl overflow-hidden bg-[#FBF3E4] shadow-sm border border-amber-200/80 shrink-0 flex items-center justify-center">
                 <img
                   src="/logo.png"
                   alt="GyroRyder Logo"

@@ -54,8 +54,8 @@ export const EucTripChart: React.FC<EucTripChartProps> = ({
 
     // 1. Draw Background Grid Lines & Y-Axis Labels
     ctx.lineWidth = 1;
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+    ctx.strokeStyle = 'rgba(100, 116, 139, 0.2)';
+    ctx.fillStyle = '#475569';
     ctx.font = '10px monospace';
     ctx.textAlign = 'right';
 
