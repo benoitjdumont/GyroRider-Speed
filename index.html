@@ -78,7 +78,7 @@ button { font: inherit; color: inherit; }
 .tab svg { width: 1.15rem; height: 1.15rem; display: block; flex: none; }
 .tab-label { overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .tab[aria-selected="true"], .tab.active { background: var(--primary); color: var(--on-primary); }
-.seg button[aria-pressed="true"] { box-shadow: inset 0 0 0 1px var(--primary); }
+.seg button[aria-pressed="true"], .seg button.active { background: var(--primary); color: var(--on-primary, #fff); border-color: var(--primary); box-shadow: 0 2px 8px rgba(0,0,0,.12); }
 
 .view { padding-top: .9rem; }
 .view[hidden], [hidden] { display: none !important; }
@@ -580,7 +580,7 @@ button { font: inherit; color: inherit; }
     svg.setAttribute('aria-label', Math.round(v) + (unit === 'kmh' ? ' km/h' : ' mph'));
     renderStats();
     renderGps();
-    $$('[data-unit]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.unit === unit ? 'true' : 'false'); });
+    $('[data-unit]').forEach(function (b) { var chosen = b.dataset.unit === unit; b.setAttribute('aria-pressed', chosen ? 'true' : 'false'); b.classList.toggle('active', chosen); });
   }
 
   /* ---------- speed warning profiles ---------- */
