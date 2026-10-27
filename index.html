@@ -196,7 +196,7 @@ button { font: inherit; color: inherit; }
   .g-prog { transition: none; }
   .gps[data-s="searching"] .gps-dot { animation: none; }
 }
-</style>
+.swatches{display:flex;flex-wrap:wrap;gap:.75rem;padding:.2rem 0}.swatch{width:2.7rem;height:2.7rem;border-radius:50%;border:2px solid var(--line);padding:0;cursor:pointer;position:relative}.swatch.on{box-shadow:0 0 0 3px var(--surface),0 0 0 5px var(--fg)}.swatch.on::after{content:'✓';position:absolute;inset:0;display:grid;place-items:center;font-weight:800;color:#10263b}.swatch .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}</style>
 </head>
 <body>
 
@@ -274,10 +274,8 @@ button { font: inherit; color: inherit; }
       </div>
       <div class="panel block appearance-panel">
         <h2 data-i18n="set.appearanceTitle"></h2>
-        <div class="row stack"><label for="bgPreset" data-i18n="set.background"></label>
-          <select id="bgPreset" class="appearance-select">
-            <option value="default" data-i18n="set.bgDefault"></option><option value="pink" data-i18n="set.bgPink"></option><option value="mint" data-i18n="set.bgMint"></option><option value="lavender" data-i18n="set.bgLavender"></option><option value="peach" data-i18n="set.bgPeach"></option><option value="yellow" data-i18n="set.bgYellow"></option><option value="sky" data-i18n="set.bgSky"></option>
-          </select>
+        <div class="row stack"><label id="bgPresetLabel" data-i18n="set.background"></label>
+          <div id="bgPreset" class="swatches" role="radiogroup" aria-labelledby="bgPresetLabel"><button type="button" class="swatch" role="radio" aria-checked="false" data-preset="default"><span class="sr" data-i18n="set.bgDefault"></span></button><button type="button" class="swatch" role="radio" aria-checked="false" data-preset="pink"><span class="sr" data-i18n="set.bgPink"></span></button><button type="button" class="swatch" role="radio" aria-checked="false" data-preset="mint"><span class="sr" data-i18n="set.bgMint"></span></button><button type="button" class="swatch" role="radio" aria-checked="false" data-preset="lavender"><span class="sr" data-i18n="set.bgLavender"></span></button><button type="button" class="swatch" role="radio" aria-checked="false" data-preset="peach"><span class="sr" data-i18n="set.bgPeach"></span></button><button type="button" class="swatch" role="radio" aria-checked="false" data-preset="yellow"><span class="sr" data-i18n="set.bgYellow"></span></button><button type="button" class="swatch" role="radio" aria-checked="false" data-preset="sky"><span class="sr" data-i18n="set.bgSky"></span></button></div>
         </div>
         <div class="row stack"><label for="bgImage" data-i18n="set.bgUpload"></label><input type="file" id="bgImage" accept="image/*"><button class="btn" id="bgImageRemove" type="button" data-i18n="set.bgRemove"></button><small data-i18n="set.bgUploadHint"></small></div>
         <div class="row stack"><label for="uiOpacity"><span data-i18n="set.transparency"></span> <b id="uiOpacityValue">92%</b></label><input type="range" id="uiOpacity" min="35" max="100" step="1" value="92"><small data-i18n="set.transparencyHint"></small></div>
@@ -630,18 +628,20 @@ button { font: inherit; color: inherit; }
   var BG_PRESETS = { 'default': ['#eaf3fb', '#ffffff', '#dcebf8', '#c8dcee', '#10263b', '#55708a', '#8bbff0', '#245b8f'], pink: ['#fff0f5', '#fffafd', '#ffe5ee', '#f1c9d8', '#694255', '#956b7e', '#efb4cc', '#8a4566'], mint: ['#eaf8f1', '#fbfffd', '#ddf2e7', '#bfe2d0', '#2f5948', '#5c8472', '#9dd9bd', '#2e7956'], lavender: ['#f2efff', '#fdfbff', '#e9e3ff', '#d4c9f3', '#4d426e', '#786c9a', '#b9a9ed', '#6650a5'], peach: ['#fff2e8', '#fffdfa', '#ffe5d2', '#f2cfb8', '#704c39', '#9a735b', '#f1bd98', '#9b5b31'], yellow: ['#fff9df', '#fffef7', '#fff1b8', '#eadfae', '#66572d', '#8c7b4b', '#f1d77e', '#80671b'], sky: ['#e9f7ff', '#fbfeff', '#d9f0ff', '#bddff2', '#294f68', '#5c8198', '#9ed5f4', '#276d99'] };
   var AKEY = 'gyrorider.appearance.v1';
   var appearance = Object.assign({ preset: 'default', opacity: 92, image: '' }, store.get(AKEY, {}));
+  function markSwatch(v){[].forEach.call(document.querySelectorAll('#bgPreset .swatch'),function(b){var k=b.getAttribute('data-preset'),p=BG_PRESETS[k],on=k===v;b.style.background='linear-gradient(135deg,'+p[0]+' 50%,'+p[6]+' 50%)';b.classList.toggle('on',on);b.setAttribute('aria-checked',on?'true':'false');});}
+  document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#bgPreset .swatch');if(!b)return;appearance.preset=b.getAttribute('data-preset');appearance.image='';store.set(AKEY,appearance);applyAppearance();});
   function applyAppearance() {
     var p = BG_PRESETS[appearance.preset] || BG_PRESETS['default'], r = document.documentElement;
     ['--bg', '--surface', '--surface-2', '--line', '--fg', '--muted', '--primary'].forEach(function (v, i) { r.style.setProperty(v, p[i]); });
     r.style.setProperty('--primary-ink', p[7]);
     r.style.setProperty('--ui-opacity', (Number(appearance.opacity) || 92) + '%');
     if (appearance.image) r.style.setProperty('--custom-wallpaper', 'url("' + appearance.image + '")'); else r.style.removeProperty('--custom-wallpaper');
-    $('#bgPreset').value = appearance.preset || 'default';
+    markSwatch(appearance.preset||'default');
     $('#uiOpacity').value = appearance.opacity || 92;
     $('#uiOpacityValue').textContent = (appearance.opacity || 92) + '%';
     var meta = $('meta[name="theme-color"]'); if (meta) meta.setAttribute('content', p[0]);
   }
-  $('#bgPreset').addEventListener('change', function () { appearance.preset = this.value; appearance.image = ''; store.set(AKEY, appearance); applyAppearance(); });
+  
   $('#uiOpacity').addEventListener('input', function () { appearance.opacity = +this.value; store.set(AKEY, appearance); applyAppearance(); });
   $('#bgImage').addEventListener('change', function () {
     var f = this.files && this.files[0]; if (!f) return;
