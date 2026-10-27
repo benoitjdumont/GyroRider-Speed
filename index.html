@@ -551,7 +551,7 @@ button { font: inherit; color: inherit; }
     return (h ? h + ':' : '') + mm + ':' + ('0' + x).slice(-2);
   }
   function renderSpeedo() {
-    var v = conv(G.speed), base = unit === 'kmh' ? 60 : 40;
+    var v = conv(G.speed), base = unit === 'kmh' ? 120 : 80;
     // L'échelle ne fait que grandir pendant la session, pour que la jauge ne « saute » pas en ralentissant.
     var max = Math.max(base, Math.ceil(Math.max(v, conv(G.max)) / 20) * 20);
     var key = unit + max;
