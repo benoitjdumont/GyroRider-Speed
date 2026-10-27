@@ -1,38 +1,684 @@
 <!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-    <title>GyroRyder - Free Electric Horn &amp; Speedometer for EUC, Bikes &amp; Scooters</title>
-    <meta name="description" content="100% free electric horn and GPS speedometer companion for Electric Unicycles (EUC), bikes, scooters, and riders. Connect Bluetooth handlebar remotes, upload custom audio, visualize live audio frequencies, and blast through external speakers. Created by Benoît Dumont." />
-    <meta property="og:title" content="GyroRyder - Free Electric Horn &amp; Speedometer for EUC, Bikes &amp; Scooters" />
-    <meta property="og:description" content="100% free electric horn and GPS speedometer companion for Electric Unicycles (EUC), bikes, scooters, and riders. Connect Bluetooth handlebar remotes, upload custom audio, visualize live audio frequencies, and blast through external speakers. Created by Benoît Dumont." />
-    <meta property="og:type" content="website" />
-    <meta property="og:image" content="/icon-512.png" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="theme-color" content="#e0f2fe" />
-    <meta name="application-name" content="GyroRyder" />
-    <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="apple-mobile-web-app-title" content="GyroRyder" />
-    <link rel="manifest" href="/manifest.json" />
-    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
-    <link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-  </head>
-  <body class="bg-sky-50 text-slate-900 overflow-hidden select-none m-0 p-0 overscroll-none">
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-    <script>
-      if ('serviceWorker' in navigator) {
-        window.addEventListener('load', () => {
-          navigator.serviceWorker.register('/sw.js').catch(() => {});
-        });
-      }
-    </script>
-  </body>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#eaf3fb">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="GyroRider">
+<title>GyroRider — Compteur de vitesse GPS</title>
+<meta name="description" content="GyroRider : compteur de vitesse GPS pour monoroue électrique, vélo et trottinette. Vitesse en km/h ou mph, vitesse maximale, moyenne en roulant, distance, durée et graphique de session. Gratuit, sans compte, en français et en anglais.">
+<meta property="og:title" content="GyroRider — Compteur de vitesse GPS">
+<meta property="og:description" content="Compteur de vitesse GPS gratuit pour monoroue électrique : vitesse, distance, durée et graphique de session.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="icon-512.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one narrow column (42rem), sticky top bar with 3 views (speedometer, settings, info).
+   Speedometer = 270 degree gauge + stats + session graph. Info = step cards. Same design language as UniHorn. */
+:root {
+  --bg: #eaf3fb;
+  --ui-opacity: 92%;
+  --surface: #ffffff;
+  --surface-2: #dcebf8;
+  --line: #c8dcee;
+  --fg: #10263b;
+  --muted: #55708a;
+  --primary: #8bbff0;
+  --primary-ink: #245b8f;
+  --on-primary: #10263b;
+  --peach: #5d91c5;
+  --danger: #b4534b;
+  --font-display: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
+  --font-body: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background-color: var(--bg); background-image: var(--custom-wallpaper, none); background-position: center; background-size: cover; background-attachment: fixed; color: var(--fg);
+  font: 15px/1.5 var(--font-body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 2.5rem;
+  -webkit-tap-highlight-color: transparent;
+}
+body::before {
+  content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px);
+  z-index: 30; background: var(--bg);
+}
+.app { max-width: 42rem; margin: 0 auto; }
+h1, h2 { font-family: var(--font-display); text-wrap: balance; margin: 0; }
+p { margin: 0; }
+a { color: var(--primary-ink); font-weight: 700; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+/* top bar */
+.top {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--bg);
+  display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; padding: .8rem 0 .6rem;
+}
+.brand { display: flex; align-items: center; gap: .55rem; flex: 1; min-width: 0;
+  font: 700 1.25rem/1 var(--font-display); letter-spacing: -.01em; }
+.logo { width: 3.6rem; height: 3.6rem; border-radius: 50%; overflow: hidden; flex: none; display: block;
+  background: #0b1b3a; box-shadow: 0 0 0 2px var(--line); }
+.logo img { width: 100%; height: 100%; display: block; object-fit: cover; }
+.lang { border: 1px solid var(--line); background: var(--surface); border-radius: 99px;
+  padding: .3rem .8rem; font: 500 .75rem var(--font-mono); letter-spacing: .08em; cursor: pointer; }
+.tabs { order: 3; width: 100%; min-width: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .25rem;
+  padding: .25rem; border-radius: 99px; background: var(--surface); border: 1px solid var(--line); overflow: hidden; box-sizing: border-box; }
+.tab { min-width: 0; overflow: hidden; border: 0; background: transparent; border-radius: 99px; padding: .55rem .2rem; cursor: pointer;
+  font-weight: 700; font-size: clamp(.65rem, 2.6vw, .875rem); color: var(--muted); transition: background .15s, color .15s; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .25rem; white-space: nowrap; }
+.tab svg { width: 1.15rem; height: 1.15rem; display: block; flex: none; }
+.tab-label { overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.tab[aria-selected="true"] { background: var(--primary); color: var(--on-primary); }
+
+.view { padding-top: .9rem; }
+.kicker { font: 500 .6875rem var(--font-mono); text-transform: uppercase; letter-spacing: .2em; color: var(--primary-ink); }
+.view h1 { font-size: clamp(1.6rem, 6vw, 2rem); line-height: 1.1; margin-top: .15rem; }
+.sub { color: var(--muted); font-size: .8125rem; line-height: 1.4; margin-top: .3rem; max-width: 32rem; }
+.panel { border: 1px solid var(--line); background: color-mix(in srgb, var(--surface) var(--ui-opacity), transparent); border-radius: 1.75rem; padding: 1rem; }
+.btn { border: 1px solid var(--line); background: var(--surface-2); border-radius: 99px; padding: .5rem 1rem;
+  font-weight: 700; font-size: .8125rem; cursor: pointer; }
+.btn.primary { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+.block { margin-top: .9rem; }
+.block h2 { font-size: 1.05rem; margin-bottom: .6rem; }
+.appearance-select { width: 100%; border: 1px solid var(--line); border-radius: .8rem; padding: .65rem; background: var(--surface-2); color: var(--fg); font: inherit; }
+.appearance-panel input[type=file] { width: 100%; font-size: .8rem; }
+.appearance-panel small { display: block; color: var(--muted); font-size: .72rem; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3rem;
+  padding: .35rem 0; border-top: 1px solid var(--line); }
+.row:first-of-type { border-top: 0; }
+.row > div { min-width: 0; }
+.row small { display: block; color: var(--muted); font-size: .75rem; line-height: 1.3; }
+.row input[type="range"] { width: min(48%, 14rem); accent-color: var(--primary); }
+.row.stack { flex-wrap: wrap; }
+.row.stack > div:first-child { flex: 1 1 15rem; }
+.switch input { appearance: none; -webkit-appearance: none; width: 2.8rem; height: 1.6rem; border-radius: 99px;
+  background: var(--surface-2); border: 1px solid var(--line); position: relative; cursor: pointer;
+  transition: background .15s; margin: 0; display: block; }
+.switch input::after { content: ""; position: absolute; top: 2px; left: 2px; width: 1.2rem; height: 1.2rem;
+  border-radius: 50%; background: var(--muted); transition: left .15s, background .15s; }
+.switch input:checked { background: var(--primary); border-color: var(--primary); }
+.switch input:checked::after { left: calc(100% - 1.2rem - 2px); background: var(--on-primary); }
+.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(1.2rem + env(safe-area-inset-bottom, 0px));
+  background: var(--fg); color: var(--bg); padding: .55rem 1rem; border-radius: 99px; font-size: .8125rem; font-weight: 700; z-index: 60; }
+
+/* speedometer */
+.speed-switch { display: grid; grid-template-columns: 1fr 1fr; gap: .25rem; padding: .25rem; margin: 0 0 .8rem; border-radius: 99px; background: var(--surface); border: 1px solid var(--line); }
+.speed-switch-tab { border: 0; border-radius: 99px; padding: .65rem .8rem; background: transparent; color: var(--muted); font-weight: 700; cursor: pointer; }
+.speed-switch-tab.active, .speed-switch-tab[aria-selected="true"] { background: var(--primary); color: var(--on-primary); }
+.gauge-wrap { margin-top: 0; padding: .75rem .5rem .25rem; }
+#gauge { display: block; width: 100%; max-width: 25rem; margin: 0 auto; height: auto; overflow: visible; }
+.g-track, .g-prog { fill: none; stroke-width: 14; }
+.g-track { stroke: var(--surface-2); }
+.g-prog { stroke: var(--primary); stroke-linecap: round; transition: stroke-dasharray .7s ease-out, stroke .3s; }
+.g-prog.hot { stroke: var(--peach); }
+.g-tick { stroke: var(--line); stroke-width: 2; }
+.g-lab { fill: var(--muted); font: 400 10px var(--font-mono); }
+.g-num { fill: var(--primary-ink); font: 700 66px var(--font-display); text-anchor: middle; font-variant-numeric: tabular-nums; }
+.g-unit { fill: var(--muted); font: 500 12px var(--font-mono); letter-spacing: .18em; text-anchor: middle; }
+.gps { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .15rem .55rem; min-height: 1.5rem; padding: 0 .5rem;
+  font: 500 .75rem var(--font-mono); color: var(--muted); text-align: center; }
+.gps-dot { width: .55rem; height: .55rem; border-radius: 50%; background: var(--muted); flex: none; }
+.gps[data-s="active"] { color: var(--primary-ink); }
+.gps[data-s="active"] .gps-dot { background: var(--primary-ink); }
+.gps[data-s="searching"] .gps-dot { animation: pulse 1.2s ease-in-out infinite; }
+.gps[data-s="weak"] .gps-dot { background: var(--peach); }
+.gps[data-s="denied"], .gps[data-s="unsupported"] { color: var(--danger); }
+.gps[data-s="denied"] .gps-dot, .gps[data-s="unsupported"] .gps-dot { background: var(--danger); }
+.gps-retry { border: 1px solid var(--line); background: var(--surface-2); border-radius: 99px; padding: .15rem .7rem; font: 700 .72rem var(--font-body); cursor: pointer; color: var(--fg); }
+@keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .35; transform: scale(.7); } }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: .6rem; margin-top: .7rem; }
+.stat { border: 1px solid var(--line); background: var(--surface); border-radius: 1.25rem; padding: .75rem .9rem; min-width: 0; }
+.stat span { display: block; font: 500 .6875rem var(--font-mono); text-transform: uppercase; letter-spacing: .12em; color: var(--muted); }
+.stat b { display: block; margin-top: .15rem; font: 700 1.5rem/1.2 var(--font-display); font-variant-numeric: tabular-nums; }
+.stat i { font: 400 .75rem var(--font-mono); font-style: normal; color: var(--muted); margin-left: .25rem; }
+.status { margin-top: .7rem; justify-content: space-between; display: flex; flex-wrap: wrap; align-items: center; gap: .6rem .8rem; }
+.seg { display: inline-flex; padding: .2rem; gap: .2rem; border-radius: 99px; background: var(--surface-2); border: 1px solid var(--line); }
+.seg button { border: 0; background: transparent; padding: .35rem .8rem; border-radius: 99px; font: 500 .75rem var(--font-mono); cursor: pointer; color: var(--muted); }
+.seg button[aria-pressed="true"] { background: var(--primary); color: var(--on-primary); font-weight: 700; }
+.tip { margin-top: .8rem; font-size: .75rem; color: var(--muted); line-height: 1.4; }
+.chart-panel { touch-action: pan-y; }
+.chart-card { margin-top: 0; }
+.chart-intro { margin-top: 0; text-align: center; }
+.chart-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; margin-top: .7rem; }
+.chart-stat { min-width: 0; border-radius: 1rem; padding: .7rem .8rem; border: 1px solid var(--line); border-left-width: 4px; }
+.chart-stat span { display: block; font: 500 .65rem var(--font-mono); text-transform: uppercase; letter-spacing: .08em; color: inherit; opacity: .78; }
+.chart-stat b { display: block; margin-top: .2rem; font: 700 1.15rem/1.2 var(--font-display); font-variant-numeric: tabular-nums; }
+.chart-stat i { font: 500 .68rem var(--font-mono); font-style: normal; opacity: .82; }
+.stat-max { background: #e1efff; border-color: #a9cdf4; color: #174d83; }
+.stat-avg { background: #d4e8ff; border-color: #94bff0; color: #1b5f9e; }
+.stat-dist { background: #edf5ff; border-color: #c5dcf6; color: #315d89; }
+.stat-time { background: #c3e0ff; border-color: #87b7eb; color: #164876; }
+.chart-legend { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem .75rem; margin-top: .75rem; font-size: .72rem; color: var(--muted); }
+.chart-legend > span:not(.chart-legend-title) { display: inline-flex; align-items: center; gap: .3rem; }
+.chart-legend-title { width: 100%; font-weight: 700; color: var(--fg); }
+.legend-dot { display: inline-block; width: .65rem; height: .65rem; border-radius: 50%; flex: none; }
+.legend-max { background: #5c9bd5; }
+.legend-avg { background: #3f86c6; }
+.legend-dist { background: #8fb8e2; }
+.legend-time { background: #2d6ea8; }
+#speedChart { display: block; width: 100%; height: auto; margin-top: .8rem; overflow: visible; }
+.chart-grid { stroke: var(--line); stroke-width: 1; stroke-dasharray: 3 5; }
+.chart-line { fill: none; stroke: var(--primary-ink); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.chart-area { fill: var(--primary); opacity: .18; }
+.chart-label { fill: var(--muted); font: 11px var(--font-mono); }
+.chart-foot { display: flex; justify-content: space-between; gap: .5rem; color: var(--muted); font-size: .7rem; flex-wrap: wrap; }
+
+/* info */
+.steps { display: grid; gap: .65rem; margin-top: 1.1rem; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
+.step { border: 1px solid var(--line); background: var(--surface); border-radius: 1.75rem; padding: 1rem; min-width: 0; }
+.step-top { display: flex; justify-content: space-between; align-items: center; }
+.ico { width: 2.5rem; height: 2.5rem; border-radius: 50%; display: grid; place-items: center;
+  background: color-mix(in srgb, var(--primary) 14%, transparent); color: var(--primary-ink); }
+.ico svg { width: 1.25rem; height: 1.25rem; }
+.n { font: 400 .875rem var(--font-mono); color: var(--muted); }
+.step h2, .note h2 { font-size: 1rem; line-height: 1.2; margin-top: .7rem; }
+.step p, .note p { font-size: .8125rem; color: var(--muted); line-height: 1.4; margin-top: .3rem; }
+.notes { display: grid; gap: .65rem; margin-top: .65rem; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
+.note { border: 1px solid var(--line); background: var(--surface); border-radius: 1.75rem; padding: 1rem; min-width: 0; }
+.note.safe { border-color: color-mix(in srgb, var(--peach) 35%, transparent); background: color-mix(in srgb, var(--peach) 9%, var(--surface)); }
+.note h2 { display: flex; align-items: center; gap: .5rem; margin-top: 0; }
+.note h2 svg { width: 1.1rem; height: 1.1rem; flex: none; }
+.note.safe h2 svg { color: var(--peach); }
+.note .btn { margin-top: .8rem; }
+.note .meta { display: flex; flex-wrap: wrap; gap: .3rem .8rem; margin-top: .6rem; font-size: .75rem; }
+.note .meta span { font-family: var(--font-mono); color: var(--muted); }
+
+@media (prefers-reduced-motion: reduce) {
+  .g-prog { transition: none; }
+  .gps[data-s="searching"] .gps-dot { animation: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <span class="logo"><img src="logo.png" alt="" width="58" height="58"></span>
+      <span>GyroRider</span>
+    </div>
+    <button class="lang" id="lang" type="button" aria-label="Langue / Language">EN</button>
+    <nav class="tabs" role="tablist">
+      <button class="tab" role="tab" type="button" data-view="speedo" data-i18n-aria="nav.speedo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg><span class="tab-label" data-i18n="nav.speedo"></span></button>
+      <button class="tab" role="tab" type="button" data-view="settings" data-i18n-aria="nav.settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg><span class="tab-label" data-i18n="nav.settings"></span></button>
+      <button class="tab" role="tab" type="button" data-view="info" data-i18n-aria="nav.info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><span class="tab-label" data-i18n="nav.info"></span></button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- SPEEDOMETER -->
+    <section class="view" id="view-speedo">
+      <div class="speed-switch" role="tablist">
+        <button class="speed-switch-tab active" type="button" role="tab" aria-selected="true" data-speed-panel="meter" data-i18n="speedo.tabMeter"></button>
+        <button class="speed-switch-tab" type="button" role="tab" aria-selected="false" data-speed-panel="graph" data-i18n="speedo.tabGraph"></button>
+      </div>
+
+      <div id="speedoMain">
+        <div class="panel gauge-wrap">
+          <div class="gps" id="gps" data-s="idle" role="status" aria-live="polite">
+            <i class="gps-dot"></i><span id="gpsTxt"></span>
+            <button class="gps-retry" id="gpsRetry" type="button" data-i18n="gps.retry" hidden></button>
+          </div>
+          <svg id="gauge" viewBox="0 0 300 250" role="img"></svg>
+        </div>
+        <div class="stats">
+          <div class="stat"><span data-i18n="speedo.max"></span><b id="stMax">0</b></div>
+          <div class="stat"><span data-i18n="speedo.avg"></span><b id="stAvg">0</b></div>
+          <div class="stat"><span data-i18n="speedo.dist"></span><b id="stDist">0</b></div>
+          <div class="stat"><span data-i18n="speedo.time"></span><b id="stTime">0:00</b></div>
+        </div>
+        <div class="panel status">
+          <div class="seg" role="group" aria-label="Unité">
+            <button type="button" data-unit="kmh" aria-pressed="true">km/h</button>
+            <button type="button" data-unit="mph" aria-pressed="false">mph</button>
+          </div>
+          <button class="btn" id="resetBtn" type="button" data-i18n="speedo.reset"></button>
+        </div>
+        <p class="tip" data-i18n="speedo.tip"></p>
+      </div>
+
+      <div class="chart-panel" id="speedChartPanel" hidden>
+        <div class="panel chart-card">
+          <p class="tip chart-intro" data-i18n="speedo.chartHint"></p>
+          <svg id="speedChart" viewBox="0 0 340 210" role="img"></svg>
+          <div class="chart-foot"><span data-i18n="speedo.chartStart"></span><span data-i18n="speedo.chartNow"></span></div>
+        </div>
+        <div class="chart-stats">
+          <div class="chart-stat stat-max"><span data-i18n="speedo.max"></span><b id="chartMax">0</b></div>
+          <div class="chart-stat stat-avg"><span data-i18n="speedo.avg"></span><b id="chartAvg">0</b></div>
+          <div class="chart-stat stat-dist"><span data-i18n="speedo.dist"></span><b id="chartDist">0</b></div>
+          <div class="chart-stat stat-time"><span data-i18n="speedo.time"></span><b id="chartTime">0:00</b></div>
+        </div>
+        <div class="chart-legend"><span class="chart-legend-title" data-i18n="speedo.chartLegend"></span><span><i class="legend-dot legend-max"></i><span data-i18n="speedo.max"></span></span><span><i class="legend-dot legend-avg"></i><span data-i18n="speedo.avg"></span></span><span><i class="legend-dot legend-dist"></i><span data-i18n="speedo.dist"></span></span><span><i class="legend-dot legend-time"></i><span data-i18n="speedo.time"></span></span></div>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section class="view" id="view-settings" hidden>
+      <h1 data-i18n="settings.title"></h1>
+      <div class="panel block">
+        <h2 data-i18n="set.meter"></h2>
+        <div class="row">
+          <div><label for="optWake" data-i18n="set.wake"></label><small data-i18n="set.wake.hint"></small></div>
+          <span class="switch"><input type="checkbox" id="optWake"></span>
+        </div>
+      </div>
+      <div class="panel block appearance-panel">
+        <h2 data-i18n="set.appearanceTitle"></h2>
+        <div class="row stack"><label for="bgPreset" data-i18n="set.background"></label>
+          <select id="bgPreset" class="appearance-select">
+            <option value="default" data-i18n="set.bgDefault"></option><option value="pink" data-i18n="set.bgPink"></option><option value="mint" data-i18n="set.bgMint"></option><option value="lavender" data-i18n="set.bgLavender"></option><option value="peach" data-i18n="set.bgPeach"></option><option value="yellow" data-i18n="set.bgYellow"></option><option value="sky" data-i18n="set.bgSky"></option>
+          </select>
+        </div>
+        <div class="row stack"><label for="bgImage" data-i18n="set.bgUpload"></label><input type="file" id="bgImage" accept="image/*"><button class="btn" id="bgImageRemove" type="button" data-i18n="set.bgRemove"></button><small data-i18n="set.bgUploadHint"></small></div>
+        <div class="row stack"><label for="uiOpacity"><span data-i18n="set.transparency"></span> <b id="uiOpacityValue">92%</b></label><input type="range" id="uiOpacity" min="35" max="100" step="1" value="92"><small data-i18n="set.transparencyHint"></small></div>
+      </div>
+    </section>
+
+    <!-- INFO -->
+    <section class="view" id="view-info" hidden>
+      <p class="kicker" data-i18n="setup.kicker"></p>
+      <h1 data-i18n="setup.title"></h1>
+      <p class="sub" data-i18n="setup.subtitle"></p>
+
+      <div class="steps">
+        <article class="step">
+          <div class="step-top"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/></svg></span><span class="n">01</span></div>
+          <h2 data-i18n="setup.step1.title"></h2><p data-i18n="setup.step1.body"></p>
+        </article>
+        <article class="step">
+          <div class="step-top"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg></span><span class="n">02</span></div>
+          <h2 data-i18n="setup.step2.title"></h2><p data-i18n="setup.step2.body"></p>
+        </article>
+        <article class="step">
+          <div class="step-top"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12a10 10 0 0 1 20 0"/><path d="M5 12a7 7 0 0 1 14 0"/><path d="M8 12a4 4 0 0 1 8 0"/><circle cx="12" cy="12" r="1"/></svg></span><span class="n">03</span></div>
+          <h2 data-i18n="setup.step3.title"></h2><p data-i18n="setup.step3.body"></p>
+        </article>
+        <article class="step">
+          <div class="step-top"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 7h1a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-2"/><path d="M6 7H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h1"/><path d="m11 7-3 5h4l-3 5"/><path d="M22 11v2"/></svg></span><span class="n">04</span></div>
+          <h2 data-i18n="setup.step4.title"></h2><p data-i18n="setup.step4.body"></p>
+        </article>
+      </div>
+
+      <div class="notes">
+        <div class="note safe">
+          <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg><span data-i18n="setup.safe.title"></span></h2>
+          <p data-i18n="setup.safe.body"></p>
+        </div>
+        <div class="note">
+          <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--primary-ink)"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg><span data-i18n="setup.free.title"></span></h2>
+          <p data-i18n="setup.free.body"></p>
+        </div>
+        <div class="note">
+          <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--primary-ink)"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><span data-i18n="setup.about.title"></span></h2>
+          <p data-i18n="setup.about.body"></p>
+          <p class="meta"><span><span data-i18n="setup.version"></span> 1.1.0</span><a href="https://github.com/bigbadbenqc/gyrorider" target="_blank" rel="noopener noreferrer" data-i18n="setup.source"></a><a href="privacy-policy.html" target="_blank" rel="noopener noreferrer" data-i18n="setup.privacy"></a></p>
+          <button class="btn primary" type="button" data-view="speedo" data-i18n="setup.back"></button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var store = {
+    get: function (k, d) { try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+  };
+
+  /* ---------- i18n ---------- */
+  var DICT = {
+    fr: {
+      'nav.speedo': 'Compteur', 'nav.settings': 'Réglages', 'nav.info': 'Infos', 'settings.title': 'Réglages',
+      'speedo.tabMeter': 'Compteur', 'speedo.tabGraph': 'Graphique',
+      'speedo.max': 'Vitesse max', 'speedo.avg': 'Moyenne en roulant', 'speedo.dist': 'Distance', 'speedo.time': 'Durée', 'speedo.reset': 'Réinitialiser',
+      'speedo.tip': 'Astuce : le GPS est plus précis dehors, téléphone fixé et écran dégagé. Tu peux aussi glisser l’écran pour passer du compteur au graphique.',
+      'speedo.chartHint': 'Évolution de la vitesse et résumé des statistiques de cette session.', 'speedo.chartLegend': 'Couleurs des statistiques :',
+      'speedo.chartStart': 'Départ', 'speedo.chartNow': 'Maintenant', 'speedo.chartWait': 'En attente des données GPS…', 'speedo.chartAria': 'Graphique de vitesse',
+      'gps.idle': 'GPS en pause', 'gps.searching': 'Recherche du signal GPS…', 'gps.active': 'GPS actif · ±{n} m', 'gps.weak': 'Signal GPS faible · ±{n} m',
+      'gps.denied': 'Localisation refusée. Autorise-la dans les réglages du téléphone.', 'gps.unsupported': 'GPS indisponible sur cet appareil.', 'gps.retry': 'Réessayer',
+      'set.meter': 'Compteur', 'set.wake': 'Garder l’écran allumé', 'set.wake.hint': 'Empêche la mise en veille lorsque l’appareil le permet.',
+      'set.wake.unsupported': 'Écran toujours allumé non pris en charge', 'set.wake.unavailable': 'Écran toujours allumé indisponible',
+      'set.appearanceTitle': 'Apparence', 'set.background': 'Arrière-plan', 'set.bgDefault': 'Bleu doux (défaut)', 'set.bgPink': 'Rose pastel', 'set.bgMint': 'Vert menthe', 'set.bgLavender': 'Lavande', 'set.bgPeach': 'Pêche', 'set.bgYellow': 'Jaune crème', 'set.bgSky': 'Bleu ciel',
+      'set.bgUpload': 'Utiliser ma propre image', 'set.bgRemove': 'Retirer mon image', 'set.bgUploadHint': 'Image de 3 Mo maximum.', 'set.imageTooBig': 'Image de 3 Mo maximum.', 'set.imageNotSaved': 'Image appliquée, mais trop lourde pour être mémorisée.',
+      'set.transparency': 'Transparence de l’interface', 'set.transparencyHint': 'Réduis le pourcentage pour rendre les panneaux plus transparents.',
+      'setup.kicker': 'Installation', 'setup.title': 'Prêt à rouler en quatre étapes', 'setup.subtitle': 'Un téléphone, un ciel dégagé, et c’est parti.',
+      'setup.step1.title': 'Fixe le téléphone', 'setup.step1.body': 'Place-le dans un support solide, écran bien visible. Il ne doit jamais bouger pendant que tu roules.',
+      'setup.step2.title': 'Autorise la localisation', 'setup.step2.body': 'Au premier lancement, accepte la permission de localisation, de préférence « précise », pour que le GPS puisse mesurer ta vitesse.',
+      'setup.step3.title': 'Attends le signal GPS', 'setup.step3.body': 'Dehors, avec le ciel dégagé, le signal arrive en quelques secondes. La vitesse s’affiche dès qu’une position fiable est reçue.',
+      'setup.step4.title': 'Protège la batterie', 'setup.step4.body': 'Garde « Garder l’écran allumé » activé pendant la sortie, et désactive l’économiseur de batterie pour GyroRider si le GPS s’interrompt.',
+      'setup.safe.title': 'Roule en sécurité', 'setup.safe.body': 'Ne touche pas au téléphone en roulant. Les mesures GPS sont indicatives : elles ne remplacent pas les instruments de ton véhicule ni le code de la route.',
+      'setup.free.title': 'Gratuit, sans compte', 'setup.free.body': 'Aucune donnée n’est envoyée. Ta position GPS reste sur ton téléphone et n’est pas enregistrée.',
+      'setup.about.title': 'À propos', 'setup.about.body': 'Compteur de vitesse GPS pour monoroue électrique, vélo et trottinette. Créé au Québec par Benoît Dumont.',
+      'setup.version': 'Version', 'setup.source': 'Code source', 'setup.privacy': 'Confidentialité', 'setup.back': 'Retour au compteur'
+    },
+    en: {
+      'nav.speedo': 'Speedometer', 'nav.settings': 'Settings', 'nav.info': 'Info', 'settings.title': 'Settings',
+      'speedo.tabMeter': 'Speedometer', 'speedo.tabGraph': 'Graph',
+      'speedo.max': 'Top speed', 'speedo.avg': 'Moving average', 'speedo.dist': 'Distance', 'speedo.time': 'Time', 'speedo.reset': 'Reset',
+      'speedo.tip': 'Tip: GPS is more accurate outdoors, with the phone mounted and the sky in view. You can also swipe the screen to switch between the speedometer and the graph.',
+      'speedo.chartHint': 'Speed trend and a summary of this session’s statistics.', 'speedo.chartLegend': 'Statistic colors:',
+      'speedo.chartStart': 'Start', 'speedo.chartNow': 'Now', 'speedo.chartWait': 'Waiting for GPS data…', 'speedo.chartAria': 'Speed graph',
+      'gps.idle': 'GPS paused', 'gps.searching': 'Searching for a GPS signal…', 'gps.active': 'GPS active · ±{n} m', 'gps.weak': 'Weak GPS signal · ±{n} m',
+      'gps.denied': 'Location denied. Allow it in your phone settings.', 'gps.unsupported': 'GPS is not available on this device.', 'gps.retry': 'Try again',
+      'set.meter': 'Speedometer', 'set.wake': 'Keep screen on', 'set.wake.hint': 'Prevents sleep when the device supports it.',
+      'set.wake.unsupported': 'Keep-awake is not supported', 'set.wake.unavailable': 'Screen wake lock unavailable',
+      'set.appearanceTitle': 'Appearance', 'set.background': 'Background', 'set.bgDefault': 'Soft blue (default)', 'set.bgPink': 'Pastel pink', 'set.bgMint': 'Mint green', 'set.bgLavender': 'Lavender', 'set.bgPeach': 'Peach', 'set.bgYellow': 'Cream yellow', 'set.bgSky': 'Sky blue',
+      'set.bgUpload': 'Use my own image', 'set.bgRemove': 'Remove my image', 'set.bgUploadHint': 'Image size limit: 3 MB.', 'set.imageTooBig': 'Image size limit: 3 MB.', 'set.imageNotSaved': 'Image applied, but too large to be remembered.',
+      'set.transparency': 'Interface transparency', 'set.transparencyHint': 'Lower the percentage to make panels more transparent.',
+      'setup.kicker': 'Setup', 'setup.title': 'Ready to ride in four steps', 'setup.subtitle': 'A phone, a clear sky, and you are off.',
+      'setup.step1.title': 'Mount the phone', 'setup.step1.body': 'Put it in a solid holder with the screen in view. It must never move while you ride.',
+      'setup.step2.title': 'Allow location', 'setup.step2.body': 'On first launch, accept the location permission, preferably “precise”, so GPS can measure your speed.',
+      'setup.step3.title': 'Wait for the GPS signal', 'setup.step3.body': 'Outdoors with a clear sky, the signal arrives within seconds. Your speed shows as soon as a reliable position is received.',
+      'setup.step4.title': 'Protect the battery', 'setup.step4.body': 'Keep “Keep screen on” enabled during your ride, and turn off battery saver for GyroRider if GPS stops.',
+      'setup.safe.title': 'Ride safe', 'setup.safe.body': 'Do not touch the phone while riding. GPS readings are indicative: they do not replace your vehicle’s instruments or traffic rules.',
+      'setup.free.title': 'Free, no account', 'setup.free.body': 'No data is sent anywhere. Your GPS position stays on your phone and is not saved.',
+      'setup.about.title': 'About', 'setup.about.body': 'GPS speedometer for electric unicycles, bikes and scooters. Created in Québec by Benoît Dumont.',
+      'setup.version': 'Version', 'setup.source': 'Source code', 'setup.privacy': 'Privacy', 'setup.back': 'Back to the speedometer'
+    }
+  };
+  var lang = store.get('gyrorider.lang.v1', null);
+  if (lang !== 'fr' && lang !== 'en') lang = (navigator.language || 'fr').slice(0, 2) === 'en' ? 'en' : 'fr';
+  function t(k) { return (DICT[lang] && DICT[lang][k]) || DICT.fr[k] || k; }
+
+  /* ---------- settings ---------- */
+  var SKEY = 'gyrorider.settings.v1';
+  var S = Object.assign({ keepAwake: true }, store.get(SKEY, {}));
+  function saveS() { store.set(SKEY, S); }
+
+  /* ---------- toast ---------- */
+  var toastTimer;
+  function toast(msg) {
+    var el = $('#toast'); el.textContent = msg; el.hidden = false;
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { el.hidden = true; }, 2600);
+  }
+
+  /* ---------- views ---------- */
+  var view = 'speedo';
+  var VIEWS = ['speedo', 'settings', 'info'];
+  function showView(name) {
+    if (VIEWS.indexOf(name) < 0) return;
+    if (view === 'speedo' && name !== 'speedo') stopGps();
+    view = name;
+    VIEWS.forEach(function (v) { $('#view-' + v).hidden = v !== name; });
+    $$('.tab').forEach(function (b) { b.setAttribute('aria-selected', b.dataset.view === name ? 'true' : 'false'); });
+    if (name === 'speedo') { startGps(); renderSpeedo(); }
+    window.scrollTo(0, 0);
+  }
+  $$('[data-view]').forEach(function (b) { b.addEventListener('click', function () { showView(b.dataset.view); }); });
+
+  /* ---------- wake lock ---------- */
+  var wl = null;
+  function lockWake() {
+    if (!S.keepAwake || document.hidden || !navigator.wakeLock || wl) return;
+    try {
+      navigator.wakeLock.request('screen').then(function (l) {
+        wl = l;
+        l.addEventListener('release', function () { if (wl === l) wl = null; });
+      }).catch(function () {
+        if (S.keepAwake) toast(t('set.wake.unavailable'));
+      });
+    } catch (e) {}
+  }
+  function unlockWake() {
+    if (wl) { var old = wl; wl = null; try { old.release(); } catch (e) {} }
+  }
+  function updateWakeLock() { if (S.keepAwake) lockWake(); else unlockWake(); }
+  $('#optWake').addEventListener('change', function (e) {
+    S.keepAwake = e.target.checked; saveS();
+    if (S.keepAwake && !navigator.wakeLock) toast(t('set.wake.unsupported'));
+    updateWakeLock();
+  });
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) { unlockWake(); stopGps(); }
+    else { if (S.keepAwake) lockWake(); if (view === 'speedo') startGps(); }
+  });
+
+  /* ---------- speedometer ---------- */
+  var unit = store.get('gyrorider.speedUnit.v1', 'kmh');
+  if (unit !== 'kmh' && unit !== 'mph') unit = 'kmh';
+  var G = { speed: 0, max: 0, dist: 0, moving: 0, elapsed: 0, acc: null, status: 'idle',
+            watch: null, last: null, prevT: 0, tick: null, lastFix: 0, gaugeKey: '', history: [], hStep: 2000, hLast: 0 };
+  var KMH_TO_MPH = 0.621371;
+  function conv(kmh) { return unit === 'kmh' ? kmh : kmh * KMH_TO_MPH; }
+
+  function haversine(a, b) {
+    var R = 6371000, rad = Math.PI / 180;
+    var dLat = (b.lat - a.lat) * rad, dLon = (b.lon - a.lon) * rad;
+    var s = Math.pow(Math.sin(dLat / 2), 2) + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.pow(Math.sin(dLon / 2), 2);
+    return 2 * R * Math.asin(Math.sqrt(s));
+  }
+  function pushHistory(ts) {
+    if (ts - G.hLast < G.hStep) return;
+    G.hLast = ts; G.history.push(G.speed);
+    // Garde toute la sortie en mémoire bornée : au-delà de 600 points, on garde un point sur deux.
+    if (G.history.length > 600) { G.history = G.history.filter(function (_, i) { return i % 2 === 0; }); G.hStep *= 2; }
+  }
+  function onPos(p) {
+    var c = p.coords, now = p.timestamp || Date.now();
+    G.acc = c.accuracy; G.lastFix = Date.now();
+    if (c.accuracy > 60) { G.status = 'weak'; renderSpeedo(); return; } // position trop imprécise : ignorée
+    G.status = c.accuracy > 40 ? 'weak' : 'active';
+    if (G.prevT) G.elapsed += Math.min(Math.max((now - G.prevT) / 1000, 0), 30);
+    G.prevT = now;
+    var cur = { lat: c.latitude, lon: c.longitude, t: now };
+    var v = c.speed, d = 0, dt = 0;
+    if (!G.last) { G.last = cur; }
+    else {
+      var dd = haversine(G.last, cur), ddt = (cur.t - G.last.t) / 1000;
+      if (v == null || isNaN(v)) {
+        // Pas de vitesse mesurée par le GPS : on la déduit du déplacement, en ignorant le bruit de position.
+        if (ddt > 0 && dd > Math.max(2, c.accuracy * 0.6)) { v = dd / ddt; d = dd; dt = ddt; G.last = cur; } else { v = 0; }
+      } else { d = dd; dt = ddt; G.last = cur; }
+    }
+    var kmh = (v || 0) * 3.6;
+    if (kmh < 1) G.speed = 0;
+    else G.speed = G.speed === 0 ? kmh : G.speed * 0.35 + kmh * 0.65;
+    if (kmh >= 1) { G.dist += d; G.moving += dt; }
+    G.max = Math.max(G.max, G.speed);
+    pushHistory(now);
+    renderSpeedo();
+  }
+  function startTick() {
+    if (G.tick) return;
+    G.tick = setInterval(function () {
+      var age = Date.now() - G.lastFix;
+      if (G.speed > 0 && age > 5000) G.speed = 0;
+      if ((G.status === 'active' || G.status === 'weak') && age > 15000) G.status = 'searching';
+      renderSpeedo();
+    }, 1000);
+  }
+  function stopTick() { if (G.tick) { clearInterval(G.tick); G.tick = null; } }
+  function startGps() {
+    if (G.watch != null) return;
+    if (!('geolocation' in navigator)) { G.status = 'unsupported'; renderSpeedo(); return; }
+    G.status = 'searching'; G.last = null; G.prevT = 0; G.lastFix = Date.now();
+    try {
+      G.watch = navigator.geolocation.watchPosition(onPos, function (err) {
+        if (err && err.code === 1) { G.status = 'denied'; stopWatch(); G.speed = 0; }
+        else if (G.status !== 'denied') G.status = 'searching';
+        renderSpeedo();
+      }, { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 });
+    } catch (e) { G.status = 'unsupported'; }
+    startTick(); renderSpeedo();
+  }
+  function stopWatch() {
+    if (G.watch != null) { try { navigator.geolocation.clearWatch(G.watch); } catch (e) {} G.watch = null; }
+  }
+  function stopGps() { stopWatch(); stopTick(); G.speed = 0; if (G.status !== 'denied' && G.status !== 'unsupported') G.status = 'idle'; renderSpeedo(); }
+  function resetStats() {
+    G.max = 0; G.dist = 0; G.moving = 0; G.elapsed = 0; G.speed = 0; G.last = null; G.prevT = 0;
+    G.history = []; G.hStep = 2000; G.hLast = 0; G.gaugeKey = ''; renderSpeedo();
+  }
+  $('#resetBtn').addEventListener('click', resetStats);
+  $('#gpsRetry').addEventListener('click', function () { stopWatch(); stopTick(); G.status = 'idle'; startGps(); });
+  $$('[data-unit]').forEach(function (b) {
+    b.addEventListener('click', function () { unit = b.dataset.unit; store.set('gyrorider.speedUnit.v1', unit); renderSpeedo(); });
+  });
+
+  var svg = $('#gauge');
+  function pt(a, r) { var x = a * Math.PI / 180; return [150 + r * Math.cos(x), 140 + r * Math.sin(x)]; }
+  function buildGauge(max) {
+    var r = 118, p1 = pt(135, r), p2 = pt(405, r);
+    var d = 'M' + p1[0].toFixed(2) + ' ' + p1[1].toFixed(2) + ' A' + r + ' ' + r + ' 0 1 1 ' + p2[0].toFixed(2) + ' ' + p2[1].toFixed(2);
+    var step = max > 80 ? 20 : 10, ticks = '';
+    for (var v = 0; v <= max; v += step) {
+      var a = 135 + 270 * v / max, o = pt(a, r - 14), i = pt(a, r - 22), l = pt(a, r - 38);
+      ticks += '<line class="g-tick" x1="' + o[0].toFixed(1) + '" y1="' + o[1].toFixed(1) + '" x2="' + i[0].toFixed(1) + '" y2="' + i[1].toFixed(1) + '"/>' +
+        '<text class="g-lab" x="' + l[0].toFixed(1) + '" y="' + l[1].toFixed(1) + '" text-anchor="middle" dominant-baseline="middle">' + v + '</text>';
+    }
+    svg.innerHTML = '<path class="g-track" d="' + d + '" pathLength="100"/>' +
+      '<path id="gProg" class="g-prog" d="' + d + '" pathLength="100" style="stroke-dasharray:0 100"/>' + ticks +
+      '<text id="gNum" class="g-num" x="150" y="150">0</text>' +
+      '<text id="gUnit" class="g-unit" x="150" y="176">' + (unit === 'kmh' ? 'KM/H' : 'MPH') + '</text>';
+  }
+  function fmtTime(s) {
+    s = Math.floor(s);
+    var h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60;
+    var mm = h ? ('0' + m).slice(-2) : String(m);
+    return (h ? h + ':' : '') + mm + ':' + ('0' + x).slice(-2);
+  }
+  function renderSpeedChart() {
+    var el = $('#speedChart'); if (!el) return;
+    var w = 340, h = 210, left = 30, right = 12, top = 12, bottom = 28;
+    var plotW = w - left - right, plotH = h - top - bottom, data = G.history;
+    var vals = data.map(conv);
+    var maxSpeed = Math.max(20, 20 * Math.ceil(Math.max.apply(null, vals.concat([20])) / 20)); // multiple de 20 : graduations rondes
+    var grid = '', labels = '';
+    for (var i = 0; i <= 4; i++) {
+      var y = top + plotH * i / 4, val = maxSpeed * (4 - i) / 4;
+      grid += '<line class="chart-grid" x1="' + left + '" y1="' + y + '" x2="' + (w - right) + '" y2="' + y + '"/>';
+      labels += '<text class="chart-label" x="' + (left - 6) + '" y="' + (y + 4) + '" text-anchor="end">' + Math.round(val) + '</text>';
+    }
+    var pts = vals.map(function (v, i) { return [left + (vals.length < 2 ? plotW / 2 : plotW * i / (vals.length - 1)), top + plotH * (1 - v / maxSpeed)]; });
+    var path = pts.map(function (p, i) { return (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' ');
+    var area = pts.length ? path + ' L' + pts[pts.length - 1][0].toFixed(1) + ' ' + (top + plotH) + ' L' + pts[0][0].toFixed(1) + ' ' + (top + plotH) + ' Z' : '';
+    el.innerHTML = grid + labels + (pts.length > 1
+      ? '<path class="chart-area" d="' + area + '"/><path class="chart-line" d="' + path + '"/>'
+      : '<text class="chart-label" x="170" y="105" text-anchor="middle">' + t('speedo.chartWait') + '</text>');
+    el.setAttribute('aria-label', t('speedo.chartAria'));
+  }
+  function renderStats() {
+    var u = unit === 'kmh' ? 'km/h' : 'mph', du = unit === 'kmh' ? 'km' : 'mi';
+    var avg = G.moving > 0 ? G.dist / G.moving * 3.6 : 0;
+    var max = conv(G.max).toFixed(1), av = conv(avg).toFixed(1), dist = conv(G.dist / 1000).toFixed(2), time = fmtTime(G.elapsed);
+    $('#stMax').innerHTML = max + '<i>' + u + '</i>';
+    $('#stAvg').innerHTML = av + '<i>' + u + '</i>';
+    $('#stDist').innerHTML = dist + '<i>' + du + '</i>';
+    $('#stTime').textContent = time;
+    $('#chartMax').innerHTML = max + ' <i>' + u + '</i>';
+    $('#chartAvg').innerHTML = av + ' <i>' + u + '</i>';
+    $('#chartDist').innerHTML = dist + ' <i>' + du + '</i>';
+    $('#chartTime').textContent = time;
+  }
+  function renderGps() {
+    var s = G.status, box = $('#gps');
+    box.setAttribute('data-s', s);
+    var txt = t('gps.' + s).replace('{n}', G.acc == null ? '–' : Math.round(G.acc));
+    $('#gpsTxt').textContent = txt;
+    $('#gpsRetry').hidden = !(s === 'denied');
+  }
+  function renderSpeedo() {
+    var v = conv(G.speed), base = unit === 'kmh' ? 60 : 40;
+    // L'échelle ne fait que grandir pendant la session, pour que la jauge ne « saute » pas en ralentissant.
+    var max = Math.max(base, Math.ceil(Math.max(v, conv(G.max)) / 20) * 20);
+    var key = unit + max;
+    if (G.gaugeKey !== key) { buildGauge(max); G.gaugeKey = key; }
+    var pct = Math.min(1, v / max) * 100;
+    var prog = $('#gProg');
+    if (prog) { prog.style.strokeDasharray = pct.toFixed(1) + ' 100'; prog.style.opacity = pct < 0.5 ? 0 : 1; prog.classList.toggle('hot', pct > 85); }
+    $('#gNum').textContent = Math.round(v);
+    svg.setAttribute('aria-label', Math.round(v) + (unit === 'kmh' ? ' km/h' : ' mph'));
+    renderStats();
+    renderGps();
+    $$('[data-unit]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.unit === unit ? 'true' : 'false'); });
+    if (!$('#speedChartPanel').hidden) renderSpeedChart();
+  }
+  function showSpeedChart(show) {
+    $('#speedoMain').hidden = !!show; $('#speedChartPanel').hidden = !show;
+    $$('[data-speed-panel]').forEach(function (b) { var active = b.dataset.speedPanel === (show ? 'graph' : 'meter'); b.classList.toggle('active', active); b.setAttribute('aria-selected', active ? 'true' : 'false'); });
+    if (show) renderSpeedChart();
+  }
+  $$('[data-speed-panel]').forEach(function (b) { b.addEventListener('click', function () { showSpeedChart(b.dataset.speedPanel === 'graph'); }); });
+  (function () {
+    var el = $('#view-speedo'), sx = 0, sy = 0;
+    el.addEventListener('touchstart', function (e) { if (e.touches && e.touches.length === 1) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; } }, { passive: true });
+    el.addEventListener('touchend', function (e) {
+      if (!e.changedTouches || !e.changedTouches.length) return;
+      var dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+      if (Math.abs(dx) < 65 || Math.abs(dx) < Math.abs(dy) * 1.25) return;
+      showSpeedChart(dx < 0);
+    }, { passive: true });
+  })();
+
+  /* ---------- appearance ---------- */
+  var BG_PRESETS = { 'default': ['#eaf3fb', '#ffffff', '#dcebf8', '#c8dcee', '#10263b', '#55708a', '#8bbff0', '#245b8f'], pink: ['#fff0f5', '#fffafd', '#ffe5ee', '#f1c9d8', '#694255', '#956b7e', '#efb4cc', '#8a4566'], mint: ['#eaf8f1', '#fbfffd', '#ddf2e7', '#bfe2d0', '#2f5948', '#5c8472', '#9dd9bd', '#2e7956'], lavender: ['#f2efff', '#fdfbff', '#e9e3ff', '#d4c9f3', '#4d426e', '#786c9a', '#b9a9ed', '#6650a5'], peach: ['#fff2e8', '#fffdfa', '#ffe5d2', '#f2cfb8', '#704c39', '#9a735b', '#f1bd98', '#9b5b31'], yellow: ['#fff9df', '#fffef7', '#fff1b8', '#eadfae', '#66572d', '#8c7b4b', '#f1d77e', '#80671b'], sky: ['#e9f7ff', '#fbfeff', '#d9f0ff', '#bddff2', '#294f68', '#5c8198', '#9ed5f4', '#276d99'] };
+  var AKEY = 'gyrorider.appearance.v1';
+  var appearance = Object.assign({ preset: 'default', opacity: 92, image: '' }, store.get(AKEY, {}));
+  function applyAppearance() {
+    var p = BG_PRESETS[appearance.preset] || BG_PRESETS['default'], r = document.documentElement;
+    ['--bg', '--surface', '--surface-2', '--line', '--fg', '--muted', '--primary'].forEach(function (v, i) { r.style.setProperty(v, p[i]); });
+    r.style.setProperty('--primary-ink', p[7]);
+    r.style.setProperty('--ui-opacity', (Number(appearance.opacity) || 92) + '%');
+    if (appearance.image) r.style.setProperty('--custom-wallpaper', 'url("' + appearance.image + '")'); else r.style.removeProperty('--custom-wallpaper');
+    $('#bgPreset').value = appearance.preset || 'default';
+    $('#uiOpacity').value = appearance.opacity || 92;
+    $('#uiOpacityValue').textContent = (appearance.opacity || 92) + '%';
+    var meta = $('meta[name="theme-color"]'); if (meta) meta.setAttribute('content', p[0]);
+  }
+  $('#bgPreset').addEventListener('change', function () { appearance.preset = this.value; appearance.image = ''; store.set(AKEY, appearance); applyAppearance(); });
+  $('#uiOpacity').addEventListener('input', function () { appearance.opacity = +this.value; store.set(AKEY, appearance); applyAppearance(); });
+  $('#bgImage').addEventListener('change', function () {
+    var f = this.files && this.files[0]; if (!f) return;
+    var input = this;
+    if (!f.type.startsWith('image/') || f.size > 3 * 1024 * 1024) { toast(t('set.imageTooBig')); input.value = ''; return; }
+    var rd = new FileReader();
+    rd.onload = function () {
+      appearance.image = rd.result; applyAppearance();
+      if (!store.set(AKEY, appearance)) toast(t('set.imageNotSaved'));
+    };
+    rd.readAsDataURL(f);
+  });
+  $('#bgImageRemove').addEventListener('click', function () { appearance.image = ''; store.set(AKEY, appearance); $('#bgImage').value = ''; applyAppearance(); });
+
+  /* ---------- language ---------- */
+  function applyLang() {
+    document.documentElement.lang = lang;
+    $$('[data-i18n]').forEach(function (el) { el.textContent = t(el.dataset.i18n); });
+    $$('[data-i18n-aria]').forEach(function (el) { var l = t(el.dataset.i18nAria); el.setAttribute('aria-label', l); el.setAttribute('title', l); });
+    $('#lang').textContent = lang === 'fr' ? 'EN' : 'FR';
+    renderSpeedo();
+  }
+  $('#lang').addEventListener('click', function () {
+    lang = lang === 'fr' ? 'en' : 'fr'; store.set('gyrorider.lang.v1', lang); applyLang();
+  });
+
+  /* ---------- init ---------- */
+  $('#optWake').checked = !!S.keepAwake;
+  applyAppearance();
+  applyLang();
+  if (S.keepAwake) updateWakeLock();
+  var h = (location.hash || '').replace('#', '');
+  showView(VIEWS.indexOf(h) >= 0 ? h : 'speedo');
+  if ('serviceWorker' in navigator && location.protocol === 'https:' && location.hostname !== 'localhost') {
+    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+  }
+})();
+</script>
+</body>
 </html>

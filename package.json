@@ -1,48 +1,21 @@
 {
-  "name": "ridehorn-free",
+  "name": "gyrorider",
+  "version": "1.1.0",
   "private": true,
-  "version": "1.0.0",
-  "description": "100% free electric horn app for Electric Unicycles (EUC), bikes, scooters, and kids.",
-  "type": "module",
+  "description": "GyroRider : compteur de vitesse GPS pour monoroue électrique, vélo et trottinette",
   "scripts": {
-    "dev": "vite --port=3000 --host=0.0.0.0",
-    "build": "vite build",
-    "preview": "vite preview",
+    "build": "node scripts/build-web.cjs",
+    "serve": "node scripts/build-web.cjs && npx --yes serve dist",
     "cap:sync": "npx cap sync",
     "build:android": "npm run build && npx cap sync android",
-    "build:ios": "npm run build && npx cap sync ios",
-    "package:release": "node scripts/create-release-package.cjs",
-    "clean": "rm -rf dist server.js release-packages",
-    "lint": "tsc --noEmit"
+    "build:ios": "npm run build && npx cap sync ios"
   },
   "dependencies": {
     "@capacitor/android": "^8.5.3",
     "@capacitor/core": "^8.5.3",
-    "@capacitor/ios": "^8.5.3",
-    "@google/genai": "^2.4.0",
-    "@tailwindcss/vite": "^4.3.3",
-    "@vitejs/plugin-react": "^6.1.1",
-    "canvas-confetti": "^1.9.4",
-    "dotenv": "^17.2.3",
-    "express": "^4.21.2",
-    "lucide-react": "^0.546.0",
-    "motion": "^12.23.24",
-    "react": "^19.0.1",
-    "react-dom": "^19.0.1",
-    "three": "^0.186.1",
-    "vite": "^8.3.0"
+    "@capacitor/ios": "^8.5.3"
   },
   "devDependencies": {
-    "@capacitor/cli": "^8.5.3",
-    "@types/canvas-confetti": "^1.9.0",
-    "@types/express": "^4.17.21",
-    "@types/node": "^22.14.0",
-    "@types/react": "^19.3.0",
-    "@types/react-dom": "^19.3.0",
-    "@types/three": "^0.186.0",
-    "autoprefixer": "^10.4.21",
-    "tailwindcss": "^4.3.3",
-    "tsx": "^4.21.0",
-    "typescript": "^7.0.2"
+    "@capacitor/cli": "^8.5.3"
   }
 }

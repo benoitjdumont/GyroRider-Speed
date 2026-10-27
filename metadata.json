@@ -1,6 +1,0 @@
-{
-  "name": "WheelLog",
-  "description": "Fun, free, and loud GyroRyder companion app for bikes, scooters, and electric unicycles. Features Bluetooth handlebar remotes, real-time audio visualizer, GPS speedometer, outdoor boost, and custom sounds. Created by Benoît Dumont.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}

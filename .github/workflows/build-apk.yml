@@ -1,77 +1,64 @@
-name: Build Standalone Native Android APK
+name: Construire l'APK
 
 on:
-  push:
-    branches:
-      - main
-      - master
-    tags:
-      - 'v*'
   workflow_dispatch:
+  push:
+    branches: [main]
+    tags: ['v*']
 
 permissions:
   contents: write
 
 jobs:
-  build-apk:
-    name: Build Standalone Android APK (.apk)
+  apk:
     runs-on: ubuntu-24.04
-
     steps:
-      - name: Checkout Code
-        uses: actions/checkout@v5
+      - uses: actions/checkout@v5
 
-      - name: Set up Java 21
-        uses: actions/setup-java@v5
-        with:
-          distribution: 'temurin'
-          java-version: '21'
-
-      - name: Accept Android SDK Licenses
-        run: yes | sdkmanager --licenses || true
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v5
+      - uses: actions/setup-node@v6
         with:
           node-version: 22
 
-      - name: Install Dependencies
-        run: npm ci || npm install
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
 
-      - name: Build Web Application
+      - name: Installer les dépendances
+        run: npm install
+
+      - name: Préparer les fichiers web
         run: npm run build
 
-      - name: Sync Web Assets to Native Android Project
+      - name: Synchroniser le projet Android
         run: npx cap sync android
 
-      - name: Make Gradle Wrapper Executable
-        run: chmod +x ./android/gradlew
-
-      - name: Build Native Android APK and Google Play AAB Bundle
+      - name: Construire l'APK de test
+        working-directory: android
         run: |
-          cd android
-          ./gradlew assembleDebug bundleRelease --stacktrace --no-daemon || ./gradlew assembleDebug --stacktrace --no-daemon
-          cd ..
+          chmod +x gradlew
+          ./gradlew assembleDebug
 
-      - name: Prepare Android Release Artifacts
-        run: |
-          mkdir -p release-apk
-          find android/app/build/outputs/apk/ -name "*.apk" -exec cp {} release-apk/GyroRyder-v1.0.0.apk \; || true
-          find android/app/build/outputs/bundle/ -name "*.aab" -exec cp {} release-apk/GyroRyder-v1.0.0-playstore.aab \; || true
-          ls -la release-apk/
+      - name: Renommer l'APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk GyroRider.apk
 
-      - name: Upload Android Binaries as Workflow Artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: GyroRyder-Android-Release-Artifacts
-          path: release-apk/
-          if-no-files-found: warn
-          retention-days: 30
-
-      - name: Attach Standalone APK to GitHub Release
+      - name: Publier une préversion GitHub
+        if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
-        if: startsWith(github.ref, 'refs/tags/')
         with:
-          files: release-apk/GyroRyder-v1.0.0.apk
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          name: GyroRider ${{ github.ref_name }}
+          tag_name: ${{ github.ref_name }}
+          prerelease: true
+          generate_release_notes: true
+          body: |
+            Préversion publique de test de GyroRider.
+
+            **Important :** cet APK est construit en mode debug et signé avec une clé de développement. Il est destiné aux essais par installation directe, pas à une publication sur Google Play.
+          files: GyroRider.apk
+
+      - name: Archiver l'APK de test
+        uses: actions/upload-artifact@v6
+        with:
+          name: GyroRider-apk
+          path: GyroRider.apk
+          retention-days: 30
