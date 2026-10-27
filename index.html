@@ -400,7 +400,7 @@ button { font: inherit; color: inherit; }
     if (name === 'speedo') { startGps(); renderSpeedo(); }
     window.scrollTo(0, 0);
   }
-  $$('[data-view]').forEach(function (b) { b.addEventListener('click', function () { showView(b.dataset.view); }); });
+  document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-view]'); if (!b) return; e.preventDefault(); showView(b.dataset.view); });
 
   /* ---------- wake lock ---------- */
   var wl = null;
@@ -473,6 +473,7 @@ button { font: inherit; color: inherit; }
     G.max = Math.max(G.max, G.speed);
     pushHistory(now);
     renderSpeedo();
+    checkSpeedAlert();
   }
   function startTick() {
     if (G.tick) return;
@@ -481,6 +482,7 @@ button { font: inherit; color: inherit; }
       if (G.speed > 0 && age > 5000) G.speed = 0;
       if ((G.status === 'active' || G.status === 'weak') && age > 15000) G.status = 'searching';
       renderSpeedo();
+      checkSpeedAlert();
     }, 1000);
   }
   function stopTick() { if (G.tick) { clearInterval(G.tick); G.tick = null; } }
@@ -508,7 +510,7 @@ button { font: inherit; color: inherit; }
   $('#resetBtn').addEventListener('click', resetStats);
   $('#gpsRetry').addEventListener('click', function () { stopWatch(); stopTick(); G.status = 'idle'; startGps(); });
   $$('[data-unit]').forEach(function (b) {
-    b.addEventListener('click', function () { unit = b.dataset.unit; store.set('gyrorider.speedUnit.v1', unit); renderSpeedo(); });
+    b.addEventListener('click', function () { var limitKmh = currentLimitKmh(); unit = b.dataset.unit; store.set('gyrorider.speedUnit.v1', unit); G.gaugeKey = ''; renderSpeedo(); alertLimit.value = Math.round(limitToDisplay(limitKmh)); renderProfileSelect(); updateAlertStatus(); });
   });
 
   var svg = $('#gauge');
@@ -548,6 +550,119 @@ button { font: inherit; color: inherit; }
     renderGps();
     $$('[data-unit]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.unit === unit ? 'true' : 'false'); });
   }
+
+  /* ---------- speed warning profiles ---------- */
+  var PKEY = 'gyrorider.speedProfiles.v1';
+  var profiles = store.get(PKEY, []);
+  if (!Array.isArray(profiles)) profiles = [];
+  var activeProfileId = store.get('gyrorider.activeSpeedProfile.v1', '');
+  var alertEnabled = store.get('gyrorider.speedAlertsEnabled.v1', true) !== false;
+  var alertCtx = null, alertStage = 0, alertLastAt = 0;
+  var alertSelect = $('#alertPreset'), alertName = $('#alertName'), alertLimit = $('#alertLimit'), alertSound = $('#alertSound');
+  function currentLimitKmh() {
+    var n = Number(alertLimit.value);
+    if (!isFinite(n) || n < 5) n = 25;
+    return Math.max(5, Math.min(200, unit === 'kmh' ? n : n / KMH_TO_MPH));
+  }
+  function limitToDisplay(kmh) { return unit === 'kmh' ? kmh : kmh * KMH_TO_MPH; }
+  function renderProfileSelect() {
+    alertSelect.innerHTML = '';
+    var blank = document.createElement('option');
+    blank.value = '';
+    blank.textContent = lang === 'fr' ? '— Choisir un profil —' : '— Choose a profile —';
+    alertSelect.appendChild(blank);
+    profiles.forEach(function (p) {
+      var o = document.createElement('option');
+      o.value = p.id;
+      o.textContent = p.name + ' · ' + Math.round(limitToDisplay(p.limitKmh)) + ' ' + (unit === 'kmh' ? 'km/h' : 'mph');
+      alertSelect.appendChild(o);
+    });
+    alertSelect.value = profiles.some(function (p) { return p.id === activeProfileId; }) ? activeProfileId : '';
+  }
+  function updateAlertStatus(message) {
+    if (message) { $('#alertStatus').textContent = message; return; }
+    $('#alertUnit').textContent = unit === 'kmh' ? 'km/h' : 'mph';
+    $('#alertStatus').textContent = alertEnabled
+      ? (lang === 'fr' ? 'Alerte active à ' : 'Alert active at ') + Math.round(limitToDisplay(currentLimitKmh())) + ' ' + (unit === 'kmh' ? 'km/h' : 'mph')
+      : (lang === 'fr' ? 'Alertes désactivées' : 'Alerts disabled');
+  }
+  function loadActiveProfile() {
+    var p = profiles.find(function (x) { return x.id === alertSelect.value; });
+    if (!p) { activeProfileId = ''; store.set('gyrorider.activeSpeedProfile.v1', ''); return; }
+    activeProfileId = p.id; store.set('gyrorider.activeSpeedProfile.v1', activeProfileId);
+    alertName.value = p.name;
+    alertLimit.value = Math.round(limitToDisplay(p.limitKmh));
+    alertSound.value = String(p.sound || 1);
+    alertEnabled = p.enabled !== false;
+    $('#alertEnabled').checked = alertEnabled;
+    store.set('gyrorider.speedAlertsEnabled.v1', alertEnabled);
+    alertStage = 0; updateAlertStatus();
+  }
+  function playBeep(kind) {
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) { toast(lang === 'fr' ? 'Son non pris en charge' : 'Sound not supported'); return; }
+      if (!alertCtx) alertCtx = new AC();
+      if (alertCtx.state === 'suspended') alertCtx.resume();
+      var patterns = kind === '2' ? [[740,.11],[740,.11]] : kind === '3' ? [[1050,.2]] : kind === '4' ? [[520,.12],[760,.12],[520,.12]] : [[660,.18]];
+      var t0 = alertCtx.currentTime + .03;
+      patterns.forEach(function (pair, i) {
+        var osc = alertCtx.createOscillator(), gain = alertCtx.createGain(), start = t0 + i * (pair[1] + .08);
+        osc.type = kind === '3' ? 'sine' : 'triangle';
+        osc.frequency.value = pair[0];
+        gain.gain.setValueAtTime(.0001, start);
+        gain.gain.exponentialRampToValueAtTime(.16, start + .015);
+        gain.gain.exponentialRampToValueAtTime(.0001, start + pair[1]);
+        osc.connect(gain); gain.connect(alertCtx.destination);
+        osc.start(start); osc.stop(start + pair[1] + .02);
+      });
+    } catch (e) {}
+  }
+  function checkSpeedAlert() {
+    if (!alertEnabled) return;
+    var limit = currentLimitKmh(), s = G.speed;
+    var stage = s >= limit ? 2 : s >= limit * .9 ? 1 : 0;
+    if (stage > alertStage && Date.now() - alertLastAt > 2500) {
+      alertLastAt = Date.now(); alertStage = stage;
+      var p = profiles.find(function (x) { return x.id === activeProfileId; });
+      playBeep(String(p ? p.sound : alertSound.value || '1'));
+      updateAlertStatus(stage === 2
+        ? (lang === 'fr' ? 'Limite atteinte : ' : 'Limit reached: ') + Math.round(limitToDisplay(limit)) + ' ' + (unit === 'kmh' ? 'km/h' : 'mph')
+        : (lang === 'fr' ? 'Approche de la limite : ' : 'Approaching limit: ') + Math.round(limitToDisplay(limit)) + ' ' + (unit === 'kmh' ? 'km/h' : 'mph'));
+    }
+    if (stage === 0) alertStage = 0;
+  }
+  function saveProfile() {
+    var name = alertName.value.trim() || (lang === 'fr' ? 'Mon profil' : 'My profile');
+    var id = activeProfileId || ('p' + Date.now().toString(36));
+    var profile = { id: id, name: name, limitKmh: currentLimitKmh(), sound: Number(alertSound.value) || 1, enabled: $('#alertEnabled').checked };
+    var idx = profiles.findIndex(function (p) { return p.id === id; });
+    if (idx >= 0) profiles[idx] = profile; else profiles.push(profile);
+    if (profiles.length > 12) profiles = profiles.slice(profiles.length - 12);
+    activeProfileId = id; alertEnabled = profile.enabled;
+    store.set(PKEY, profiles); store.set('gyrorider.activeSpeedProfile.v1', id); store.set('gyrorider.speedAlertsEnabled.v1', alertEnabled);
+    renderProfileSelect(); alertSelect.value = id; alertStage = 0; updateAlertStatus();
+    toast(lang === 'fr' ? 'Profil enregistré' : 'Profile saved');
+  }
+  alertSelect.addEventListener('change', loadActiveProfile);
+  $('#alertSave').addEventListener('click', saveProfile);
+  $('#alertDelete').addEventListener('click', function () {
+    if (!activeProfileId) return;
+    profiles = profiles.filter(function (p) { return p.id !== activeProfileId; });
+    store.set(PKEY, profiles); activeProfileId = ''; store.set('gyrorider.activeSpeedProfile.v1', '');
+    alertSelect.value = ''; alertName.value = ''; alertStage = 0; renderProfileSelect(); updateAlertStatus();
+  });
+  $('#alertEnabled').checked = alertEnabled;
+  $('#alertEnabled').addEventListener('change', function () {
+    alertEnabled = this.checked; store.set('gyrorider.speedAlertsEnabled.v1', alertEnabled); alertStage = 0; updateAlertStatus();
+  });
+  $('#alertTest').addEventListener('click', function () { playBeep(alertSound.value); });
+  alertLimit.addEventListener('change', function () { alertStage = 0; updateAlertStatus(); });
+  alertSound.addEventListener('change', function () { updateAlertStatus(); });
+  renderProfileSelect();
+  if (activeProfileId && profiles.some(function (p) { return p.id === activeProfileId; })) loadActiveProfile();
+  else { alertLimit.value = Math.round(limitToDisplay(25)); updateAlertStatus(); }
+
   /* ---------- appearance ---------- */
   var BG_PRESETS = { 'default': ['#eaf3fb', '#ffffff', '#dcebf8', '#c8dcee', '#10263b', '#55708a', '#8bbff0', '#245b8f'], pink: ['#fff0f5', '#fffafd', '#ffe5ee', '#f1c9d8', '#694255', '#956b7e', '#efb4cc', '#8a4566'], mint: ['#eaf8f1', '#fbfffd', '#ddf2e7', '#bfe2d0', '#2f5948', '#5c8472', '#9dd9bd', '#2e7956'], lavender: ['#f2efff', '#fdfbff', '#e9e3ff', '#d4c9f3', '#4d426e', '#786c9a', '#b9a9ed', '#6650a5'], peach: ['#fff2e8', '#fffdfa', '#ffe5d2', '#f2cfb8', '#704c39', '#9a735b', '#f1bd98', '#9b5b31'], yellow: ['#fff9df', '#fffef7', '#fff1b8', '#eadfae', '#66572d', '#8c7b4b', '#f1d77e', '#80671b'], sky: ['#e9f7ff', '#fbfeff', '#d9f0ff', '#bddff2', '#294f68', '#5c8198', '#9ed5f4', '#276d99'] };
   var AKEY = 'gyrorider.appearance.v1';
