@@ -217,12 +217,7 @@ button { font: inherit; color: inherit; }
   <main>
     <!-- SPEEDOMETER -->
     <section class="view" id="view-speedo">
-      <div class="speed-switch" role="tablist">
-        <button class="speed-switch-tab active" type="button" role="tab" aria-selected="true" data-speed-panel="meter" data-i18n="speedo.tabMeter"></button>
-        <button class="speed-switch-tab" type="button" role="tab" aria-selected="false" data-speed-panel="graph" data-i18n="speedo.tabGraph"></button>
-      </div>
-
-      <div id="speedoMain">
+<div id="speedoMain">
         <div class="panel gauge-wrap">
           <div class="gps" id="gps" data-s="idle" role="status" aria-live="polite">
             <i class="gps-dot"></i><span id="gpsTxt"></span>
@@ -246,20 +241,6 @@ button { font: inherit; color: inherit; }
         <p class="tip" data-i18n="speedo.tip"></p>
       </div>
 
-      <div class="chart-panel" id="speedChartPanel" hidden>
-        <div class="panel chart-card">
-          <p class="tip chart-intro" data-i18n="speedo.chartHint"></p>
-          <svg id="speedChart" viewBox="0 0 340 210" role="img"></svg>
-          <div class="chart-foot"><span data-i18n="speedo.chartStart"></span><span data-i18n="speedo.chartNow"></span></div>
-        </div>
-        <div class="chart-stats">
-          <div class="chart-stat stat-max"><span data-i18n="speedo.max"></span><b id="chartMax">0</b></div>
-          <div class="chart-stat stat-avg"><span data-i18n="speedo.avg"></span><b id="chartAvg">0</b></div>
-          <div class="chart-stat stat-dist"><span data-i18n="speedo.dist"></span><b id="chartDist">0</b></div>
-          <div class="chart-stat stat-time"><span data-i18n="speedo.time"></span><b id="chartTime">0:00</b></div>
-        </div>
-        <div class="chart-legend"><span class="chart-legend-title" data-i18n="speedo.chartLegend"></span><span><i class="legend-dot legend-max"></i><span data-i18n="speedo.max"></span></span><span><i class="legend-dot legend-avg"></i><span data-i18n="speedo.avg"></span></span><span><i class="legend-dot legend-dist"></i><span data-i18n="speedo.dist"></span></span><span><i class="legend-dot legend-time"></i><span data-i18n="speedo.time"></span></span></div>
-      </div>
     </section>
 
     <!-- SETTINGS -->
@@ -345,7 +326,7 @@ button { font: inherit; color: inherit; }
       'nav.speedo': 'Compteur', 'nav.settings': 'Réglages', 'nav.info': 'Infos', 'settings.title': 'Réglages',
       'speedo.tabMeter': 'Compteur', 'speedo.tabGraph': 'Graphique',
       'speedo.max': 'Vitesse max', 'speedo.avg': 'Moyenne en roulant', 'speedo.dist': 'Distance', 'speedo.time': 'Durée', 'speedo.reset': 'Réinitialiser',
-      'speedo.tip': 'Astuce : le GPS est plus précis dehors, téléphone fixé et écran dégagé. Tu peux aussi glisser l’écran pour passer du compteur au graphique.',
+      'speedo.tip': 'Astuce : le GPS est plus précis dehors, téléphone fixé et écran dégagé. Les statistiques se mettent à jour pendant ta sortie.',
       'speedo.chartHint': 'Évolution de la vitesse et résumé des statistiques de cette session.', 'speedo.chartLegend': 'Couleurs des statistiques :',
       'speedo.chartStart': 'Départ', 'speedo.chartNow': 'Maintenant', 'speedo.chartWait': 'En attente des données GPS…', 'speedo.chartAria': 'Graphique de vitesse',
       'gps.idle': 'GPS en pause', 'gps.searching': 'Recherche du signal GPS…', 'gps.active': 'GPS actif · ±{n} m', 'gps.weak': 'Signal GPS faible · ±{n} m',
@@ -369,7 +350,7 @@ button { font: inherit; color: inherit; }
       'nav.speedo': 'Speedometer', 'nav.settings': 'Settings', 'nav.info': 'Info', 'settings.title': 'Settings',
       'speedo.tabMeter': 'Speedometer', 'speedo.tabGraph': 'Graph',
       'speedo.max': 'Top speed', 'speedo.avg': 'Moving average', 'speedo.dist': 'Distance', 'speedo.time': 'Time', 'speedo.reset': 'Reset',
-      'speedo.tip': 'Tip: GPS is more accurate outdoors, with the phone mounted and the sky in view. You can also swipe the screen to switch between the speedometer and the graph.',
+      'speedo.tip': 'Tip: GPS is more accurate outdoors, with the phone mounted and the sky in view. Your statistics update throughout your ride.',
       'speedo.chartHint': 'Speed trend and a summary of this session’s statistics.', 'speedo.chartLegend': 'Statistic colors:',
       'speedo.chartStart': 'Start', 'speedo.chartNow': 'Now', 'speedo.chartWait': 'Waiting for GPS data…', 'speedo.chartAria': 'Speed graph',
       'gps.idle': 'GPS paused', 'gps.searching': 'Searching for a GPS signal…', 'gps.active': 'GPS active · ±{n} m', 'gps.weak': 'Weak GPS signal · ±{n} m',
@@ -551,46 +532,6 @@ button { font: inherit; color: inherit; }
     var mm = h ? ('0' + m).slice(-2) : String(m);
     return (h ? h + ':' : '') + mm + ':' + ('0' + x).slice(-2);
   }
-  function renderSpeedChart() {
-    var el = $('#speedChart'); if (!el) return;
-    var w = 340, h = 210, left = 30, right = 12, top = 12, bottom = 28;
-    var plotW = w - left - right, plotH = h - top - bottom, data = G.history;
-    var vals = data.map(conv);
-    var maxSpeed = Math.max(20, 20 * Math.ceil(Math.max.apply(null, vals.concat([20])) / 20)); // multiple de 20 : graduations rondes
-    var grid = '', labels = '';
-    for (var i = 0; i <= 4; i++) {
-      var y = top + plotH * i / 4, val = maxSpeed * (4 - i) / 4;
-      grid += '<line class="chart-grid" x1="' + left + '" y1="' + y + '" x2="' + (w - right) + '" y2="' + y + '"/>';
-      labels += '<text class="chart-label" x="' + (left - 6) + '" y="' + (y + 4) + '" text-anchor="end">' + Math.round(val) + '</text>';
-    }
-    var pts = vals.map(function (v, i) { return [left + (vals.length < 2 ? plotW / 2 : plotW * i / (vals.length - 1)), top + plotH * (1 - v / maxSpeed)]; });
-    var path = pts.map(function (p, i) { return (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' ');
-    var area = pts.length ? path + ' L' + pts[pts.length - 1][0].toFixed(1) + ' ' + (top + plotH) + ' L' + pts[0][0].toFixed(1) + ' ' + (top + plotH) + ' Z' : '';
-    el.innerHTML = grid + labels + (pts.length > 1
-      ? '<path class="chart-area" d="' + area + '"/><path class="chart-line" d="' + path + '"/>'
-      : '<text class="chart-label" x="170" y="105" text-anchor="middle">' + t('speedo.chartWait') + '</text>');
-    el.setAttribute('aria-label', t('speedo.chartAria'));
-  }
-  function renderStats() {
-    var u = unit === 'kmh' ? 'km/h' : 'mph', du = unit === 'kmh' ? 'km' : 'mi';
-    var avg = G.moving > 0 ? G.dist / G.moving * 3.6 : 0;
-    var max = conv(G.max).toFixed(1), av = conv(avg).toFixed(1), dist = conv(G.dist / 1000).toFixed(2), time = fmtTime(G.elapsed);
-    $('#stMax').innerHTML = max + '<i>' + u + '</i>';
-    $('#stAvg').innerHTML = av + '<i>' + u + '</i>';
-    $('#stDist').innerHTML = dist + '<i>' + du + '</i>';
-    $('#stTime').textContent = time;
-    $('#chartMax').innerHTML = max + ' <i>' + u + '</i>';
-    $('#chartAvg').innerHTML = av + ' <i>' + u + '</i>';
-    $('#chartDist').innerHTML = dist + ' <i>' + du + '</i>';
-    $('#chartTime').textContent = time;
-  }
-  function renderGps() {
-    var s = G.status, box = $('#gps');
-    box.setAttribute('data-s', s);
-    var txt = t('gps.' + s).replace('{n}', G.acc == null ? '–' : Math.round(G.acc));
-    $('#gpsTxt').textContent = txt;
-    $('#gpsRetry').hidden = !(s === 'denied');
-  }
   function renderSpeedo() {
     var v = conv(G.speed), base = unit === 'kmh' ? 60 : 40;
     // L'échelle ne fait que grandir pendant la session, pour que la jauge ne « saute » pas en ralentissant.
@@ -605,25 +546,7 @@ button { font: inherit; color: inherit; }
     renderStats();
     renderGps();
     $$('[data-unit]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.unit === unit ? 'true' : 'false'); });
-    if (!$('#speedChartPanel').hidden) renderSpeedChart();
   }
-  function showSpeedChart(show) {
-    $('#speedoMain').hidden = !!show; $('#speedChartPanel').hidden = !show;
-    $$('[data-speed-panel]').forEach(function (b) { var active = b.dataset.speedPanel === (show ? 'graph' : 'meter'); b.classList.toggle('active', active); b.setAttribute('aria-selected', active ? 'true' : 'false'); });
-    if (show) renderSpeedChart();
-  }
-  $$('[data-speed-panel]').forEach(function (b) { b.addEventListener('click', function () { showSpeedChart(b.dataset.speedPanel === 'graph'); }); });
-  (function () {
-    var el = $('#view-speedo'), sx = 0, sy = 0;
-    el.addEventListener('touchstart', function (e) { if (e.touches && e.touches.length === 1) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; } }, { passive: true });
-    el.addEventListener('touchend', function (e) {
-      if (!e.changedTouches || !e.changedTouches.length) return;
-      var dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
-      if (Math.abs(dx) < 65 || Math.abs(dx) < Math.abs(dy) * 1.25) return;
-      showSpeedChart(dx < 0);
-    }, { passive: true });
-  })();
-
   /* ---------- appearance ---------- */
   var BG_PRESETS = { 'default': ['#eaf3fb', '#ffffff', '#dcebf8', '#c8dcee', '#10263b', '#55708a', '#8bbff0', '#245b8f'], pink: ['#fff0f5', '#fffafd', '#ffe5ee', '#f1c9d8', '#694255', '#956b7e', '#efb4cc', '#8a4566'], mint: ['#eaf8f1', '#fbfffd', '#ddf2e7', '#bfe2d0', '#2f5948', '#5c8472', '#9dd9bd', '#2e7956'], lavender: ['#f2efff', '#fdfbff', '#e9e3ff', '#d4c9f3', '#4d426e', '#786c9a', '#b9a9ed', '#6650a5'], peach: ['#fff2e8', '#fffdfa', '#ffe5d2', '#f2cfb8', '#704c39', '#9a735b', '#f1bd98', '#9b5b31'], yellow: ['#fff9df', '#fffef7', '#fff1b8', '#eadfae', '#66572d', '#8c7b4b', '#f1d77e', '#80671b'], sky: ['#e9f7ff', '#fbfeff', '#d9f0ff', '#bddff2', '#294f68', '#5c8198', '#9ed5f4', '#276d99'] };
   var AKEY = 'gyrorider.appearance.v1';
@@ -646,7 +569,7 @@ button { font: inherit; color: inherit; }
   $('#bgImage').addEventListener('change', function () {
     var f = this.files && this.files[0]; if (!f) return;
     var input = this;
-    if (!f.type.startsWith('image/') || f.size > 3 * 1024 * 1024) { toast(t('set.imageTooBig')); input.value = ''; return; }
+    if (!f.type.startsWith('image/') || false /* aucune limite de taille fixe */) { toast(t('set.imageTooBig')); input.value = ''; return; }
     var rd = new FileReader();
     rd.onload = function () {
       appearance.image = rd.result; applyAppearance();
