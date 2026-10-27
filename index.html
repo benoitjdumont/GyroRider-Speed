@@ -82,6 +82,9 @@ button { font: inherit; color: inherit; }
 
 .view { padding-top: .9rem; }
 .view[hidden], [hidden] { display: none !important; }
+.alert-profile-cards,.alert-sounds { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.5rem; width:100%; }
+.alert-profile-cards button,.alert-sounds button { min-width:0; border:1px solid var(--border); border-radius:12px; padding:.7rem; background:var(--panel); color:var(--text); text-align:left; }
+.alert-profile-cards button[aria-pressed="true"],.alert-sounds button[aria-pressed="true"] { border-color:var(--primary); background:var(--primary-soft,var(--panel)); box-shadow:inset 0 0 0 1px var(--primary); }
 .kicker { font: 500 .6875rem var(--font-mono); text-transform: uppercase; letter-spacing: .2em; color: var(--primary-ink); }
 .view h1 { font-size: clamp(1.6rem, 6vw, 2rem); line-height: 1.1; margin-top: .15rem; }
 .sub { color: var(--muted); font-size: .8125rem; line-height: 1.4; margin-top: .3rem; max-width: 32rem; }
@@ -259,10 +262,10 @@ button { font: inherit; color: inherit; }
       <div class="panel block" id="speedAlertPanel">
   <h2 data-i18n="alert.title"></h2>
   <p class="sub" data-i18n="alert.hint"></p>
-  <div class="row stack"><label for="alertPreset" data-i18n="alert.saved"></label><select id="alertPreset" class="appearance-select"></select></div>
+  <div class="row stack"><label data-i18n="alert.saved"></label><div id="alertProfileCards" class="alert-profile-cards"></div><button class="btn" id="alertNew" type="button" data-i18n="alert.new"></button></div>
   <div class="row stack"><label for="alertName" data-i18n="alert.name"></label><input id="alertName" class="appearance-select" maxlength="28" type="text" placeholder="Mon profil"></div>
   <div class="row stack"><label for="alertLimit"><span data-i18n="alert.limit"></span> (<span id="alertUnit">km/h</span>)</label><input id="alertLimit" class="appearance-select" type="number" min="5" max="200" step="1" value="25"></div>
-  <div class="row stack"><label for="alertSound" data-i18n="alert.sound"></label><select id="alertSound" class="appearance-select"><option value="1" data-i18n="alert.sound1"></option><option value="2" data-i18n="alert.sound2"></option><option value="3" data-i18n="alert.sound3"></option><option value="4" data-i18n="alert.sound4"></option></select><button class="btn" id="alertTest" type="button" data-i18n="alert.test"></button></div>
+  <div class="row stack"><label for="alertSound" data-i18n="alert.sound"></label><div id="alertSoundChoices" class="alert-sounds"><button type="button" data-sound="1" data-i18n="alert.sound1"></button><button type="button" data-sound="2" data-i18n="alert.sound2"></button><button type="button" data-sound="3" data-i18n="alert.sound3"></button><button type="button" data-sound="4" data-i18n="alert.sound4"></button></div><input id="alertSound" type="hidden" value="1"><button class="btn" id="alertTest" type="button" data-i18n="alert.test"></button></div>
   <div class="row"><label for="alertEnabled" data-i18n="alert.enabled"></label><span class="switch"><input type="checkbox" id="alertEnabled" checked></span></div>
   <div class="row"><button class="btn primary" id="alertSave" type="button" data-i18n="alert.save"></button><button class="btn" id="alertDelete" type="button" data-i18n="alert.delete"></button></div>
   <p class="tip" id="alertStatus" role="status" aria-live="polite" data-i18n="alert.status"></p>
@@ -310,10 +313,6 @@ button { font: inherit; color: inherit; }
         <div class="note">
           <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--primary-ink)"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg><span data-i18n="setup.free.title"></span></h2>
           <p data-i18n="setup.free.body"></p>
-        </div>
-        <div class="note">
-          <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--primary-ink)"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><span data-i18n="setup.about.title"></span></h2>
-          <p data-i18n="setup.about.body"></p>
           <p class="meta"><span><span data-i18n="setup.version"></span> 1.1.0</span><a href="https://github.com/bigbadbenqc/gyrorider" target="_blank" rel="noopener noreferrer" data-i18n="setup.source"></a><a href="privacy-policy.html" target="_blank" rel="noopener noreferrer" data-i18n="setup.privacy"></a></p>
           <button class="btn primary" type="button" data-view="speedo" data-i18n="setup.back"></button>
         </div>
@@ -339,7 +338,7 @@ button { font: inherit; color: inherit; }
     fr: {
       'nav.speedo': 'Compteur', 'nav.settings': 'Réglages', 'nav.info': 'Infos', 'settings.title': 'Réglages',
       'speedo.tabMeter': 'Compteur', 'speedo.tabGraph': 'Graphique',
-      'alert.title':'Alertes de vitesse','alert.hint':'Alerte à 90 % du seuil puis à la limite. Reste attentif à la route.','alert.saved':'Mes profils','alert.name':'Nom du profil','alert.limit':'Vitesse limite','alert.sound':'Sonnerie','alert.sound1':'1 · Bip simple','alert.sound2':'2 · Double bip','alert.sound3':'3 · Bip aigu','alert.sound4':'4 · Alerte pulsée','alert.test':'Tester le son','alert.enabled':'Activer les alertes','alert.save':'Enregistrer le profil','alert.delete':'Supprimer le profil','alert.status':'Configure une limite et enregistre un profil.',
+      'alert.new':'Nouveau profil','alert.title':'Alertes de vitesse','alert.hint':'Alerte à 90 % du seuil puis à la limite. Reste attentif à la route.','alert.saved':'Mes profils','alert.name':'Nom du profil','alert.limit':'Vitesse limite','alert.sound':'Sonnerie','alert.sound1':'1 · Bip simple','alert.sound2':'2 · Double bip','alert.sound3':'3 · Bip aigu','alert.sound4':'4 · Alerte pulsée','alert.test':'Tester le son','alert.enabled':'Activer les alertes','alert.save':'Enregistrer le profil','alert.delete':'Supprimer le profil','alert.status':'Configure une limite et enregistre un profil.',
       'speedo.max': 'Vitesse max', 'speedo.avg': 'Moyenne en roulant', 'speedo.dist': 'Distance', 'speedo.time': 'Durée', 'speedo.reset': 'Réinitialiser',
       'speedo.tip': 'Astuce : le GPS est plus précis dehors, téléphone fixé et écran dégagé. Les statistiques se mettent à jour pendant ta sortie.',
       'speedo.chartHint': 'Évolution de la vitesse et résumé des statistiques de cette session.', 'speedo.chartLegend': 'Couleurs des statistiques :',
@@ -364,7 +363,7 @@ button { font: inherit; color: inherit; }
     en: {
       'nav.speedo': 'Speedometer', 'nav.settings': 'Settings', 'nav.info': 'Info', 'settings.title': 'Settings',
       'speedo.tabMeter': 'Speedometer', 'speedo.tabGraph': 'Graph',
-      'alert.title':'Speed alerts','alert.hint':'Warns at 90% of your threshold, then at the limit. Keep your attention on the road.','alert.saved':'My profiles','alert.name':'Profile name','alert.limit':'Speed limit','alert.sound':'Sound','alert.sound1':'1 · Single beep','alert.sound2':'2 · Double beep','alert.sound3':'3 · High beep','alert.sound4':'4 · Pulsed alert','alert.test':'Test sound','alert.enabled':'Enable alerts','alert.save':'Save profile','alert.delete':'Delete profile','alert.status':'Set a limit and save a profile.',
+      'alert.new':'New profile','alert.title':'Speed alerts','alert.hint':'Warns at 90% of your threshold, then at the limit. Keep your attention on the road.','alert.saved':'My profiles','alert.name':'Profile name','alert.limit':'Speed limit','alert.sound':'Sound','alert.sound1':'1 · Single beep','alert.sound2':'2 · Double beep','alert.sound3':'3 · High beep','alert.sound4':'4 · Pulsed alert','alert.test':'Test sound','alert.enabled':'Enable alerts','alert.save':'Save profile','alert.delete':'Delete profile','alert.status':'Set a limit and save a profile.',
       'speedo.max': 'Top speed', 'speedo.avg': 'Moving average', 'speedo.dist': 'Distance', 'speedo.time': 'Time', 'speedo.reset': 'Reset',
       'speedo.tip': 'Tip: GPS is more accurate outdoors, with the phone mounted and the sky in view. Your statistics update throughout your ride.',
       'speedo.chartHint': 'Speed trend and a summary of this session’s statistics.', 'speedo.chartLegend': 'Statistic colors:',
@@ -591,7 +590,7 @@ button { font: inherit; color: inherit; }
   var activeProfileId = store.get('gyrorider.activeSpeedProfile.v1', '');
   var alertEnabled = store.get('gyrorider.speedAlertsEnabled.v1', true) !== false;
   var alertCtx = null, alertStage = 0, alertLastAt = 0;
-  var alertSelect = $('#alertPreset'), alertName = $('#alertName'), alertLimit = $('#alertLimit'), alertSound = $('#alertSound');
+  var alertSelect = null, alertName = $('#alertName'), alertLimit = $('#alertLimit'), alertSound = $('#alertSound');
   function currentLimitKmh() {
     var n = Number(alertLimit.value);
     if (!isFinite(n) || n < 5) n = 25;
@@ -599,18 +598,14 @@ button { font: inherit; color: inherit; }
   }
   function limitToDisplay(kmh) { return unit === 'kmh' ? kmh : kmh * KMH_TO_MPH; }
   function renderProfileSelect() {
-    alertSelect.innerHTML = '';
-    var blank = document.createElement('option');
-    blank.value = '';
-    blank.textContent = lang === 'fr' ? '— Choisir un profil —' : '— Choose a profile —';
-    alertSelect.appendChild(blank);
+    var host = $('#alertProfileCards'); host.innerHTML = '';
     profiles.forEach(function (p) {
-      var o = document.createElement('option');
-      o.value = p.id;
-      o.textContent = p.name + ' · ' + Math.round(limitToDisplay(p.limitKmh)) + ' ' + (unit === 'kmh' ? 'km/h' : 'mph');
-      alertSelect.appendChild(o);
+      var b = document.createElement('button'); b.type = 'button'; b.dataset.profile = p.id;
+      b.setAttribute('aria-pressed', p.id === activeProfileId ? 'true' : 'false');
+      b.textContent = p.name + ' · ' + Math.round(limitToDisplay(p.limitKmh)) + ' ' + (unit === 'kmh' ? 'km/h' : 'mph');
+      b.addEventListener('click', function () { activeProfileId = p.id; loadActiveProfile(); renderProfileSelect(); });
+      host.appendChild(b);
     });
-    alertSelect.value = profiles.some(function (p) { return p.id === activeProfileId; }) ? activeProfileId : '';
   }
   function updateAlertStatus(message) {
     if (message) { $('#alertStatus').textContent = message; return; }
@@ -620,7 +615,7 @@ button { font: inherit; color: inherit; }
       : (lang === 'fr' ? 'Alertes désactivées' : 'Alerts disabled');
   }
   function loadActiveProfile() {
-    var p = profiles.find(function (x) { return x.id === alertSelect.value; });
+    var p = profiles.find(function (x) { return x.id === activeProfileId; });
     if (!p) { activeProfileId = ''; store.set('gyrorider.activeSpeedProfile.v1', ''); return; }
     activeProfileId = p.id; store.set('gyrorider.activeSpeedProfile.v1', activeProfileId);
     alertName.value = p.name;
@@ -677,7 +672,10 @@ button { font: inherit; color: inherit; }
     renderProfileSelect(); alertSelect.value = id; alertStage = 0; updateAlertStatus();
     toast(lang === 'fr' ? 'Profil enregistré' : 'Profile saved');
   }
-  alertSelect.addEventListener('change', loadActiveProfile);
+  $('#alertNew').addEventListener('click', function () { activeProfileId = ''; alertName.value = ''; alertLimit.value = Math.round(limitToDisplay(25)); alertSound.value = '1'; $('#alertEnabled').checked = true; alertEnabled = true; renderProfileSelect(); updateAlertStatus(); });
+  $('#alertSoundChoices').addEventListener('click', function(e) { var b=e.target.closest('[data-sound]'); if(!b)return; alertSound.value=b.dataset.sound; updateSoundChoice(); });
+  function updateSoundChoice(){ $('#alertSoundChoices [data-sound]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.sound===alertSound.value?'true':'false');}); }
+  alertSelect = { get value(){return activeProfileId;} };
   $('#alertSave').addEventListener('click', saveProfile);
   $('#alertDelete').addEventListener('click', function () {
     if (!activeProfileId) return;
@@ -690,6 +688,7 @@ button { font: inherit; color: inherit; }
     alertEnabled = this.checked; store.set('gyrorider.speedAlertsEnabled.v1', alertEnabled); alertStage = 0; updateAlertStatus();
   });
   $('#alertTest').addEventListener('click', function () { playBeep(alertSound.value); });
+  updateSoundChoice();
   alertLimit.addEventListener('change', function () { alertStage = 0; updateAlertStatus(); });
   alertSound.addEventListener('change', function () { updateAlertStatus(); });
   renderProfileSelect();
