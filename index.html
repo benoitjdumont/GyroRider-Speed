@@ -423,7 +423,7 @@ button { font: inherit; color: inherit; }
     try { history.replaceState(null, '', '#' + name); } catch (e) {}
     window.scrollTo(0, 0);
   }
-  $('#app .tab[data-view]').forEach(function (b) {
+  $('.app .tab[data-view]').forEach(function (b) {
     b.addEventListener('click', function (e) {
       e.preventDefault();
       e.stopPropagation();
