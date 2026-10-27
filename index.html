@@ -145,7 +145,6 @@ button { font: inherit; color: inherit; }
 .seg button { border: 0; background: transparent; padding: .35rem .8rem; border-radius: 99px; font: 500 .75rem var(--font-mono); cursor: pointer; color: var(--muted); }
 .seg button[aria-pressed="true"] { background: var(--primary); color: var(--on-primary); font-weight: 700; }
 .tip { margin-top: .8rem; font-size: .75rem; color: var(--muted); line-height: 1.4; }
-.chart-panel { touch-action: pan-y; }
 .chart-card { margin-top: 0; }
 .chart-intro { margin-top: 0; text-align: center; }
 .chart-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; margin-top: .7rem; }
@@ -165,7 +164,6 @@ button { font: inherit; color: inherit; }
 .legend-avg { background: #3f86c6; }
 .legend-dist { background: #8fb8e2; }
 .legend-time { background: #2d6ea8; }
-#speedChart { display: block; width: 100%; height: auto; margin-top: .8rem; overflow: visible; }
 .chart-grid { stroke: var(--line); stroke-width: 1; stroke-dasharray: 3 5; }
 .chart-line { fill: none; stroke: var(--primary-ink); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 .chart-area { fill: var(--primary); opacity: .18; }
@@ -334,7 +332,7 @@ button { font: inherit; color: inherit; }
       'set.meter': 'Compteur', 'set.wake': 'Garder l’écran allumé', 'set.wake.hint': 'Empêche la mise en veille lorsque l’appareil le permet.',
       'set.wake.unsupported': 'Écran toujours allumé non pris en charge', 'set.wake.unavailable': 'Écran toujours allumé indisponible',
       'set.appearanceTitle': 'Apparence', 'set.background': 'Arrière-plan', 'set.bgDefault': 'Bleu doux (défaut)', 'set.bgPink': 'Rose pastel', 'set.bgMint': 'Vert menthe', 'set.bgLavender': 'Lavande', 'set.bgPeach': 'Pêche', 'set.bgYellow': 'Jaune crème', 'set.bgSky': 'Bleu ciel',
-      'set.bgUpload': 'Utiliser ma propre image', 'set.bgRemove': 'Retirer mon image', 'set.bgUploadHint': 'Image de 3 Mo maximum.', 'set.imageTooBig': 'Image de 3 Mo maximum.', 'set.imageNotSaved': 'Image appliquée, mais trop lourde pour être mémorisée.',
+      'set.bgUpload': 'Utiliser ma propre image', 'set.bgRemove': 'Retirer mon image', 'set.bgUploadHint': 'Choisis une image de fond.', 'set.imageTooBig': 'Choisis un fichier image valide.', 'set.imageNotSaved': 'Image appliquée, mais trop lourde pour être mémorisée.',
       'set.transparency': 'Transparence de l’interface', 'set.transparencyHint': 'Réduis le pourcentage pour rendre les panneaux plus transparents.',
       'setup.kicker': 'Installation', 'setup.title': 'Prêt à rouler en quatre étapes', 'setup.subtitle': 'Un téléphone, un ciel dégagé, et c’est parti.',
       'setup.step1.title': 'Fixe le téléphone', 'setup.step1.body': 'Place-le dans un support solide, écran bien visible. Il ne doit jamais bouger pendant que tu roules.',
@@ -358,7 +356,7 @@ button { font: inherit; color: inherit; }
       'set.meter': 'Speedometer', 'set.wake': 'Keep screen on', 'set.wake.hint': 'Prevents sleep when the device supports it.',
       'set.wake.unsupported': 'Keep-awake is not supported', 'set.wake.unavailable': 'Screen wake lock unavailable',
       'set.appearanceTitle': 'Appearance', 'set.background': 'Background', 'set.bgDefault': 'Soft blue (default)', 'set.bgPink': 'Pastel pink', 'set.bgMint': 'Mint green', 'set.bgLavender': 'Lavender', 'set.bgPeach': 'Peach', 'set.bgYellow': 'Cream yellow', 'set.bgSky': 'Sky blue',
-      'set.bgUpload': 'Use my own image', 'set.bgRemove': 'Remove my image', 'set.bgUploadHint': 'Image size limit: 3 MB.', 'set.imageTooBig': 'Image size limit: 3 MB.', 'set.imageNotSaved': 'Image applied, but too large to be remembered.',
+      'set.bgUpload': 'Use my own image', 'set.bgRemove': 'Remove my image', 'set.bgUploadHint': 'Choose a background image.', 'set.imageTooBig': 'Choose a valid image file.', 'set.imageNotSaved': 'Image applied, but too large to be remembered.',
       'set.transparency': 'Interface transparency', 'set.transparencyHint': 'Lower the percentage to make panels more transparent.',
       'setup.kicker': 'Setup', 'setup.title': 'Ready to ride in four steps', 'setup.subtitle': 'A phone, a clear sky, and you are off.',
       'setup.step1.title': 'Mount the phone', 'setup.step1.body': 'Put it in a solid holder with the screen in view. It must never move while you ride.',
@@ -569,7 +567,7 @@ button { font: inherit; color: inherit; }
   $('#bgImage').addEventListener('change', function () {
     var f = this.files && this.files[0]; if (!f) return;
     var input = this;
-    if (!f.type.startsWith('image/') || false /* aucune limite de taille fixe */) { toast(t('set.imageTooBig')); input.value = ''; return; }
+    if (!f.type.startsWith('image/')) { toast(t('set.imageTooBig')); input.value = ''; return; }
     var rd = new FileReader();
     rd.onload = function () {
       appearance.image = rd.result; applyAppearance();
