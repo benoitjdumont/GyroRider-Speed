@@ -77,7 +77,8 @@ button { font: inherit; color: inherit; }
   font-weight: 700; font-size: clamp(.65rem, 2.6vw, .875rem); color: var(--muted); transition: background .15s, color .15s; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .25rem; white-space: nowrap; }
 .tab svg { width: 1.15rem; height: 1.15rem; display: block; flex: none; }
 .tab-label { overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-.tab[aria-selected="true"] { background: var(--primary); color: var(--on-primary); }
+.tab[aria-selected="true"], .tab.active { background: var(--primary); color: var(--on-primary); }
+.seg button[aria-pressed="true"] { box-shadow: inset 0 0 0 1px var(--primary); }
 
 .view { padding-top: .9rem; }
 .view[hidden], [hidden] { display: none !important; }
@@ -407,14 +408,31 @@ button { font: inherit; color: inherit; }
   var VIEWS = ['speedo', 'settings', 'info'];
   function showView(name) {
     if (VIEWS.indexOf(name) < 0) return;
-    if (view === 'speedo' && name !== 'speedo') stopGps();
     view = name;
-    VIEWS.forEach(function (v) { $('#view-' + v).hidden = v !== name; });
-    $$('.tab').forEach(function (b) { b.setAttribute('aria-selected', b.dataset.view === name ? 'true' : 'false'); });
+    VIEWS.forEach(function (v) {
+      var panel = document.getElementById('view-' + v);
+      if (panel) panel.hidden = v !== name;
+    });
+    $('.tab[data-view]').forEach(function (b) {
+      var selected = b.dataset.view === name;
+      b.setAttribute('aria-selected', selected ? 'true' : 'false');
+      b.classList.toggle('active', selected);
+    });
     if (name === 'speedo') { startGps(); renderSpeedo(); }
+    else stopGps();
+    try { history.replaceState(null, '', '#' + name); } catch (e) {}
     window.scrollTo(0, 0);
   }
-  document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-view]'); if (!b) return; e.preventDefault(); showView(b.dataset.view); });
+  $('#app .tab[data-view]').forEach(function (b) {
+    b.addEventListener('click', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      showView(b.dataset.view);
+    });
+  });
+  $('[data-view]:not(.tab)').forEach(function (b) {
+    b.addEventListener('click', function (e) { e.preventDefault(); showView(b.dataset.view); });
+  });
 
   /* ---------- wake lock ---------- */
   var wl = null;
@@ -559,6 +577,7 @@ button { font: inherit; color: inherit; }
     var prog = $('#gProg');
     if (prog) { prog.style.strokeDasharray = pct.toFixed(1) + ' 100'; prog.style.opacity = pct < 0.5 ? 0 : 1; prog.classList.toggle('hot', pct > 85); }
     $('#gNum').textContent = Math.round(v);
+    $('#gUnit').textContent = unit === 'kmh' ? 'KM/H' : 'MPH';
     svg.setAttribute('aria-label', Math.round(v) + (unit === 'kmh' ? ' km/h' : ' mph'));
     renderStats();
     renderGps();
