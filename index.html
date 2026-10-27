@@ -413,7 +413,7 @@ button { font: inherit; color: inherit; }
       var panel = document.getElementById('view-' + v);
       if (panel) panel.hidden = v !== name;
     });
-    $('.tab[data-view]').forEach(function (b) {
+    document.querySelectorAll('.tab[data-view]').forEach(function (b) {
       var selected = b.dataset.view === name;
       b.setAttribute('aria-selected', selected ? 'true' : 'false');
       b.classList.toggle('active', selected);
@@ -423,14 +423,14 @@ button { font: inherit; color: inherit; }
     try { history.replaceState(null, '', '#' + name); } catch (e) {}
     window.scrollTo(0, 0);
   }
-  $('.app .tab[data-view]').forEach(function (b) {
+  document.querySelectorAll('.app .tab[data-view]').forEach(function (b) {
     b.addEventListener('click', function (e) {
       e.preventDefault();
       e.stopPropagation();
       showView(b.dataset.view);
     });
   });
-  $('[data-view]:not(.tab)').forEach(function (b) {
+  document.querySelectorAll('[data-view]:not(.tab)').forEach(function (b) {
     b.addEventListener('click', function (e) { e.preventDefault(); showView(b.dataset.view); });
   });
 
