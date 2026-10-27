@@ -90,7 +90,10 @@ button { font: inherit; color: inherit; }
 .block { margin-top: .9rem; }
 .block h2 { font-size: 1.05rem; margin-bottom: .6rem; }
 .appearance-select { width: 100%; border: 1px solid var(--line); border-radius: .8rem; padding: .65rem; background: var(--surface-2); color: var(--fg); font: inherit; }
-.appearance-panel input[type=file] { width: 100%; font-size: .8rem; }
+.appearance-panel input[type=file] { width: 100%; font-size: .8rem; border: 1px solid var(--line); border-radius: 1rem; padding: .35rem; background: var(--surface-2); color: var(--fg); font: inherit; }
+  .appearance-panel input[type=file]::file-selector-button { border: 1px solid var(--primary); border-radius: 99px; padding: .55rem .9rem; margin-right: .65rem; background: var(--primary); color: var(--on-primary); font: 700 .8rem var(--font-display); cursor: pointer; transition: filter .15s, transform .15s; }
+  .appearance-panel input[type=file]::file-selector-button:hover { filter: brightness(1.04); }
+  .appearance-panel input[type=file]::file-selector-button:active { transform: scale(.98); }
 .appearance-panel small { display: block; color: var(--muted); font-size: .72rem; }
 .row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3rem;
   padding: .35rem 0; border-top: 1px solid var(--line); }
