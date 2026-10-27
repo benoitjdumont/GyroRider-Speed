@@ -254,6 +254,17 @@ button { font: inherit; color: inherit; }
           <span class="switch"><input type="checkbox" id="optWake"></span>
         </div>
       </div>
+      <div class="panel block" id="speedAlertPanel">
+  <h2 data-i18n="alert.title"></h2>
+  <p class="sub" data-i18n="alert.hint"></p>
+  <div class="row stack"><label for="alertPreset" data-i18n="alert.saved"></label><select id="alertPreset" class="appearance-select"></select></div>
+  <div class="row stack"><label for="alertName" data-i18n="alert.name"></label><input id="alertName" class="appearance-select" maxlength="28" type="text" placeholder="Mon profil"></div>
+  <div class="row stack"><label for="alertLimit"><span data-i18n="alert.limit"></span> (<span id="alertUnit">km/h</span>)</label><input id="alertLimit" class="appearance-select" type="number" min="5" max="200" step="1" value="25"></div>
+  <div class="row stack"><label for="alertSound" data-i18n="alert.sound"></label><select id="alertSound" class="appearance-select"><option value="1" data-i18n="alert.sound1"></option><option value="2" data-i18n="alert.sound2"></option><option value="3" data-i18n="alert.sound3"></option><option value="4" data-i18n="alert.sound4"></option></select><button class="btn" id="alertTest" type="button" data-i18n="alert.test"></button></div>
+  <div class="row"><label for="alertEnabled" data-i18n="alert.enabled"></label><span class="switch"><input type="checkbox" id="alertEnabled" checked></span></div>
+  <div class="row"><button class="btn primary" id="alertSave" type="button" data-i18n="alert.save"></button><button class="btn" id="alertDelete" type="button" data-i18n="alert.delete"></button></div>
+  <p class="tip" id="alertStatus" role="status" aria-live="polite" data-i18n="alert.status"></p>
+</div>
       <div class="panel block appearance-panel">
         <h2 data-i18n="set.appearanceTitle"></h2>
         <div class="row stack"><label id="bgPresetLabel" data-i18n="set.background"></label>
@@ -326,6 +337,7 @@ button { font: inherit; color: inherit; }
     fr: {
       'nav.speedo': 'Compteur', 'nav.settings': 'Réglages', 'nav.info': 'Infos', 'settings.title': 'Réglages',
       'speedo.tabMeter': 'Compteur', 'speedo.tabGraph': 'Graphique',
+      'alert.title':'Alertes de vitesse','alert.hint':'Alerte à 90 % du seuil puis à la limite. Reste attentif à la route.','alert.saved':'Mes profils','alert.name':'Nom du profil','alert.limit':'Vitesse limite','alert.sound':'Sonnerie','alert.sound1':'1 · Bip simple','alert.sound2':'2 · Double bip','alert.sound3':'3 · Bip aigu','alert.sound4':'4 · Alerte pulsée','alert.test':'Tester le son','alert.enabled':'Activer les alertes','alert.save':'Enregistrer le profil','alert.delete':'Supprimer le profil','alert.status':'Configure une limite et enregistre un profil.'
       'speedo.max': 'Vitesse max', 'speedo.avg': 'Moyenne en roulant', 'speedo.dist': 'Distance', 'speedo.time': 'Durée', 'speedo.reset': 'Réinitialiser',
       'speedo.tip': 'Astuce : le GPS est plus précis dehors, téléphone fixé et écran dégagé. Les statistiques se mettent à jour pendant ta sortie.',
       'speedo.chartHint': 'Évolution de la vitesse et résumé des statistiques de cette session.', 'speedo.chartLegend': 'Couleurs des statistiques :',
@@ -350,6 +362,7 @@ button { font: inherit; color: inherit; }
     en: {
       'nav.speedo': 'Speedometer', 'nav.settings': 'Settings', 'nav.info': 'Info', 'settings.title': 'Settings',
       'speedo.tabMeter': 'Speedometer', 'speedo.tabGraph': 'Graph',
+      'alert.title':'Speed alerts','alert.hint':'Warns at 90% of your threshold, then at the limit. Keep your attention on the road.','alert.saved':'My profiles','alert.name':'Profile name','alert.limit':'Speed limit','alert.sound':'Sound','alert.sound1':'1 · Single beep','alert.sound2':'2 · Double beep','alert.sound3':'3 · High beep','alert.sound4':'4 · Pulsed alert','alert.test':'Test sound','alert.enabled':'Enable alerts','alert.save':'Save profile','alert.delete':'Delete profile','alert.status':'Set a limit and save a profile.'
       'speedo.max': 'Top speed', 'speedo.avg': 'Moving average', 'speedo.dist': 'Distance', 'speedo.time': 'Time', 'speedo.reset': 'Reset',
       'speedo.tip': 'Tip: GPS is more accurate outdoors, with the phone mounted and the sky in view. Your statistics update throughout your ride.',
       'speedo.chartHint': 'Speed trend and a summary of this session’s statistics.', 'speedo.chartLegend': 'Statistic colors:',
