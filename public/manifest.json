@@ -1,7 +1,7 @@
 {
   "id": "com.gyroryder.app",
-  "name": "GyroRider — Compteur de vitesse GPS",
-  "short_name": "GyroRider",
+  "name": "GyroRider Speed — Compteur de vitesse GPS",
+  "short_name": "GyroRider Speed",
   "description": "Compteur de vitesse GPS gratuit pour monoroue électrique, vélo et trottinette : vitesse, distance, durée et graphique de session.",
   "start_url": "./",
   "scope": "./",

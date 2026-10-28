@@ -2,7 +2,7 @@
   "name": "gyrorider",
   "version": "1.1.0",
   "private": true,
-  "description": "GyroRider : compteur de vitesse GPS pour monoroue électrique, vélo et trottinette",
+  "description": "GyroRider Speed : compteur de vitesse GPS pour monoroue électrique, vélo et trottinette",
   "scripts": {
     "build": "node scripts/build-web.cjs",
     "serve": "node scripts/build-web.cjs && npx --yes serve dist",

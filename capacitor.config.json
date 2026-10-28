@@ -1,6 +1,6 @@
 {
   "appId": "com.gyroryder.app",
-  "appName": "GyroRider",
+  "appName": "GyroRider Speed",
   "webDir": "dist",
   "backgroundColor": "#eaf3fb",
   "server": {

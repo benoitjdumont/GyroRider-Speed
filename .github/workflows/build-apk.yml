@@ -40,25 +40,25 @@ jobs:
           ./gradlew assembleDebug
 
       - name: Renommer l'APK
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk GyroRider.apk
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk GyroRider-Speed.apk
 
       - name: Publier une préversion GitHub
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          name: GyroRider ${{ github.ref_name }}
+          name: GyroRider Speed ${{ github.ref_name }}
           tag_name: ${{ github.ref_name }}
           prerelease: true
           generate_release_notes: true
           body: |
-            Préversion publique de test de GyroRider.
+            Préversion publique de test de GyroRider Speed.
 
             **Important :** cet APK est construit en mode debug et signé avec une clé de développement. Il est destiné aux essais par installation directe, pas à une publication sur Google Play.
-          files: GyroRider.apk
+          files: GyroRider-Speed.apk
 
       - name: Archiver l'APK de test
         uses: actions/upload-artifact@v6
         with:
-          name: GyroRider-apk
-          path: GyroRider.apk
+          name: GyroRider-Speed-apk
+          path: GyroRider-Speed.apk
           retention-days: 30

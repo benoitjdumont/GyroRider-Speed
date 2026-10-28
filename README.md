@@ -1,6 +1,6 @@
-# GyroRider
+# GyroRider Speed
 
-**Un compteur de vitesse GPS pour monoroue électrique, vélo et trottinette.** GyroRider est une application web légère, pensée pour fonctionner sur téléphone et installable sur l’écran d’accueil. Gratuite, sans compte, sans publicité.
+**Un compteur de vitesse GPS pour monoroue électrique, vélo et trottinette.** GyroRider Speed est une application web légère, pensée pour fonctionner sur téléphone et installable sur l’écran d’accueil. Gratuite, sans compte, sans publicité.
 
 <p align="center">
   <a href="https://github.com/bigbadbenqc/gyrorider/releases/latest"><strong>Télécharger la dernière version</strong></a>
@@ -10,7 +10,7 @@
 
 > **État du projet :** préversion publique. Le workflow Android génère un APK de test et crée automatiquement une préversion GitHub lorsqu’un tag `v*` est poussé. Cet APK est signé avec une clé de développement et n’est pas destiné à Google Play.
 >
-> **Besoin d’un klaxon ?** Il vit dans sa propre application : [**UniHorn**](https://github.com/bigbadbenqc/unihorn). GyroRider se concentre sur le compteur.
+> **Besoin d’un klaxon ?** Il vit dans sa propre application : [**UniHorn**](https://github.com/bigbadbenqc/unihorn). GyroRider Speed se concentre sur le compteur.
 
 ## Fonctionnalités
 
@@ -28,7 +28,7 @@
 ### Android — APK
 
 1. Ouvre la page [Releases / Téléchargements](https://github.com/bigbadbenqc/gyrorider/releases/latest).
-2. Si une version est publiée, télécharge le fichier `GyroRider.apk` joint à cette version.
+2. Si une version est publiée, télécharge le fichier `GyroRider-Speed.apk` joint à cette version.
 3. Ouvre le fichier sur ton téléphone Android et suis les indications du système pour installer l’application.
 
 **Aucune préversion publiée ?** Consulte les [exécutions Android](https://github.com/bigbadbenqc/gyrorider/actions) : ouvre une exécution réussie et télécharge l’artefact APK. Pour créer une préversion téléchargeable, pousse un tag de version, par exemple `v1.1.0`; le workflow construit l’APK et le joint automatiquement à une préversion GitHub.
@@ -61,12 +61,12 @@ Voir la [politique de confidentialité](public/privacy-policy.html).
 
 ## Sécurité
 
-- Configure GyroRider **à l’arrêt**, avant de partir.
+- Configure GyroRider Speed **à l’arrêt**, avant de partir.
 - Ne tiens pas le téléphone et ne manipule pas l’écran pendant que tu roules.
 - Utilise un support solide et garde la route sous surveillance.
 - Les mesures GPS sont indicatives et peuvent être imprécises à l’intérieur, dans les rues encaissées ou lorsque le signal est faible.
 
-GyroRider est un outil complémentaire et ne remplace pas les instruments de ton véhicule, l’équipement de sécurité ni les règles de circulation applicables.
+GyroRider Speed est un outil complémentaire et ne remplace pas les instruments de ton véhicule, l’équipement de sécurité ni les règles de circulation applicables.
 
 ## Développement
 
@@ -92,4 +92,4 @@ Créé au Québec par **Benoît Dumont**. Projet déclaré sous licence Apache 2
 
 ---
 
-*GyroRider — la vitesse, la distance et la durée de ta sortie, dans une interface simple conçue pour téléphone.*
+*GyroRider Speed — la vitesse, la distance et la durée de ta sortie, dans une interface simple conçue pour téléphone.*
