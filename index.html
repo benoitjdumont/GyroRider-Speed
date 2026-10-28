@@ -574,6 +574,20 @@ button { font: inherit; color: inherit; }
     var mm = h ? ('0' + m).slice(-2) : String(m);
     return (h ? h + ':' : '') + mm + ':' + ('0' + x).slice(-2);
   }
+  function renderStats() {
+    var u = unit === 'kmh' ? 'km/h' : 'mph', du = unit === 'kmh' ? 'km' : 'mi';
+    var avg = G.moving > 0 ? G.dist / G.moving * 3.6 : 0;
+    $('#stMax').innerHTML = conv(G.max).toFixed(1) + '<i>' + u + '</i>';
+    $('#stAvg').innerHTML = conv(avg).toFixed(1) + '<i>' + u + '</i>';
+    $('#stDist').innerHTML = conv(G.dist / 1000).toFixed(2) + '<i>' + du + '</i>';
+    $('#stTime').textContent = fmtTime(G.elapsed);
+  }
+  function renderGps() {
+    var st = G.status, box = $('#gps');
+    box.setAttribute('data-s', st);
+    $('#gpsTxt').textContent = t('gps.' + st).replace('{n}', G.acc == null ? '–' : Math.round(G.acc));
+    $('#gpsRetry').hidden = !(st === 'denied');
+  }
   function renderSpeedo() {
     var v = conv(G.speed), base = unit === 'kmh' ? 120 : 80;
     // L'échelle ne fait que grandir pendant la session, pour que la jauge ne « saute » pas en ralentissant.
@@ -678,7 +692,7 @@ button { font: inherit; color: inherit; }
     if (profiles.length > 12) profiles = profiles.slice(profiles.length - 12);
     activeProfileId = id; alertEnabled = profile.enabled;
     store.set(PKEY, profiles); store.set('gyrorider.activeSpeedProfile.v1', id); store.set('gyrorider.speedAlertsEnabled.v1', alertEnabled);
-    renderProfileSelect(); alertSelect.value = id; alertStage = 0; updateAlertStatus();
+    renderProfileSelect(); alertStage = 0; updateAlertStatus();
     toast(lang === 'fr' ? 'Profil enregistré' : 'Profile saved');
   }
   $('#alertNew').addEventListener('click', function () { activeProfileId = ''; alertName.value = ''; alertLimit.value = Math.round(limitToDisplay(25)); alertSound.value = '1'; $('#alertEnabled').checked = true; alertEnabled = true; renderProfileSelect(); updateAlertStatus(); });
@@ -690,7 +704,7 @@ button { font: inherit; color: inherit; }
     if (!activeProfileId) return;
     profiles = profiles.filter(function (p) { return p.id !== activeProfileId; });
     store.set(PKEY, profiles); activeProfileId = ''; store.set('gyrorider.activeSpeedProfile.v1', '');
-    alertSelect.value = ''; alertName.value = ''; alertStage = 0; renderProfileSelect(); updateAlertStatus();
+    alertName.value = ''; alertStage = 0; renderProfileSelect(); updateAlertStatus();
   });
   $('#alertEnabled').checked = alertEnabled;
   $('#alertEnabled').addEventListener('change', function () {
