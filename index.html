@@ -149,9 +149,12 @@ button { font: inherit; color: inherit; }
 .stat b { display: block; margin-top: .15rem; font: 700 1.5rem/1.2 var(--font-display); font-variant-numeric: tabular-nums; }
 .stat i { font: 400 .75rem var(--font-mono); font-style: normal; color: var(--muted); margin-left: .25rem; }
 .status { margin-top: .7rem; justify-content: space-between; display: flex; flex-wrap: wrap; align-items: center; gap: .6rem .8rem; }
-.seg { display: inline-flex; padding: .2rem; gap: .2rem; border-radius: 99px; background: var(--surface-2); border: 1px solid var(--line); }
-.seg button { border: 0; background: transparent; padding: .35rem .8rem; border-radius: 99px; font: 500 .75rem var(--font-mono); cursor: pointer; color: var(--muted); }
-.seg button[aria-pressed="true"] { background: var(--primary); color: var(--on-primary); font-weight: 700; }
+.seg { display: inline-grid; grid-template-columns: 1fr 1fr; position: relative; isolation: isolate; padding: .2rem; gap: .2rem; border-radius: 99px; background: var(--surface-2); border: 1px solid var(--line); }
+#unitSwitch { min-width: 7.4rem; }
+#unitSwitch::before { content: ''; position: absolute; z-index: -1; top: .2rem; bottom: .2rem; left: .2rem; width: calc(50% - .3rem); border-radius: 99px; background: var(--primary); transform: translateX(0); transition: transform .2s ease; }
+#unitSwitch[data-unit-active="mph"]::before { transform: translateX(calc(100% + .2rem)); }
+.seg button { position: relative; z-index: 1; min-width: 0; border: 0; background: transparent; padding: .35rem .8rem; border-radius: 99px; font: 500 .75rem var(--font-mono); cursor: pointer; color: var(--muted); }
+.seg button[aria-pressed="true"] { background: transparent; color: var(--on-primary); font-weight: 700; }
 .tip { margin-top: .8rem; font-size: .75rem; color: var(--muted); line-height: 1.4; }
 .chart-card { margin-top: 0; }
 .chart-intro { margin-top: 0; text-align: center; }
@@ -238,7 +241,7 @@ button { font: inherit; color: inherit; }
           <div class="stat"><span data-i18n="speedo.time"></span><b id="stTime">0:00</b></div>
         </div>
         <div class="panel status">
-          <div class="seg" role="group" aria-label="Unité">
+          <div class="seg" id="unitSwitch" data-unit-active="kmh" role="group" aria-label="Unité">
             <button type="button" data-unit="kmh" aria-pressed="true">km/h</button>
             <button type="button" data-unit="mph" aria-pressed="false">mph</button>
           </div>
@@ -580,6 +583,8 @@ button { font: inherit; color: inherit; }
     svg.setAttribute('aria-label', Math.round(v) + (unit === 'kmh' ? ' km/h' : ' mph'));
     renderStats();
     renderGps();
+    $('[data-unit]');
+    var unitSwitch = $('#unitSwitch'); if (unitSwitch) unitSwitch.setAttribute('data-unit-active', unit);
     $('[data-unit]').forEach(function (b) { var chosen = b.dataset.unit === unit; b.setAttribute('aria-pressed', chosen ? 'true' : 'false'); b.classList.toggle('active', chosen); });
   }
 
@@ -674,7 +679,7 @@ button { font: inherit; color: inherit; }
   }
   $('#alertNew').addEventListener('click', function () { activeProfileId = ''; alertName.value = ''; alertLimit.value = Math.round(limitToDisplay(25)); alertSound.value = '1'; $('#alertEnabled').checked = true; alertEnabled = true; renderProfileSelect(); updateAlertStatus(); });
   $('#alertSoundChoices').addEventListener('click', function(e) { var b=e.target.closest('[data-sound]'); if(!b)return; alertSound.value=b.dataset.sound; updateSoundChoice(); });
-  function updateSoundChoice(){ $('#alertSoundChoices [data-sound]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.sound===alertSound.value?'true':'false');}); }
+  function updateSoundChoice(){ $('[data-sound]', $('#alertSoundChoices')).forEach(function(b){b.setAttribute('aria-pressed',b.dataset.sound===alertSound.value?'true':'false');}); }
   alertSelect = { get value(){return activeProfileId;} };
   $('#alertSave').addEventListener('click', saveProfile);
   $('#alertDelete').addEventListener('click', function () {
