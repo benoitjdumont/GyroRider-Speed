@@ -584,7 +584,7 @@ button { font: inherit; color: inherit; }
     renderStats();
     renderGps();
     var unitSwitch = $('#unitSwitch'); if (unitSwitch) unitSwitch.setAttribute('data-unit-active', unit);
-    $('[data-unit]').forEach(function (b) { var chosen = b.dataset.unit === unit; b.setAttribute('aria-pressed', chosen ? 'true' : 'false'); b.classList.toggle('active', chosen); });
+    $$('[data-unit]').forEach(function (b) { var chosen = b.dataset.unit === unit; b.setAttribute('aria-pressed', chosen ? 'true' : 'false'); b.classList.toggle('active', chosen); });
   }
 
   /* ---------- speed warning profiles ---------- */
@@ -678,7 +678,7 @@ button { font: inherit; color: inherit; }
   }
   $('#alertNew').addEventListener('click', function () { activeProfileId = ''; alertName.value = ''; alertLimit.value = Math.round(limitToDisplay(25)); alertSound.value = '1'; $('#alertEnabled').checked = true; alertEnabled = true; renderProfileSelect(); updateAlertStatus(); });
   $('#alertSoundChoices').addEventListener('click', function(e) { var b=e.target.closest('[data-sound]'); if(!b)return; alertSound.value=b.dataset.sound; updateSoundChoice(); });
-  function updateSoundChoice(){ $('[data-sound]', $('#alertSoundChoices')).forEach(function(b){b.setAttribute('aria-pressed',b.dataset.sound===alertSound.value?'true':'false');}); }
+  function updateSoundChoice(){ $$('[data-sound]', $('#alertSoundChoices')).forEach(function(b){b.setAttribute('aria-pressed',b.dataset.sound===alertSound.value?'true':'false');}); }
   alertSelect = { get value(){return activeProfileId;} };
   $('#alertSave').addEventListener('click', saveProfile);
   $('#alertDelete').addEventListener('click', function () {
