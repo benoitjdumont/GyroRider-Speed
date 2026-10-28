@@ -583,7 +583,6 @@ button { font: inherit; color: inherit; }
     svg.setAttribute('aria-label', Math.round(v) + (unit === 'kmh' ? ' km/h' : ' mph'));
     renderStats();
     renderGps();
-    $('[data-unit]');
     var unitSwitch = $('#unitSwitch'); if (unitSwitch) unitSwitch.setAttribute('data-unit-active', unit);
     $('[data-unit]').forEach(function (b) { var chosen = b.dataset.unit === unit; b.setAttribute('aria-pressed', chosen ? 'true' : 'false'); b.classList.toggle('active', chosen); });
   }
