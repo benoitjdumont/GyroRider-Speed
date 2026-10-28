@@ -71,13 +71,16 @@ button { font: inherit; color: inherit; }
 .logo img { width: 100%; height: 100%; display: block; object-fit: cover; }
 .lang { border: 1px solid var(--line); background: var(--surface); border-radius: 99px;
   padding: .3rem .8rem; font: 500 .75rem var(--font-mono); letter-spacing: .08em; cursor: pointer; }
-.tabs { order: 3; width: 100%; min-width: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .25rem;
+.tabs { order: 3; position: relative; isolation: isolate; width: 100%; min-width: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .25rem;
   padding: .25rem; border-radius: 99px; background: var(--surface); border: 1px solid var(--line); overflow: hidden; box-sizing: border-box; }
-.tab { min-width: 0; overflow: hidden; border: 0; background: transparent; border-radius: 99px; padding: .55rem .2rem; cursor: pointer;
-  font-weight: 700; font-size: clamp(.65rem, 2.6vw, .875rem); color: var(--muted); transition: background .15s, color .15s; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .25rem; white-space: nowrap; }
+.tabs::before { content: ''; position: absolute; z-index: 0; top: .25rem; bottom: .25rem; left: .25rem; width: calc((100% - .5rem - .5rem) / 3); border-radius: 99px; background: var(--primary); transform: translateX(0); transition: transform .2s ease; pointer-events: none; }
+.tabs[data-active="settings"]::before { transform: translateX(calc(100% + .25rem)); }
+.tabs[data-active="info"]::before { transform: translateX(calc(200% + .5rem)); }
+.tab { position: relative; z-index: 1; min-width: 0; overflow: hidden; border: 0; background: transparent !important; border-radius: 99px; padding: .55rem .2rem; cursor: pointer;
+  font-weight: 700; font-size: clamp(.65rem, 2.6vw, .875rem); color: var(--muted); transition: color .15s; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .25rem; white-space: nowrap; }
 .tab svg { width: 1.15rem; height: 1.15rem; display: block; flex: none; }
 .tab-label { overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-.tab[aria-selected="true"], .tab.active { background: var(--primary); color: var(--on-primary); }
+.tab[aria-selected="true"], .tab.active { color: var(--on-primary); }
 .seg button[aria-pressed="true"], .seg button.active { background: var(--primary); color: var(--on-primary, #fff); border-color: var(--primary); box-shadow: 0 2px 8px rgba(0,0,0,.12); }
 
 .view { padding-top: .9rem; }
@@ -151,7 +154,7 @@ button { font: inherit; color: inherit; }
 .status { margin-top: .7rem; justify-content: space-between; display: flex; flex-wrap: wrap; align-items: center; gap: .6rem .8rem; }
 .seg { display: inline-grid; grid-template-columns: 1fr 1fr; position: relative; isolation: isolate; padding: .2rem; gap: .2rem; border-radius: 99px; background: var(--surface-2); border: 1px solid var(--line); }
 #unitSwitch { min-width: 7.4rem; }
-#unitSwitch::before { content: ''; position: absolute; z-index: -1; top: .2rem; bottom: .2rem; left: .2rem; width: calc(50% - .3rem); border-radius: 99px; background: var(--primary); transform: translateX(0); transition: transform .2s ease; }
+#unitSwitch::before { content: ''; position: absolute; z-index: 0; top: .2rem; bottom: .2rem; left: .2rem; width: calc(50% - .3rem); border-radius: 99px; background: var(--primary); transform: translateX(0); transition: transform .2s ease; pointer-events: none; }
 #unitSwitch[data-unit-active="mph"]::before { transform: translateX(calc(100% + .2rem)); }
 .seg button { position: relative; z-index: 1; min-width: 0; border: 0; background: transparent; padding: .35rem .8rem; border-radius: 99px; font: 500 .75rem var(--font-mono); cursor: pointer; color: var(--muted); }
 .seg button[aria-pressed="true"] { background: transparent; color: var(--on-primary); font-weight: 700; }
@@ -216,7 +219,7 @@ button { font: inherit; color: inherit; }
       <span>GyroRider</span>
     </div>
     <button class="lang" id="lang" type="button" aria-label="Langue / Language">EN</button>
-    <nav class="tabs" role="tablist">
+    <nav class="tabs" data-active="speedo" role="tablist">
       <button class="tab" role="tab" type="button" data-view="speedo" data-i18n-aria="nav.speedo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg><span class="tab-label" data-i18n="nav.speedo"></span></button>
       <button class="tab" role="tab" type="button" data-view="settings" data-i18n-aria="nav.settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg><span class="tab-label" data-i18n="nav.settings"></span></button>
       <button class="tab" role="tab" type="button" data-view="info" data-i18n-aria="nav.info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><span class="tab-label" data-i18n="nav.info"></span></button>
@@ -411,6 +414,8 @@ button { font: inherit; color: inherit; }
   function showView(name) {
     if (VIEWS.indexOf(name) < 0) return;
     view = name;
+    var tabs = document.querySelector('.tabs');
+    if (tabs) tabs.setAttribute('data-active', name);
     VIEWS.forEach(function (v) {
       var panel = document.getElementById('view-' + v);
       if (panel) panel.hidden = v !== name;
@@ -583,7 +588,7 @@ button { font: inherit; color: inherit; }
     svg.setAttribute('aria-label', Math.round(v) + (unit === 'kmh' ? ' km/h' : ' mph'));
     renderStats();
     renderGps();
-    var unitSwitch = $('#unitSwitch'); if (unitSwitch) unitSwitch.setAttribute('data-unit-active', unit);
+    var unitSwitch = $('#unitSwitch'); if (unitSwitch) { unitSwitch.setAttribute('data-unit-active', unit); unitSwitch.setAttribute('data-active', unit); }
     $$('[data-unit]').forEach(function (b) { var chosen = b.dataset.unit === unit; b.setAttribute('aria-pressed', chosen ? 'true' : 'false'); b.classList.toggle('active', chosen); });
   }
 
