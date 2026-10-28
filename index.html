@@ -154,8 +154,8 @@ button { font: inherit; color: inherit; }
 .status { margin-top: .7rem; justify-content: space-between; display: flex; flex-wrap: wrap; align-items: center; gap: .6rem .8rem; }
 .seg { display: inline-grid; grid-template-columns: 1fr 1fr; position: relative; isolation: isolate; padding: .2rem; gap: .2rem; border-radius: 99px; background: var(--surface-2); border: 1px solid var(--line); }
 #unitSwitch { min-width: 7.4rem; }
-#unitSwitch::before { content: ''; position: absolute; z-index: 0; top: .2rem; bottom: .2rem; left: .2rem; width: calc(50% - .3rem); border-radius: 99px; background: var(--primary); transform: translateX(0); transition: transform .2s ease; pointer-events: none; }
-#unitSwitch[data-unit-active="mph"]::before { transform: translateX(calc(100% + .2rem)); }
+#unitSwitch::before { content: ''; position: absolute; z-index: 0; top: .2rem; bottom: .2rem; left: .2rem; width: calc(50% - .3rem); border-radius: 99px; background: var(--primary); transform: none; transition: left .2s ease; pointer-events: none; }
+#unitSwitch[data-unit-active="mph"]::before { left: calc(50% + .05rem); }
 .seg button { position: relative; z-index: 1; min-width: 0; border: 0; background: transparent; padding: .35rem .8rem; border-radius: 99px; font: 500 .75rem var(--font-mono); cursor: pointer; color: var(--muted); }
 .seg button[aria-pressed="true"] { background: transparent; color: var(--on-primary); font-weight: 700; }
 .tip { margin-top: .8rem; font-size: .75rem; color: var(--muted); line-height: 1.4; }
@@ -754,7 +754,10 @@ button { font: inherit; color: inherit; }
   applyLang();
   if (S.keepAwake) updateWakeLock();
   var h = (location.hash || '').replace('#', '');
-  showView(VIEWS.indexOf(h) >= 0 ? h : 'speedo');
+  var initialView = VIEWS.indexOf(h) >= 0 ? h : 'speedo';
+  showView(initialView);
+  // Start the GPS immediately when the speedometer is the initial screen.
+  if (initialView === 'speedo') { window.setTimeout(function () { if (view === 'speedo' && G.watch == null) startGps(); }, 0); }
   if ('serviceWorker' in navigator && location.protocol === 'https:' && location.hostname !== 'localhost') {
     window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
   }
