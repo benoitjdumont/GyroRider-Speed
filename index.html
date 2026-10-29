@@ -86,16 +86,17 @@ button { font: inherit; color: inherit; }
 .view { padding-top: .9rem; }
 .view[hidden], [hidden] { display: none !important; }
 .alert-profile-cards,.alert-sounds { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.5rem; width:100%; }
-.alert-profile-cards button,.alert-sounds button { min-width:0; border:1px solid var(--border); border-radius:12px; padding:.7rem; background:var(--panel); color:var(--text); text-align:left; }
+.alert-profile-cards button,.alert-sounds button { min-width:0; border:1px solid var(--border); border-radius:12px; padding:.7rem; background:var(--panel); color:var(--text); text-align:left; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; line-height:1.3; }
 .alert-profile-cards button[aria-pressed="true"],.alert-sounds button[aria-pressed="true"] { border-color:var(--primary); background:var(--primary-soft,var(--panel)); box-shadow:inset 0 0 0 1px var(--primary); }
 .alert-levels { display:grid; gap:.5rem; width:100%; }
-.alert-level { display:grid; grid-template-columns:auto minmax(0,1fr) 5.2rem auto auto; align-items:center; gap:.5rem; border:1px solid var(--border); border-radius:12px; padding:.5rem .6rem; background:var(--panel); }
-.alert-level .lv-n { width:1.7rem; height:1.7rem; border-radius:50%; display:grid; place-items:center; background:var(--primary); color:var(--on-primary,#fff); font-weight:800; font-size:.8rem; }
-.alert-level .lv-main { min-width:0; display:grid; }
-.alert-level .lv-main small { color:var(--muted); font-size:.7rem; }
-.alert-level input { width:100%; text-align:center; padding:.5rem .3rem; }
-.alert-level .alert-unit { font-size:.7rem; color:var(--muted); }
-.alert-level .lv-test { padding:.45rem .7rem; }
+.alert-level { display:grid; grid-template-columns:auto minmax(0,1fr) 3.6rem auto; grid-template-rows:auto auto; align-items:center; column-gap:.5rem; row-gap:.3rem; border:1px solid var(--border); border-radius:12px; padding:.5rem .6rem; background:var(--panel); }
+.alert-level .lv-n { grid-column:1; grid-row:1 / 3; width:1.7rem; height:1.7rem; border-radius:50%; display:grid; place-items:center; background:var(--primary); color:var(--on-primary,#fff); font-weight:800; font-size:.8rem; }
+.alert-level .lv-main { grid-column:2 / 4; grid-row:1; min-width:0; display:grid; }
+.alert-level .lv-main label { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.alert-level .lv-main small { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--muted); font-size:.7rem; }
+.alert-level input { grid-column:2; grid-row:2; width:100%; min-width:0; text-align:center; padding:.5rem .3rem; }
+.alert-level .alert-unit { grid-column:3; grid-row:2; font-size:.7rem; color:var(--muted); text-align:left; }
+.alert-level .lv-test { grid-column:4; grid-row:1 / 3; padding:.45rem .7rem; }
 .kicker { font: 500 .6875rem var(--font-mono); text-transform: uppercase; letter-spacing: .2em; color: var(--primary-ink); }
 .view h1 { font-size: clamp(1.6rem, 6vw, 2rem); line-height: 1.1; margin-top: .15rem; }
 .sub { color: var(--muted); font-size: .8125rem; line-height: 1.4; margin-top: .3rem; max-width: 32rem; }
@@ -269,7 +270,7 @@ button { font: inherit; color: inherit; }
       <div class="panel block">
         <h2 data-i18n="set.meter"></h2>
         <div class="row">
-          <div><label for="optWake" data-i18n="set.wake"></label><small data-i18n="set.wake.hint"></small></div>
+          <div><label for="optWake" data-i18n="set.wake"></label><small data-i18n="set.wake.hint"></small><small id="wakeNote" style="color:var(--danger)" hidden></small></div>
           <span class="switch"><input type="checkbox" id="optWake"></span>
         </div>
       </div>
@@ -460,8 +461,12 @@ button { font: inherit; color: inherit; }
       navigator.wakeLock.request('screen').then(function (l) {
         wl = l;
         l.addEventListener('release', function () { if (wl === l) wl = null; });
+        setWakeNote('');
       }).catch(function () {
-        if (S.keepAwake) toast(t('set.wake.unavailable'));
+        // Pas de bulle ici : ça se déclenche automatiquement (chargement, retour au premier
+        // plan) et une bulle qui recouvre l'écran pour un état non actionnable est plus gênante
+        // qu'utile. L'état est simplement affiché sous le réglage.
+        setWakeNote(t('set.wake.unavailable'));
       });
     } catch (e) {}
   }
@@ -469,9 +474,14 @@ button { font: inherit; color: inherit; }
     if (wl) { var old = wl; wl = null; try { old.release(); } catch (e) {} }
   }
   function updateWakeLock() { if (S.keepAwake) lockWake(); else unlockWake(); }
+  function setWakeNote(msg) {
+    var el = document.getElementById('wakeNote');
+    if (!el) return;
+    el.textContent = msg; el.hidden = !msg;
+  }
   $('#optWake').addEventListener('change', function (e) {
     S.keepAwake = e.target.checked; saveS();
-    if (S.keepAwake && !navigator.wakeLock) toast(t('set.wake.unsupported'));
+    setWakeNote(S.keepAwake && !navigator.wakeLock ? t('set.wake.unsupported') : '');
     updateWakeLock();
   });
   document.addEventListener('visibilitychange', function () {
