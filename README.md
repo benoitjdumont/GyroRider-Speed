@@ -20,7 +20,7 @@
 - **Indicateur de signal GPS** — état du signal et précision en mètres, avec un bouton pour réessayer si la localisation est refusée.
 - **Écran allumé** — option pour demander à l’appareil de garder l’écran actif pendant la sortie.
 - **Apparence personnalisable** — sept couleurs d’arrière-plan, image personnelle et transparence réglable.
-- **Interface bilingue** — français et anglais.
+- **Interface trilingue** — français, anglais et espagnol.
 - **Fonctionne hors connexion** — après la première visite, l’application se charge sans réseau.
 
 ## Télécharger et démarrer
@@ -85,6 +85,16 @@ Identifiant de l’application : `com.gyroryder.app`. Les projets natifs sont da
 - [Signaler un problème](https://github.com/bigbadbenqc/GyroRider-Speed/issues)
 - [Releases et notes de version](https://github.com/bigbadbenqc/GyroRider-Speed/releases)
 - [Actions / builds](https://github.com/bigbadbenqc/GyroRider-Speed/actions)
+
+## Sécurité, légal et téléchargement
+
+- **Version actuelle : 1.0** (affichée en bas de l’application, sur tous les onglets).
+- **APK prêts à télécharger :** [dernière version](https://github.com/bigbadbenqc/GyroRider-Speed/releases/latest) — `GyroRider-Speed.apk`, empreinte `.sha256` et certificat de signature joints à chaque version.
+- **Vérifier un APK :** [SECURITY.md](SECURITY.md) (SHA-256, `apksigner`, attestation de provenance GitHub).
+- **Publier sur un site web / signer en production :** [docs/DISTRIBUTION.md](docs/DISTRIBUTION.md).
+- **Mentions légales et conditions d’utilisation :** [docs/LEGAL.md](docs/LEGAL.md).
+- **Confidentialité (français, English, español) :** [docs/privacy-policy.html](docs/privacy-policy.html).
+- **Licence :** Apache 2.0 ([LICENSE](LICENSE)).
 
 ## Auteur et licence
 

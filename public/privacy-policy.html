@@ -4,54 +4,98 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#eaf3fb">
-<title>Confidentialité — GyroRider Speed</title>
+<title>Confidentialité / Privacy / Privacidad — GyroRider Speed</title>
 <style>
   :root { --bg:#eaf3fb; --surface:#fff; --line:#c8dcee; --fg:#10263b; --muted:#55708a; --primary:#8bbff0; --ink:#245b8f; }
   @media (prefers-color-scheme: dark) { :root { --bg:#0c1a28; --surface:#132436; --line:#2a4660; --fg:#e8f2fb; --muted:#9bb2c8; --primary:#7fb7ec; --ink:#a8d2f5; } }
   * { box-sizing: border-box; }
   body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.6 'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif; padding:1.25rem 1rem 3rem; }
   main { max-width:42rem; margin:0 auto; }
-  .card { background:var(--surface); border:1px solid var(--line); border-radius:1.75rem; padding:1.4rem; }
+  .card { background:var(--surface); border:1px solid var(--line); border-radius:1.75rem; padding:1.4rem; margin-bottom:1rem; }
   .kicker { font:500 .7rem ui-monospace,Menlo,monospace; text-transform:uppercase; letter-spacing:.2em; color:var(--ink); margin:0; }
-  h1 { font-size:1.7rem; line-height:1.15; margin:.2rem 0 .4rem; }
-  h2 { font-size:1.05rem; margin:1.5rem 0 .3rem; }
+  h1 { font-size:1.6rem; line-height:1.15; margin:.2rem 0 .4rem; }
+  h2 { font-size:1.05rem; margin:1.3rem 0 .3rem; }
   p, li { color:var(--muted); font-size:.95rem; margin:.3rem 0; }
   ul { padding-left:1.2rem; }
   a { color:var(--ink); font-weight:700; }
-  .back { display:inline-block; margin-top:1.4rem; background:var(--primary); color:#10263b; border-radius:99px; padding:.5rem 1.1rem; text-decoration:none; }
+  nav a { display:inline-block; margin-right:.8rem; }
 </style>
 </head>
 <body>
 <main>
-  <div class="card">
+  <nav><a href="#fr">Français</a><a href="#en">English</a><a href="#es">Español</a></nav>
+
+  <section class="card" id="fr" lang="fr">
     <p class="kicker">Confidentialité</p>
-    <h1>Politique de confidentialité de GyroRider</h1>
-    <p>Date d’entrée en vigueur : octobre 2026</p>
-
+    <h1>Politique de confidentialité de GyroRider Speed</h1>
+    <p>Date d’entrée en vigueur : octobre 2026 · Version de l’application : 1.0</p>
     <h2>En bref</h2>
-    <p>GyroRider ne collecte, ne transmet et ne vend aucune donnée personnelle. Il n’y a ni compte, ni publicité, ni outil d’analyse ou de suivi.</p>
-
+    <p>GyroRider Speed ne collecte, ne transmet et ne vend aucune donnée personnelle. Il n’y a ni compte, ni publicité, ni outil d’analyse ou de suivi.</p>
     <h2>Position GPS</h2>
     <ul>
-      <li>Ta position sert uniquement à calculer, sur ton téléphone, la vitesse, la distance, la durée et le graphique de la sortie en cours.</li>
-      <li>Elle n’est ni envoyée à un serveur, ni enregistrée : les statistiques disparaissent quand tu fermes l’application ou que tu appuies sur « Réinitialiser ».</li>
-      <li>Le GPS n’est actif que lorsque l’écran Compteur est affiché. Tu peux retirer l’autorisation à tout moment dans les réglages du téléphone.</li>
+      <li>Ta position sert uniquement à calculer, sur ton téléphone, la vitesse, la distance, la durée et le graphique de la sortie en cours. Elle n’est ni envoyée à un serveur, ni enregistrée.</li>
+      <li>Le GPS n’est actif que lorsque l’écran Compteur est affiché, ou si tu as activé l’option « afficher la vitesse dans la notification » : dans ce cas un service Android au premier plan garde le GPS actif et une notification permanente affiche la vitesse, jusqu’à ce que tu la désactives.</li>
+      <li>Tu peux retirer les autorisations de localisation et de notification à tout moment dans les réglages du téléphone.</li>
     </ul>
-
     <h2>Données conservées sur ton appareil</h2>
-    <p>Seules tes préférences sont mémorisées localement par le navigateur ou l’application : la langue, l’unité (km/h ou mph), l’option d’écran allumé, la couleur de fond, la transparence et l’image de fond que tu as choisie. Cette image ne quitte jamais ton appareil.</p>
-
+    <p>Seules tes préférences sont mémorisées localement : langue, unité (km/h ou mph), options d’écran allumé et de notification, profils d’alerte de vitesse, couleur de fond, transparence et l’image de fond choisie (qui ne quitte jamais ton appareil).</p>
     <h2>Polices de caractères</h2>
-    <p>L’application charge ses polices depuis Google Fonts. Cette requête de téléchargement peut révéler ton adresse IP à Google, comme toute page web qui utilise ce service. Aucune donnée de l’application n’y est jointe.</p>
-
+    <p>L’application charge ses polices depuis Google Fonts. Cette requête peut révéler ton adresse IP à Google, comme toute page web qui utilise ce service. Aucune donnée de l’application n’y est jointe.</p>
+    <h2>Supprimer tes données</h2>
+    <p>Désinstalle l’application ou efface son stockage dans les réglages Android : toutes les données locales disparaissent.</p>
     <h2>Enfants</h2>
-    <p>GyroRider ne collecte aucune information personnelle, y compris auprès des enfants.</p>
-
+    <p>GyroRider Speed ne collecte aucune information personnelle, y compris auprès des enfants.</p>
     <h2>Contact</h2>
-    <p>Pour toute question : <a href="mailto:bigbadbenqc@gmail.com">bigbadbenqc@gmail.com</a>. Code source : <a href="https://github.com/bigbadbenqc/GyroRider-Speed">github.com/bigbadbenqc/GyroRider-Speed</a>.</p>
+    <p><a href="mailto:bigbadbenqc@gmail.com">bigbadbenqc@gmail.com</a> · <a href="https://github.com/bigbadbenqc/GyroRider-Speed">github.com/bigbadbenqc/GyroRider-Speed</a></p>
+  </section>
 
-    <a class="back" href="./">Retour à GyroRider</a>
-  </div>
+  <section class="card" id="en" lang="en">
+    <p class="kicker">Privacy</p>
+    <h1>GyroRider Speed privacy policy</h1>
+    <p>Effective: October 2026 · App version: 1.0</p>
+    <h2>In short</h2>
+    <p>GyroRider Speed does not collect, transmit or sell any personal data. There is no account, no advertising and no analytics or tracking.</p>
+    <h2>GPS location</h2>
+    <ul>
+      <li>Your position is used only to compute speed, distance, duration and the chart of the current ride on your phone. It is neither sent to a server nor stored.</li>
+      <li>GPS runs only while the Speedometer screen is shown, or if you enabled “show speed in the notification”: then an Android foreground service keeps GPS active and a persistent notification shows your speed until you turn it off.</li>
+      <li>You can revoke the location and notification permissions at any time in phone settings.</li>
+    </ul>
+    <h2>Data kept on your device</h2>
+    <p>Only your preferences are stored locally: language, unit (km/h or mph), keep-screen-on and notification options, speed alert profiles, background colour, transparency and the background image you picked (which never leaves your device).</p>
+    <h2>Fonts</h2>
+    <p>The app loads its fonts from Google Fonts. That request may reveal your IP address to Google, like any web page using that service. No app data is attached.</p>
+    <h2>Deleting your data</h2>
+    <p>Uninstall the app or clear its storage in Android settings: all local data disappears.</p>
+    <h2>Children</h2>
+    <p>GyroRider Speed collects no personal information, including from children.</p>
+    <h2>Contact</h2>
+    <p><a href="mailto:bigbadbenqc@gmail.com">bigbadbenqc@gmail.com</a> · <a href="https://github.com/bigbadbenqc/GyroRider-Speed">github.com/bigbadbenqc/GyroRider-Speed</a></p>
+  </section>
+
+  <section class="card" id="es" lang="es">
+    <p class="kicker">Privacidad</p>
+    <h1>Política de privacidad de GyroRider Speed</h1>
+    <p>En vigor: octubre de 2026 · Versión de la aplicación: 1.0</p>
+    <h2>En resumen</h2>
+    <p>GyroRider Speed no recopila, transmite ni vende datos personales. No hay cuenta, publicidad ni herramientas de análisis o seguimiento.</p>
+    <h2>Ubicación GPS</h2>
+    <ul>
+      <li>Tu posición se usa solo para calcular en tu teléfono la velocidad, la distancia, la duración y el gráfico de la salida en curso. No se envía a ningún servidor ni se guarda.</li>
+      <li>El GPS solo está activo mientras se muestra la pantalla Velocidad o si activaste «mostrar la velocidad en la notificación»: en ese caso un servicio en primer plano de Android mantiene el GPS activo y una notificación permanente muestra la velocidad hasta que la desactives.</li>
+      <li>Puedes retirar los permisos de ubicación y notificaciones en cualquier momento en los ajustes del teléfono.</li>
+    </ul>
+    <h2>Datos guardados en tu dispositivo</h2>
+    <p>Solo se guardan localmente tus preferencias: idioma, unidad (km/h o mph), opciones de pantalla encendida y notificación, perfiles de alerta de velocidad, color de fondo, transparencia y la imagen de fondo elegida (que nunca sale de tu dispositivo).</p>
+    <h2>Tipografías</h2>
+    <p>La aplicación carga sus tipografías desde Google Fonts. Esta solicitud puede revelar tu dirección IP a Google, como cualquier página web que use ese servicio. No se adjunta ningún dato de la aplicación.</p>
+    <h2>Eliminar tus datos</h2>
+    <p>Desinstala la aplicación o borra su almacenamiento en los ajustes de Android: todos los datos locales desaparecen.</p>
+    <h2>Menores</h2>
+    <p>GyroRider Speed no recopila información personal, tampoco de menores.</p>
+    <h2>Contacto</h2>
+    <p><a href="mailto:bigbadbenqc@gmail.com">bigbadbenqc@gmail.com</a> · <a href="https://github.com/bigbadbenqc/GyroRider-Speed">github.com/bigbadbenqc/GyroRider-Speed</a></p>
+  </section>
 </main>
 </body>
 </html>
