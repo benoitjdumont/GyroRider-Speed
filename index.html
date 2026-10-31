@@ -93,6 +93,16 @@ button { font: inherit; color: inherit; }
 .alert-profile-cards,.alert-sounds { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.5rem; width:100%; }
 .alert-profile-cards button,.alert-sounds button { min-width:0; border:1px solid var(--border); border-radius:12px; padding:.7rem; background:var(--panel); color:var(--text); text-align:left; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; line-height:1.3; }
 .alert-profile-cards button[aria-pressed="true"],.alert-sounds button[aria-pressed="true"] { border-color:var(--primary); background:var(--primary-soft,var(--panel)); box-shadow:inset 0 0 0 1px var(--primary); }
+.pcards { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.5rem; width:100%; }
+.pcard { min-width:0; border:1px solid var(--line); border-radius:1rem; padding:.6rem .75rem; background:var(--surface); color:var(--fg); text-align:left; display:flex; flex-direction:column; gap:.15rem; cursor:pointer; font:inherit; }
+.pcard strong { font-size:.85rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.pcard small { color:var(--muted); font-size:.72rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.pcard[aria-pressed="true"] { border-color:var(--primary); background:color-mix(in srgb, var(--primary) 14%, var(--surface)); box-shadow:inset 0 0 0 1px var(--primary); }
+.pcard.new { border-style:dashed; justify-content:center; }
+.pactions { display:grid; grid-template-columns:1fr 1fr; gap:.5rem; width:100%; margin-top:.6rem; }
+.pactions .btn { min-width:0; padding:.55rem .5rem; font-size:.78rem; line-height:1.2; }
+.pactions .btn.primary { grid-column:1 / -1; }
+.pactions .btn:disabled { opacity:.45; }
 .alert-levels { display:grid; gap:.5rem; width:100%; }
 .alert-level { display:grid; grid-template-columns:auto minmax(0,1fr) 3.6rem auto; grid-template-rows:auto auto; align-items:center; column-gap:.5rem; row-gap:.3rem; border:1px solid var(--border); border-radius:12px; padding:.5rem .6rem; background:var(--panel); }
 .alert-level .lv-n { grid-column:1; grid-row:1 / 3; width:1.7rem; height:1.7rem; border-radius:50%; display:grid; place-items:center; background:var(--primary); color:var(--on-primary,#fff); font-weight:800; font-size:.8rem; }
@@ -294,7 +304,7 @@ button { font: inherit; color: inherit; }
         <h2 data-i18n="alert.title"></h2>
         <p class="sub" data-i18n="alert.hint"></p>
         <div class="row"><label for="alertEnabled" data-i18n="alert.enabled"></label><span class="switch"><input type="checkbox" id="alertEnabled" checked></span></div>
-        <div class="row stack"><label for="alertProfile" data-i18n="alert.saved"></label><select id="alertProfile" class="appearance-select"></select></div>
+        <div class="row stack"><label id="alertProfileLbl" data-i18n="alert.saved"></label><div id="alertProfile" class="pcards" role="group" aria-labelledby="alertProfileLbl"></div></div>
         <div class="row stack"><label for="alertName" data-i18n="alert.name"></label><input id="alertName" class="appearance-select" maxlength="28" type="text"></div>
         <div class="row stack"><label data-i18n="alert.levels"></label><div id="alertLevels" class="alert-levels">
       <div class="alert-level"><span class="lv-n">1</span><div class="lv-main"><label for="alertLv1"><span data-i18n="alert.level"></span> 1</label><small data-i18n="alert.sound1"></small></div><input id="alertLv1" class="appearance-select" type="number" inputmode="numeric" min="5" max="250" step="1" placeholder="—"><span class="alert-unit">km/h</span><button type="button" class="btn lv-test" data-test="1" data-i18n-aria="alert.test" aria-label="Tester">▶</button></div>
@@ -302,7 +312,7 @@ button { font: inherit; color: inherit; }
       <div class="alert-level"><span class="lv-n">3</span><div class="lv-main"><label for="alertLv3"><span data-i18n="alert.level"></span> 3</label><small data-i18n="alert.sound3"></small></div><input id="alertLv3" class="appearance-select" type="number" inputmode="numeric" min="5" max="250" step="1" placeholder="—"><span class="alert-unit">km/h</span><button type="button" class="btn lv-test" data-test="3" data-i18n-aria="alert.test" aria-label="Tester">▶</button></div>
       <div class="alert-level"><span class="lv-n">4</span><div class="lv-main"><label for="alertLv4"><span data-i18n="alert.level"></span> 4</label><small data-i18n="alert.sound4"></small></div><input id="alertLv4" class="appearance-select" type="number" inputmode="numeric" min="5" max="250" step="1" placeholder="—"><span class="alert-unit">km/h</span><button type="button" class="btn lv-test" data-test="4" data-i18n-aria="alert.test" aria-label="Tester">▶</button></div>
         </div><small data-i18n="alert.levelsHint"></small></div>
-        <div class="row"><button class="btn primary" id="alertSaveNew" type="button" data-i18n="alert.saveNew"></button><button class="btn" id="alertSave" type="button" data-i18n="alert.save"></button><button class="btn" id="alertDelete" type="button" data-i18n="alert.delete"></button></div>
+        <div class="pactions"><button class="btn primary" id="alertSaveNew" type="button" data-i18n="alert.saveNew"></button><button class="btn" id="alertSave" type="button" data-i18n="alert.save"></button><button class="btn danger" id="alertDelete" type="button" data-i18n="alert.delete"></button></div>
         <p class="tip" id="alertCount" role="note"></p>
         <p class="tip" id="alertStatus" role="status" aria-live="polite"></p>
       </div>
@@ -750,18 +760,22 @@ button { font: inherit; color: inherit; }
   function resetAlertState() { alertState = [false, false, false, false]; alertLastAt = 0; alertShown = false; }
   function persistProfiles() { store.set(PKEY, profiles); store.set(AKEY_ACTIVE, activeProfileId); }
   function renderProfileSelect() {
-    var sel = $('#alertProfile'); sel.innerHTML = '';
-    var o0 = document.createElement('option'); o0.value = ''; o0.textContent = t('alert.newOption'); sel.appendChild(o0);
+    var box = $('#alertProfile'); box.innerHTML = '';
+    function card(label, sub, pressed, cls, fn) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'pcard' + (cls ? ' ' + cls : '');
+      b.setAttribute('aria-pressed', pressed ? 'true' : 'false');
+      var n = document.createElement('strong'); n.textContent = label; b.appendChild(n);
+      if (sub) { var m = document.createElement('small'); m.textContent = sub; b.appendChild(m); }
+      b.addEventListener('click', fn); box.appendChild(b);
+    }
     profiles.forEach(function (p) {
-      var o = document.createElement('option'); o.value = p.id; o.textContent = p.name + ' · ' + summary(p); sel.appendChild(o);
+      card(p.name, summary(p), p.id === activeProfileId, '', function () {
+        activeProfileId = p.id; persistProfiles(); loadActiveProfile(); renderProfileSelect();
+      });
     });
-    sel.value = activeProfile() ? activeProfileId : '';
+    if (profiles.length < MAX_PROFILES) card('+ ' + t('alert.new'), '', !activeProfile(), 'new', startNewProfile);
     renderCount();
   }
-  $('#alertProfile').addEventListener('change', function () {
-    if (this.value === '') startNewProfile();
-    else { activeProfileId = this.value; persistProfiles(); loadActiveProfile(); renderProfileSelect(); }
-  });
   // Les niveaux doivent croître strictement : niveau 1 < niveau 2 < niveau 3 < niveau 4 (les niveaux vides sont ignorés).
   function levelsOrderError(levels) {
     var bad = [], prev = null, prevI = -1;
