@@ -17,7 +17,9 @@
 - **Compteur GPS** — jauge de 270° qui s’adapte à ta vitesse, en km/h ou en mph.
 - **Statistiques de session** — vitesse maximale, moyenne en roulant, distance et durée.
 - **Graphique de session** — passe du compteur au graphique avec les onglets ou en glissant l’écran; les statistiques sont colorées pour se repérer d’un coup d’œil.
-- **Indicateur de signal GPS** — état du signal et précision en mètres, avec un bouton pour réessayer si la localisation est refusée.
+- **Indicateur de signal GPS** — barres de force du signal (comme le réseau d’un cellulaire), précision en mètres et bouton pour réessayer si la localisation est refusée.
+- **Alertes de vitesse** — profils dans un menu, jusqu’à 4 niveaux strictement croissants, chacun avec son propre son.
+- **Vitesse dans la notification** (Android) — option dans Réglages : une notification permanente affiche ta vitesse.
 - **Écran allumé** — option pour demander à l’appareil de garder l’écran actif pendant la sortie.
 - **Apparence personnalisable** — sept couleurs d’arrière-plan, image personnelle et transparence réglable.
 - **Interface trilingue** — français, anglais et espagnol.
