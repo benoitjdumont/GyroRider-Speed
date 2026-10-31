@@ -65,7 +65,7 @@ button { font: inherit; color: inherit; }
 .top {
   /* En-tête compact qui défile avec la page (plus de barre collante qui coupe le contenu).
      La navigation est une barre fixe en bas de l'écran. */
-  display: flex; align-items: center; gap: .6rem; padding: calc(var(--sat) + .7rem) 0 .3rem;
+  display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; padding: calc(var(--sat) + .7rem) 0 .3rem;
 }
 .brand { display: flex; align-items: center; gap: .55rem; flex: 1; min-width: 0;
   font: 700 1.15rem/1 var(--font-display); letter-spacing: -.01em; }
@@ -73,8 +73,9 @@ button { font: inherit; color: inherit; }
   background: #0b1b3a; box-shadow: 0 0 0 2px var(--line); }
 .logo img { width: 100%; height: 100%; display: block; object-fit: cover; }
 .lang { border: 1px solid var(--line); background: var(--surface); color: var(--fg); border-radius: 99px;
-  padding: .35rem .5rem; font: 500 .75rem var(--font-mono); letter-spacing: .08em; cursor: pointer; }
-.tabs { position: fixed; z-index: 40; left: max(16px, env(safe-area-inset-left, 0px)); right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(1.7rem + var(--sab)); max-width: 42rem; margin-inline: auto; box-shadow: 0 6px 22px rgba(16,38,59,.18); isolation: isolate; min-width: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .25rem;
+  padding: .4rem .8rem; font: 700 .75rem var(--font-mono); letter-spacing: .08em; cursor: pointer; min-width: 3rem; }
+.lang:active { background: var(--surface-2); }
+.tabs { order: 3; flex: 0 0 100%; position: relative; isolation: isolate; min-width: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .25rem;
   padding: .25rem; border-radius: 99px; background: var(--surface); border: 1px solid var(--line); overflow: hidden; box-sizing: border-box; }
 .tabs::before { content: ''; position: absolute; z-index: 0; top: .25rem; bottom: .25rem; left: .25rem; width: calc((100% - .5rem - .5rem) / 3); border-radius: 99px; background: var(--primary); transform: translateX(0); transition: transform .2s ease; pointer-events: none; }
 .tabs[data-active="settings"]::before { transform: translateX(calc(100% + .25rem)); }
@@ -238,7 +239,7 @@ button { font: inherit; color: inherit; }
       <span class="logo"><img src="logo.png" alt="" width="58" height="58"></span>
       <span>GyroRider Speed</span>
     </div>
-    <select class="lang" id="lang" aria-label="Langue / Language / Idioma"><option value="fr">FR</option><option value="en">EN</option><option value="es">ES</option></select>
+    <button class="lang" id="lang" type="button" aria-label="Langue / Language / Idioma">FR</button>
     <nav class="tabs" data-active="speedo" role="tablist">
       <button class="tab" role="tab" type="button" data-view="speedo" data-i18n-aria="nav.speedo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg><span class="tab-label" data-i18n="nav.speedo"></span></button>
       <button class="tab" role="tab" type="button" data-view="settings" data-i18n-aria="nav.settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg><span class="tab-label" data-i18n="nav.settings"></span></button>
@@ -301,7 +302,8 @@ button { font: inherit; color: inherit; }
       <div class="alert-level"><span class="lv-n">3</span><div class="lv-main"><label for="alertLv3"><span data-i18n="alert.level"></span> 3</label><small data-i18n="alert.sound3"></small></div><input id="alertLv3" class="appearance-select" type="number" inputmode="numeric" min="5" max="250" step="1" placeholder="—"><span class="alert-unit">km/h</span><button type="button" class="btn lv-test" data-test="3" data-i18n-aria="alert.test" aria-label="Tester">▶</button></div>
       <div class="alert-level"><span class="lv-n">4</span><div class="lv-main"><label for="alertLv4"><span data-i18n="alert.level"></span> 4</label><small data-i18n="alert.sound4"></small></div><input id="alertLv4" class="appearance-select" type="number" inputmode="numeric" min="5" max="250" step="1" placeholder="—"><span class="alert-unit">km/h</span><button type="button" class="btn lv-test" data-test="4" data-i18n-aria="alert.test" aria-label="Tester">▶</button></div>
         </div><small data-i18n="alert.levelsHint"></small></div>
-        <div class="row"><button class="btn primary" id="alertSave" type="button" data-i18n="alert.save"></button><button class="btn" id="alertDelete" type="button" data-i18n="alert.delete"></button></div>
+        <div class="row"><button class="btn primary" id="alertSaveNew" type="button" data-i18n="alert.saveNew"></button><button class="btn" id="alertSave" type="button" data-i18n="alert.save"></button><button class="btn" id="alertDelete" type="button" data-i18n="alert.delete"></button></div>
+        <p class="tip" id="alertCount" role="note"></p>
         <p class="tip" id="alertStatus" role="status" aria-live="polite"></p>
       </div>
       <div class="panel block appearance-panel">
@@ -372,7 +374,7 @@ button { font: inherit; color: inherit; }
     fr: {
       'nav.speedo': 'Compteur', 'nav.settings': 'Réglages', 'nav.info': 'Infos', 'settings.title': 'Réglages',
       'speedo.tabMeter': 'Compteur', 'speedo.tabGraph': 'Graphique',
-      'alert.new':'Nouveau profil','alert.levels':'Vitesses d’alerte (niveaux 1 à 4)','alert.levelsHint':'Laisse un niveau vide pour le désactiver. Chaque niveau joue son propre son. Chaque niveau doit être plus élevé que le précédent.','alert.level':'Niveau','alert.hint':'Crée plusieurs profils (ville, route, sentier…). Dans chacun, règle jusqu’à 4 vitesses : quand tu atteins une vitesse, tu entends le son du niveau correspondant, puis il se répète tant que tu restes au-dessus. Reste attentif à la route.','alert.active':'Profil actif :','alert.off':'Alertes désactivées','alert.reached':'Niveau','alert.minOne':'Entre au moins une vitesse.','alert.profileDefault':'Profil','alert.saved.toast':'Profil enregistré','alert.title':'Alertes de vitesse','alert.saved':'Mes profils','alert.name':'Nom du profil','alert.limit':'Vitesse limite','alert.sound':'Sonnerie','alert.sound1':'1 · Cloche douce','alert.sound2':'2 · Carillon','alert.sound3':'3 · Montée','alert.sound4':'4 · Sirène','alert.test':'Tester le son','alert.enabled':'Activer les alertes','alert.save':'Enregistrer le profil','alert.delete':'Supprimer le profil','alert.status':'Configure une limite et enregistre un profil.',
+      'alert.new':'Nouveau profil','alert.levels':'Vitesses d’alerte (niveaux 1 à 4)','alert.levelsHint':'Laisse un niveau vide pour le désactiver. Chaque niveau joue son propre son. Chaque niveau doit être plus élevé que le précédent.','alert.level':'Niveau','alert.hint':'Crée plusieurs profils (ville, route, sentier…). Dans chacun, règle jusqu’à 4 vitesses : quand tu atteins une vitesse, tu entends le son du niveau correspondant, puis il se répète tant que tu restes au-dessus. Reste attentif à la route.','alert.active':'Profil actif :','alert.off':'Alertes désactivées','alert.reached':'Niveau','alert.minOne':'Entre au moins une vitesse.','alert.profileDefault':'Profil','alert.saved.toast':'Profil enregistré','alert.title':'Alertes de vitesse','alert.saved':'Mes profils','alert.name':'Nom du profil','alert.limit':'Vitesse limite','alert.sound':'Sonnerie','alert.sound1':'1 · Triple bip','alert.sound2':'2 · Alarme deux tons','alert.sound3':'3 · Sirène montante','alert.sound4':'4 · Alarme rapide','alert.test':'Tester le son','alert.enabled':'Activer les alertes','alert.save':'Mettre à jour le profil','alert.saveNew':'Enregistrer comme nouveau','alert.max':'Maximum : 4 profils enregistrés ({n}/{m}). Supprime-en un pour en ajouter un autre.','alert.maxReached':'Maximum de 4 profils atteint : supprime-en un d’abord.','alert.delete':'Supprimer le profil','alert.status':'Configure une limite et enregistre un profil.',
       'speedo.max': 'Vitesse max', 'speedo.avg': 'Moyenne en roulant', 'speedo.dist': 'Distance', 'speedo.time': 'Durée', 'speedo.reset': 'Réinitialiser',
       'speedo.tip': 'Astuce : le GPS est plus précis dehors, téléphone fixé et écran dégagé. Les statistiques se mettent à jour pendant ta sortie.',
       'speedo.chartHint': 'Évolution de la vitesse et résumé des statistiques de cette session.', 'speedo.chartLegend': 'Couleurs des statistiques :',
@@ -399,7 +401,7 @@ button { font: inherit; color: inherit; }
     en: {
       'nav.speedo': 'Speedometer', 'nav.settings': 'Settings', 'nav.info': 'Info', 'settings.title': 'Settings',
       'speedo.tabMeter': 'Speedometer', 'speedo.tabGraph': 'Graph',
-      'alert.new':'New profile','alert.levels':'Alert speeds (levels 1 to 4)','alert.levelsHint':'Leave a level empty to turn it off. Each level plays its own sound. Each level must be higher than the previous one.','alert.level':'Level','alert.hint':'Create several profiles (city, road, trail…). In each one, set up to 4 speeds: when you reach a speed you hear the matching level sound, repeated while you stay above it. Keep your attention on the road.','alert.active':'Active profile:','alert.off':'Alerts disabled','alert.reached':'Level','alert.minOne':'Enter at least one speed.','alert.profileDefault':'Profile','alert.saved.toast':'Profile saved','alert.title':'Speed alerts','alert.saved':'My profiles','alert.name':'Profile name','alert.limit':'Speed limit','alert.sound':'Sound','alert.sound1':'1 · Soft bell','alert.sound2':'2 · Chime','alert.sound3':'3 · Rising tones','alert.sound4':'4 · Siren','alert.test':'Test sound','alert.enabled':'Enable alerts','alert.save':'Save profile','alert.delete':'Delete profile','alert.status':'Set a limit and save a profile.',
+      'alert.new':'New profile','alert.levels':'Alert speeds (levels 1 to 4)','alert.levelsHint':'Leave a level empty to turn it off. Each level plays its own sound. Each level must be higher than the previous one.','alert.level':'Level','alert.hint':'Create several profiles (city, road, trail…). In each one, set up to 4 speeds: when you reach a speed you hear the matching level sound, repeated while you stay above it. Keep your attention on the road.','alert.active':'Active profile:','alert.off':'Alerts disabled','alert.reached':'Level','alert.minOne':'Enter at least one speed.','alert.profileDefault':'Profile','alert.saved.toast':'Profile saved','alert.title':'Speed alerts','alert.saved':'My profiles','alert.name':'Profile name','alert.limit':'Speed limit','alert.sound':'Sound','alert.sound1':'1 · Triple beep','alert.sound2':'2 · Two-tone alarm','alert.sound3':'3 · Rising siren','alert.sound4':'4 · Rapid alarm','alert.test':'Test sound','alert.enabled':'Enable alerts','alert.save':'Update profile','alert.saveNew':'Save as new','alert.max':'Maximum: 4 saved profiles ({n}/{m}). Delete one to add another.','alert.maxReached':'Maximum of 4 profiles reached: delete one first.','alert.delete':'Delete profile','alert.status':'Set a limit and save a profile.',
       'speedo.max': 'Top speed', 'speedo.avg': 'Moving average', 'speedo.dist': 'Distance', 'speedo.time': 'Time', 'speedo.reset': 'Reset',
       'speedo.tip': 'Tip: GPS is more accurate outdoors, with the phone mounted and the sky in view. Your statistics update throughout your ride.',
       'speedo.chartHint': 'Speed trend and a summary of this session’s statistics.', 'speedo.chartLegend': 'Statistic colors:',
@@ -426,7 +428,7 @@ button { font: inherit; color: inherit; }
     es: {
       'nav.speedo': 'Velocidad', 'nav.settings': 'Ajustes', 'nav.info': 'Info', 'settings.title': 'Ajustes',
       'speedo.tabMeter': 'Velocímetro', 'speedo.tabGraph': 'Gráfico',
-      'alert.new':'Nuevo perfil','alert.levels':'Velocidades de alerta (niveles 1 a 4)','alert.levelsHint':'Deja un nivel vacío para desactivarlo. Cada nivel reproduce su propio sonido. Cada nivel debe ser más alto que el anterior.','alert.level':'Nivel','alert.hint':'Crea varios perfiles (ciudad, carretera, sendero…). En cada uno, ajusta hasta 4 velocidades: al alcanzar una velocidad oyes el sonido del nivel correspondiente, y se repite mientras sigas por encima. Mantén la atención en el camino.','alert.active':'Perfil activo:','alert.off':'Alertas desactivadas','alert.reached':'Nivel','alert.minOne':'Introduce al menos una velocidad.','alert.profileDefault':'Perfil','alert.saved.toast':'Perfil guardado','alert.title':'Alertas de velocidad','alert.saved':'Mis perfiles','alert.name':'Nombre del perfil','alert.limit':'Velocidad límite','alert.sound':'Sonido','alert.sound1':'1 · Campana suave','alert.sound2':'2 · Carillón','alert.sound3':'3 · Ascenso','alert.sound4':'4 · Sirena','alert.test':'Probar el sonido','alert.enabled':'Activar las alertas','alert.save':'Guardar el perfil','alert.delete':'Eliminar el perfil','alert.status':'Configura un límite y guarda un perfil.',
+      'alert.new':'Nuevo perfil','alert.levels':'Velocidades de alerta (niveles 1 a 4)','alert.levelsHint':'Deja un nivel vacío para desactivarlo. Cada nivel reproduce su propio sonido. Cada nivel debe ser más alto que el anterior.','alert.level':'Nivel','alert.hint':'Crea varios perfiles (ciudad, carretera, sendero…). En cada uno, ajusta hasta 4 velocidades: al alcanzar una velocidad oyes el sonido del nivel correspondiente, y se repite mientras sigas por encima. Mantén la atención en el camino.','alert.active':'Perfil activo:','alert.off':'Alertas desactivadas','alert.reached':'Nivel','alert.minOne':'Introduce al menos una velocidad.','alert.profileDefault':'Perfil','alert.saved.toast':'Perfil guardado','alert.title':'Alertas de velocidad','alert.saved':'Mis perfiles','alert.name':'Nombre del perfil','alert.limit':'Velocidad límite','alert.sound':'Sonido','alert.sound1':'1 · Triple pitido','alert.sound2':'2 · Alarma de dos tonos','alert.sound3':'3 · Sirena ascendente','alert.sound4':'4 · Alarma rápida','alert.test':'Probar el sonido','alert.enabled':'Activar las alertas','alert.save':'Actualizar el perfil','alert.saveNew':'Guardar como nuevo','alert.max':'Máximo: 4 perfiles guardados ({n}/{m}). Elimina uno para añadir otro.','alert.maxReached':'Máximo de 4 perfiles alcanzado: elimina uno primero.','alert.delete':'Eliminar el perfil','alert.status':'Configura un límite y guarda un perfil.',
       'speedo.max': 'Velocidad máx.', 'speedo.avg': 'Media en movimiento', 'speedo.dist': 'Distancia', 'speedo.time': 'Duración', 'speedo.reset': 'Reiniciar',
       'speedo.tip': 'Consejo: el GPS es más preciso al aire libre, con el teléfono fijo y el cielo despejado. Las estadísticas se actualizan durante tu salida.',
       'speedo.chartHint': 'Evolución de la velocidad y resumen de las estadísticas de esta sesión.', 'speedo.chartLegend': 'Colores de las estadísticas:',
@@ -754,6 +756,7 @@ button { font: inherit; color: inherit; }
       var o = document.createElement('option'); o.value = p.id; o.textContent = p.name + ' · ' + summary(p); sel.appendChild(o);
     });
     sel.value = activeProfile() ? activeProfileId : '';
+    renderCount();
   }
   $('#alertProfile').addEventListener('change', function () {
     if (this.value === '') startNewProfile();
@@ -788,17 +791,16 @@ button { font: inherit; color: inherit; }
     if (!p) { activeProfileId = ''; persistProfiles(); writeLevels(DEFAULT_LEVELS); updateAlertStatus(); return; }
     alertName.value = p.name; writeLevels(p.levels); resetAlertState(); validateLevels();
   }
-  // Quatre sons d'alerte synthétisés (aucun fichier audio) : plus l'alerte est élevée, plus le son est pressant.
-  // 1 cloche douce · 2 carillon à deux notes · 3 trois notes montantes · 4 sirène deux tons, forte.
+  // Quatre sons d'alerte synthétisés (aucun fichier audio), tous nets et puissants, de plus en plus pressants :
+  // 1 triple bip · 2 alarme deux tons · 3 sirène montante répétée · 4 alarme rapide aiguë (la plus urgente).
+  function beeps(freqs, step, dur, vol, wave) {
+    return freqs.map(function (f, i) { return { f: f, t: i * step, d: dur, v: vol, p: [[1, 1]], wave: wave, lp: 5200 }; });
+  }
   var SOUNDS = {
-    '1': [{ f: 880, t: 0, d: .9, v: .34, p: [[1, 1], [2.76, .35], [5.4, .12]], wave: 'sine' }],
-    '2': [{ f: 659.25, t: 0, d: .55, v: .20, p: [[1, 1], [2, .4], [3, .15]], wave: 'sine' },
-          { f: 987.77, t: .22, d: .75, v: .20, p: [[1, 1], [2, .4], [3, .15]], wave: 'sine' }],
-    '3': [{ f: 523.25, t: 0, d: .22, v: .22, p: [[1, 1], [2, .3]], wave: 'triangle' },
-          { f: 659.25, t: .17, d: .22, v: .22, p: [[1, 1], [2, .3]], wave: 'triangle' },
-          { f: 783.99, t: .34, d: .22, v: .22, p: [[1, 1], [2, .3]], wave: 'triangle' },
-          { f: 1046.5, t: .51, d: .5, v: .24, p: [[1, 1], [2, .3]], wave: 'triangle' }],
-    '4': [0, 1, 2, 3, 4, 5].map(function (i) { return { f: i % 2 ? 740 : 988, t: i * .17, d: .16, v: .34, p: [[1, 1], [2, .25], [3, .12]], wave: 'sawtooth', lp: 3200 }; })
+    '1': beeps([1050, 1050, 1050], .22, .13, .55, 'square'),
+    '2': beeps([880, 1320, 880, 1320, 880, 1320], .19, .17, .6, 'square'),
+    '3': [0, 1, 2].map(function (i) { return { f: 500, f2: 1600, t: i * .46, d: .42, v: .62, p: [[1, 1], [2, .3]], wave: 'sawtooth', lp: 5600 }; }),
+    '4': beeps([1700, 1100, 1700, 1100, 1700, 1100, 1700, 1100, 1700, 1100, 1700, 1100], .105, .09, .7, 'square')
   };
   function playBeep(kind) {
     try {
@@ -815,11 +817,12 @@ button { font: inherit; color: inherit; }
         if (n.lp) { var lp = alertCtx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = n.lp; gain.connect(lp); out = lp; }
         out.connect(comp);
         gain.gain.setValueAtTime(.0001, start);
-        gain.gain.exponentialRampToValueAtTime(n.v, start + .012);
+        gain.gain.exponentialRampToValueAtTime(n.v, start + .008);
         gain.gain.exponentialRampToValueAtTime(.0001, end);
         n.p.forEach(function (pr) {
           var osc = alertCtx.createOscillator(), g = alertCtx.createGain();
-          osc.type = n.wave; osc.frequency.value = n.f * pr[0]; g.gain.value = pr[1] / 1.6;
+          osc.type = n.wave; osc.frequency.setValueAtTime(n.f * pr[0], start); g.gain.value = pr[1] / 1.3;
+          if (n.f2) osc.frequency.exponentialRampToValueAtTime(n.f2 * pr[0], end);
           osc.connect(g); g.connect(gain); osc.start(start); osc.stop(end + .03);
         });
       });
@@ -845,15 +848,22 @@ button { font: inherit; color: inherit; }
       updateAlertStatus(t('alert.reached') + ' ' + (idx + 1) + ' · ' + Math.round(limitToDisplay(p.levels[idx])) + ' ' + unitLabel());
     } else if (over < 0 && alertShown) { alertShown = false; updateAlertStatus(); }
   }
-  function saveProfile() {
+  var MAX_PROFILES = 4;
+  function renderCount() {
+    var el = $('#alertCount'); if (!el) return;
+    el.textContent = t('alert.max').replace('{n}', profiles.length).replace('{m}', MAX_PROFILES);
+    $('#alertSaveNew').disabled = profiles.length >= MAX_PROFILES;
+    $('#alertSave').disabled = !activeProfile();
+  }
+  function saveProfile(asNew) {
     var levels = readLevels();
     if (!levels.some(function (v) { return v != null; })) { toast(t('alert.minOne')); return; }
     if (!validateLevels()) { toast(t('alert.order')); return; }
     var name = alertName.value.trim() || (t('alert.profileDefault') + ' ' + (profiles.length + 1));
-    var existing = activeProfile();
+    var existing = asNew ? null : activeProfile();
+    if (!existing && profiles.length >= MAX_PROFILES) { toast(t('alert.maxReached')); return; }
     var profile = { id: existing ? existing.id : 'p' + Date.now().toString(36), name: name, levels: levels };
     if (existing) profiles[profiles.indexOf(existing)] = profile; else profiles.push(profile);
-    if (profiles.length > 20) profiles = profiles.slice(profiles.length - 20);
     activeProfileId = profile.id; persistProfiles();
     renderProfileSelect(); resetAlertState(); updateAlertStatus();
     toast(t('alert.saved.toast'));
@@ -862,7 +872,8 @@ button { font: inherit; color: inherit; }
     activeProfileId = ''; persistProfiles(); alertName.value = ''; writeLevels(DEFAULT_LEVELS);
     resetAlertState(); renderProfileSelect(); validateLevels();
   }
-  $('#alertSave').addEventListener('click', saveProfile);
+  $('#alertSave').addEventListener('click', function () { saveProfile(false); });
+  $('#alertSaveNew').addEventListener('click', function () { saveProfile(true); });
   $('#alertDelete').addEventListener('click', function () {
     var p = activeProfile(); if (!p) return;
     profiles = profiles.filter(function (x) { return x !== p; });
@@ -916,13 +927,14 @@ button { font: inherit; color: inherit; }
     document.documentElement.lang = lang;
     $$('[data-i18n]').forEach(function (el) { el.textContent = t(el.dataset.i18n); });
     $$('[data-i18n-aria]').forEach(function (el) { var l = t(el.dataset.i18nAria); el.setAttribute('aria-label', l); el.setAttribute('title', l); });
-    $('#lang').value = lang;
+    $('#lang').textContent = lang.toUpperCase();
     renderSpeedo();
     validateLevels(); renderProfileSelect();
     if (!notifPlugin()) setNotifNote(t('set.notif.unavailable'));
   }
-  $('#lang').addEventListener('change', function () {
-    lang = this.value; store.set('gyrorider.lang.v1', lang); applyLang();
+  $('#lang').addEventListener('click', function () {
+    var order = ['fr', 'en', 'es'];
+    lang = order[(order.indexOf(lang) + 1) % order.length]; store.set('gyrorider.lang.v1', lang); applyLang();
   });
 
   /* ---------- orientation : portrait uniquement ---------- */
