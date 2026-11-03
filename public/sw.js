@@ -1,6 +1,6 @@
 // GyroRider — service worker : l'application fonctionne hors connexion après la première visite.
-const CACHE = 'gyrorider-v4';
-const ASSETS = ['./', 'index.html', 'manifest.json', 'logo.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'privacy-policy.html'];
+const CACHE = 'gyrorider-v5';
+const ASSETS = ['./', 'index.html', 'manifest.json', 'logo.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'privacy-policy.html', 'sounds/alarme_niveau_1.mp3', 'sounds/alarme_niveau_2.mp3', 'sounds/alarme_niveau_3.mp3', 'sounds/alarme_niveau_4.mp3'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
