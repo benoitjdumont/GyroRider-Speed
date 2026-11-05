@@ -4,7 +4,7 @@
 
 ## Éditeur
 
-GyroRider Speed est créé et publié par **Benoît Dumont** (Québec, Canada). Contact : bigbadbenqc@gmail.com. Code source : <https://github.com/bigbadbenqc/GyroRider-Speed>.
+GyroRider Speed est créé et publié par **Studio Gyro** (Québec, Canada). Contact : ouvre une « issue » sur le dépôt GitHub (sans détails sensibles). Code source : <https://github.com/bigbadbenqc/GyroRider-Speed>.
 
 ## Conditions d’utilisation
 
@@ -17,7 +17,7 @@ GyroRider Speed est créé et publié par **Benoît Dumont** (Québec, Canada). 
 
 ## Propriété intellectuelle
 
-- Code : © 2026 Benoît Dumont. Tous droits réservés tant qu’aucune licence n’est publiée dans le dépôt.
+- Code : © 2026 Studio Gyro. Tous droits réservés tant qu’aucune licence n’est publiée dans le dépôt.
 - Le logo et les illustrations de l’application appartiennent à leur auteur.
 - Polices : Bricolage Grotesque, DM Sans et JetBrains Mono, sous licence SIL Open Font License, chargées depuis Google Fonts.
 - Capacitor (Ionic) : licence MIT.

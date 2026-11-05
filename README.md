@@ -109,7 +109,7 @@ Identifiant de l’application : `com.gyroryder.app`. Les projets natifs sont da
 
 ## Auteur et licence
 
-Créé au Québec par **Benoît Dumont**.
+Créé au Québec par **Studio Gyro**.
 
 ## Licence
 
