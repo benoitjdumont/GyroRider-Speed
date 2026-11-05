@@ -11,13 +11,13 @@ GyroRider Speed est créé et publié par **Benoît Dumont** (Québec, Canada). 
 1. **Gratuit, sans garantie.** L’application est fournie « telle quelle », sans garantie d’aucune sorte, expresse ou implicite, notamment de disponibilité, d’exactitude ou d’adaptation à un usage particulier.
 2. **Sécurité avant tout.** Les mesures GPS sont indicatives : elles peuvent être imprécises ou retardées (signal faible, tunnels, rues encaissées) et ne remplacent ni le compteur de ton véhicule ni les limites de vitesse légales. Configure l’application à l’arrêt et ne manipule pas le téléphone en roulant. Les monoroues et autres véhicules électriques comportent des risques : porte un équipement de protection et respecte le code de la route et les règlements locaux.
 3. **Responsabilité.** Dans la mesure permise par la loi applicable, l’éditeur n’est pas responsable des dommages directs ou indirects (blessures, amendes, pertes, dommages matériels) liés à l’utilisation de l’application. Aucune clause ne limite une responsabilité qui ne peut pas l’être selon la loi, notamment au Québec.
-4. **Licence et marque.** Le code est publié sous licence Apache 2.0 (fichier `LICENSE`). Le nom « GyroRider », le logo et les illustrations ne sont pas couverts par cette licence : ne présente pas une version modifiée comme l’application officielle.
+4. **Droits réservés.** Aucune licence open source n’est déclarée : tous droits réservés, sauf l’usage personnel de l’application. Le nom « GyroRider », le logo et les illustrations restent à leur auteur : ne présente pas une version modifiée comme l’application officielle.
 5. **Mises à jour.** L’application peut être modifiée ou retirée à tout moment. Les conditions peuvent évoluer ; la version en vigueur est celle publiée avec la dernière version de l’application.
 6. **Droit applicable.** Droit du Québec et lois fédérales du Canada applicables ; tribunaux du Québec compétents, sous réserve des droits des consommateurs.
 
 ## Propriété intellectuelle
 
-- Code : © 2026 Benoît Dumont. Licence Apache 2.0 (voir `LICENSE`).
+- Code : © 2026 Benoît Dumont. Tous droits réservés tant qu’aucune licence n’est publiée dans le dépôt.
 - Le logo et les illustrations de l’application appartiennent à leur auteur.
 - Polices : Bricolage Grotesque, DM Sans et JetBrains Mono, sous licence SIL Open Font License, chargées depuis Google Fonts.
 - Capacitor (Ionic) : licence MIT.

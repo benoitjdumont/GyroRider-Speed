@@ -12,6 +12,16 @@
 >
 > **Besoin d’un klaxon ?** Il vit dans sa propre application : [**GyroRider Horn**](https://github.com/bigbadbenqc/GyroRider-Horn). GyroRider Speed se concentre sur le compteur.
 
+## Captures d’écran
+
+<table>
+<tr><td align="center"><img src="docs/screenshots/01-compteur.png" width="200" alt="Compteur GPS"><br><sub>Compteur GPS</sub></td><td align="center"><img src="docs/screenshots/02-compteur-mph.png" width="200" alt="En mph"><br><sub>En mph</sub></td><td align="center"><img src="docs/screenshots/03-reglages.png" width="200" alt="Réglages"><br><sub>Réglages</sub></td></tr>
+<tr><td align="center"><img src="docs/screenshots/04-alertes-profil.png" width="200" alt="Profil d’alertes (4 niveaux)"><br><sub>Profil d’alertes (4 niveaux)</sub></td><td align="center"><img src="docs/screenshots/05-compteur-alerte.png" width="200" alt="Compteur avec alertes"><br><sub>Compteur avec alertes</sub></td><td align="center"><img src="docs/screenshots/06-informations.png" width="200" alt="Informations"><br><sub>Informations</sub></td></tr>
+<tr><td align="center"><img src="docs/screenshots/07-langue.png" width="200" alt="Interface traduite"><br><sub>Interface traduite</sub></td></tr>
+</table>
+
+<sub>Captures prises avec des données de démonstration.</sub>
+
 ## Fonctionnalités
 
 - **Compteur GPS** — jauge de 270° qui s’adapte à ta vitesse, en km/h ou en mph.
@@ -96,11 +106,14 @@ Identifiant de l’application : `com.gyroryder.app`. Les projets natifs sont da
 - **Publier sur un site web / signer en production :** [docs/DISTRIBUTION.md](docs/DISTRIBUTION.md).
 - **Mentions légales et conditions d’utilisation :** [docs/LEGAL.md](docs/LEGAL.md).
 - **Confidentialité (français, English, español) :** [docs/privacy-policy.html](docs/privacy-policy.html).
-- **Licence :** Apache 2.0 ([LICENSE](LICENSE)).
 
 ## Auteur et licence
 
-Créé au Québec par **Benoît Dumont**. Projet déclaré sous licence Apache 2.0.
+Créé au Québec par **Benoît Dumont**.
+
+## Licence
+
+Aucune licence open source n’est indiquée : tous droits réservés. Le code est consultable sur GitHub, mais cela ne donne pas automatiquement le droit de le redistribuer ou de le réutiliser.
 
 ---
 
