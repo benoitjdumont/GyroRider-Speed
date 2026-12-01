@@ -3,9 +3,9 @@
 **Un compteur de vitesse GPS pour monoroue électrique, vélo et trottinette.** GyroRider Speed est une application web légère, pensée pour fonctionner sur téléphone et installable sur l’écran d’accueil. Gratuite, sans compte, sans publicité.
 
 <p align="center">
-  <a href="https://github.com/bigbadbenqc/GyroRider-Speed/releases/latest"><strong>Télécharger la dernière version</strong></a>
+  <a href="https://github.com/benoitjdumont/GyroRider-Speed/releases/latest"><strong>Télécharger la dernière version</strong></a>
   ·
-  <a href="https://github.com/bigbadbenqc/GyroRider-Speed/actions"><strong>Builds Android</strong></a>
+  <a href="https://github.com/benoitjdumont/GyroRider-Speed/actions"><strong>Builds Android</strong></a>
 </p>
 
 > **État du projet :** préversion publique. Le workflow Android génère un APK de test et crée automatiquement une préversion GitHub lorsqu’un tag `v*` est poussé. Cet APK est signé avec une clé de développement et n’est pas destiné à Google Play.
@@ -27,11 +27,11 @@
 
 ### Android — APK
 
-1. Ouvre la page [Releases / Téléchargements](https://github.com/bigbadbenqc/GyroRider-Speed/releases/latest).
+1. Ouvre la page [Releases / Téléchargements](https://github.com/benoitjdumont/GyroRider-Speed/releases/latest).
 2. Si une version est publiée, télécharge le fichier `GyroRider-Speed.apk` joint à cette version.
 3. Ouvre le fichier sur ton téléphone Android et suis les indications du système pour installer l’application.
 
-**Aucune préversion publiée ?** Consulte les [exécutions Android](https://github.com/bigbadbenqc/GyroRider-Speed/actions) : ouvre une exécution réussie et télécharge l’artefact APK. Pour créer une préversion téléchargeable, pousse un tag de version, par exemple `v1.1.0`; le workflow construit l’APK et le joint automatiquement à une préversion GitHub.
+**Aucune préversion publiée ?** Consulte les [exécutions Android](https://github.com/benoitjdumont/GyroRider-Speed/actions) : ouvre une exécution réussie et télécharge l’artefact APK. Pour créer une préversion téléchargeable, pousse un tag de version, par exemple `v1.1.0`; le workflow construit l’APK et le joint automatiquement à une préversion GitHub.
 
 ### Web — installation sur téléphone
 
@@ -81,10 +81,10 @@ npm run build:android    # build + synchronisation du projet Android
 
 Identifiant de l’application : `com.gyroryder.app`. Les projets natifs sont dans `android/` et `ios/`; leurs ressources web (`assets/public`, `App/public`) sont régénérées par `npx cap sync`.
 
-- [Code source](https://github.com/bigbadbenqc/GyroRider-Speed)
-- [Signaler un problème](https://github.com/bigbadbenqc/GyroRider-Speed/issues)
-- [Releases et notes de version](https://github.com/bigbadbenqc/GyroRider-Speed/releases)
-- [Actions / builds](https://github.com/bigbadbenqc/GyroRider-Speed/actions)
+- [Code source](https://github.com/benoitjdumont/GyroRider-Speed)
+- [Signaler un problème](https://github.com/benoitjdumont/GyroRider-Speed/issues)
+- [Releases et notes de version](https://github.com/benoitjdumont/GyroRider-Speed/releases)
+- [Actions / builds](https://github.com/benoitjdumont/GyroRider-Speed/actions)
 
 ## Auteur et licence
 
